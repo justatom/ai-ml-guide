@@ -1,0 +1,128 @@
+<section class="rev" id="rev5" data-ch="5" data-title="Overfitting, Bias–Variance และ Regularization">
+  <h2>บทที่ 5 Overfitting, Bias–Variance และ Regularization</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>Underfit</b> — train แย่ test แย่ → เพิ่มความซับซ้อน/feature</li>
+      <li><b>Overfit</b> — train ดีมาก test แย่กว่ามาก (ช่องว่างกว้าง)</li>
+      <li><b>Bias</b> — พลาดอย่างเป็นระบบ โมเดลง่ายเกิน</li>
+      <li><b>Variance</b> — ไวต่อข้อมูลฝึก โมเดลซับซ้อนเกิน</li>
+      <li><b>สมการ</b> — Expected error = Bias² + Variance + σ² (noise ลดไม่ได้)</li>
+      <li><b>ทดลองพหุนาม</b> — ดีกรี 1: 0.193/0.334 · ดีกรี 3: 0.017/0.023 · ดีกรี 9: 0.012/0.152</li>
+      <li><b>Regularization</b> — Objective = Loss + λ·Penalty; λ ใหญ่ = ปรับแรง</li>
+      <li><b>Ridge (L2)</b> — λΣw² หดทุกตัว ไม่เป็นศูนย์ เกลี่ยน้ำหนัก feature ที่สัมพันธ์กัน</li>
+      <li><b>Lasso (L1)</b> — λΣ|w| บางตัวเป็น 0 = เลือก feature</li>
+      <li><b>Elastic Net</b> — ผสม L1 + L2</li>
+      <li><b>ใช้งาน</b> — scale ก่อน เลือก λ ด้วย CV; sklearn alpha = λ, C = 1/λ</li>
+      <li><b>วิธีอื่น</b> — จำกัดความลึก early stopping dropout weight decay ensemble</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th>โมเดล</th><th>Bias</th><th>Variance</th></tr></thead><tbody>
+      <tr><td>เส้นตรงกับข้อมูลโค้ง</td><td>สูง</td><td>ต่ำ</td></tr>
+      <tr><td>ต้นไม้ลึกสุด</td><td>ต่ำ</td><td>สูง</td></tr>
+      <tr><td>k-NN k = 1</td><td>ต่ำ</td><td>สูง</td></tr>
+      <tr><td>k-NN k ใหญ่</td><td>สูงขึ้น</td><td>ต่ำลง</td></tr>
+      <tr><td>Random Forest</td><td>ใกล้ต้นไม้ลึก</td><td>ต่ำกว่าต้นเดียว</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>alpha กับ C</b> — alpha ใหญ่ = ปรับแรง แต่ C ใหญ่ = ปรับอ่อน</li>
+      <li><b>Ridge กับ Lasso</b> — Ridge ไม่ทำให้เป็นศูนย์พอดี Lasso ทำได้</li>
+      <li><b>Overfit กับ Underfit</b> — ดูช่องว่าง train–test ไม่ใช่ค่า test อย่างเดียว</li>
+      <li><b>σ² กับ bias</b> — noise ลดไม่ได้ด้วยโมเดล bias ลดได้ด้วยโมเดลที่ยืดหยุ่นขึ้น</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>L1 = Lasso = ตัดทิ้ง (เพชรมีมุม) · L2 = Ridge = หดเฉย ๆ (วงกลม)</li>
+      <li>ยิงเป้า: เบี้ยว = bias, กระจาย = variance</li>
+      <li>C ใน SVM/Logistic = “Confidence ในข้อมูล” ยิ่งสูงยิ่งเชื่อข้อมูล ปรับน้อย</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="4" data-lv="ประยุกต์">
+        <p class="q">Train 99% Test 70% เป็นอาการใด</p>
+        <ol class="opts"><li>Underfitting</li><li>พอดี</li><li>Data drift</li><li>Overfitting</li></ol>
+        <p class="why">เฉลย: ช่องว่างกว้าง (ดูหัวข้อ 5.1)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">Train 61% Test 60% ในงานสองคลาสสมดุล เป็นอาการใด</p>
+        <ol class="opts"><li>Underfitting</li><li>Overfitting</li><li>Data leakage</li><li>Double descent</li></ol>
+        <p class="why">เฉลย: ทั้งคู่ต่ำใกล้ระดับเดา (ดูหัวข้อ 5.1)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">ข้อใดไม่ใช่วิธีลด overfitting</p>
+        <ol class="opts"><li>เพิ่มข้อมูลฝึก</li><li>ใช้ regularization</li><li>ใช้ early stopping</li><li>เพิ่มความลึกของต้นไม้ให้ไม่จำกัด</li></ol>
+        <p class="why">เฉลย: ต้นไม้ลึกขึ้นยิ่ง variance สูง (ดูหัวข้อ 5.1, 5.3)</p>
+      </li>
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">Bias สูงหมายถึงอะไร</p>
+        <ol class="opts"><li>โมเดลไวต่อข้อมูลฝึกมาก</li><li>ข้อมูลมี noise มาก</li><li>โมเดลมีพารามิเตอร์มากเกิน</li><li>โมเดลพลาดอย่างเป็นระบบเพราะง่ายเกิน</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “โมเดลพลาดอย่างเป็นระบบเพราะง่ายเกิน” (ดูหัวข้อ 5.2)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">ในภาพยิงเป้า กระสุนกระจายทั่วเป้าแต่ค่าเฉลี่ยอยู่กลางเป้า แทนกรณีใด</p>
+        <ol class="opts"><li>bias สูง variance ต่ำ</li><li>bias สูง variance สูง</li><li>bias ต่ำ variance สูง</li><li>bias ต่ำ variance ต่ำ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “bias ต่ำ variance สูง” (ดูหัวข้อ 5.2)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">ส่วนใดในสมการแยก error ที่ไม่มีโมเดลใดลดได้</p>
+        <ol class="opts"><li>Bias²</li><li>Variance</li><li>σ² (irreducible noise)</li><li>λ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “σ² (irreducible noise)” (ดูหัวข้อ 5.2)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">k-NN ที่ k = 1 มีลักษณะใด</p>
+        <ol class="opts"><li>bias สูง variance ต่ำ</li><li>bias สูง variance สูง</li><li>bias ต่ำ variance สูง</li><li>ไม่มีทั้ง bias และ variance</li></ol>
+        <p class="why">เฉลย: ขอบเขตไล่ตามทุกจุด (ดูหัวข้อ 5.2)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">จากการทดลองพหุนาม ดีกรี 9 ได้ MSE ฝึก 0.012 แต่เทียบเส้นจริง 0.152 สรุปได้ว่าอย่างไร</p>
+        <ol class="opts"><li>ดีกรี 9 overfit เพราะฝึกต่ำสุดแต่ข้อมูลใหม่แย่กว่าดีกรี 3</li><li>ดีกรี 9 ดีที่สุดเพราะ MSE ฝึกต่ำสุด</li><li>ดีกรี 9 underfit</li><li>ดีกรี 1 ดีที่สุด</li></ol>
+        <p class="why">เฉลย: ดีกรี 3 ได้ 0.023 ดีกว่า (ดูหัวข้อ 5.2)</p>
+      </li>
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">Ridge Regression ใช้ค่าปรับแบบใด</p>
+        <ol class="opts"><li>λΣw²</li><li>λΣ|w|</li><li>λ × จำนวน feature</li><li>λ × ความลึกต้นไม้</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “λΣw²” (ดูหัวข้อ 5.3)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">ต้องการโมเดลที่บอกว่า feature ไหนไม่จำเป็น (น้ำหนักเป็นศูนย์) ควรใช้อะไร</p>
+        <ol class="opts"><li>Lasso</li><li>Ridge</li><li>Linear Regression ธรรมดา</li><li>Normal equation</li></ol>
+        <p class="why">เฉลย: L1 ทำให้น้ำหนักเป็นศูนย์พอดี (ดูหัวข้อ 5.3)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ทำไม Lasso จึงทำให้น้ำหนักเป็นศูนย์ได้ แต่ Ridge ไม่ค่อยได้</p>
+        <ol class="opts"><li>Lasso ใช้ข้อมูลน้อยกว่า</li><li>ขอบเขต L1 เป็นรูปเพชรที่มีมุมอยู่บนแกน</li><li>Ridge ไม่มี λ</li><li>Lasso ไม่ต้อง scale</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ขอบเขต L1 เป็นรูปเพชรที่มีมุมอยู่บนแกน” (ดูภาพ 5.4)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">ใน scikit-learn ตั้ง LogisticRegression(C=0.01) หมายความว่าอย่างไร</p>
+        <ol class="opts"><li>regularization อ่อน</li><li>regularization แรง</li><li>ไม่มี regularization</li><li>ใช้ L1 แน่นอน</li></ol>
+        <p class="why">เฉลย: C เป็นส่วนกลับของความแรง (ดูหัวข้อ 5.3)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ทำไมต้อง scale feature ก่อนใช้ Ridge</p>
+        <ol class="opts"><li>เพื่อให้ฝึกบน GPU ได้</li><li>ค่าปรับขึ้นกับขนาดน้ำหนัก feature ต่างหน่วยจะถูกปรับไม่ยุติธรรม</li><li>เพื่อเปลี่ยน Regression เป็น Classification</li><li>เพราะ Ridge รับเฉพาะค่า 0–1</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ค่าปรับขึ้นกับขนาดน้ำหนัก feature ต่างหน่วยจะถูกปรับไม่ยุติธรรม” (ดูหัวข้อ 5.3)</p>
+      </li>
+      <li data-ans="2" data-lv="วิเคราะห์">
+        <p class="q">feature สองตัวเกือบเหมือนกัน เพิ่ม λ ของ Ridge จาก 0 เป็น 10 ผลที่เห็นในการทดลองคือข้อใด</p>
+        <ol class="opts"><li>น้ำหนักตัวหนึ่งกลายเป็น 0 พอดี</li><li>น้ำหนักสองตัวใกล้กันขึ้น และขนาดรวมลดลง</li><li>ขนาดน้ำหนักรวมเพิ่มขึ้น</li><li>โมเดลเลือก feature เดียวเสมอ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “น้ำหนักสองตัวใกล้กันขึ้น และขนาดรวมลดลง” (2.17, 0.99) → (1.21, 1.18), ‖w‖ 2.39 → 1.69 (ดูหัวข้อ 5.3)</p>
+      </li>
+      <li data-ans="3" data-lv="วิเคราะห์">
+        <p class="q">ควรเลือกค่า λ อย่างไร</p>
+        <ol class="opts"><li>เลือกค่าที่ทำให้ train error ต่ำสุด</li><li>เลือกจากผลชุดทดสอบหลายรอบ</li><li>ใช้ cross-validation บนชุดฝึก/พัฒนา</li><li>ตั้ง λ = 0 เสมอ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ใช้ cross-validation บนชุดฝึก/พัฒนา” (ดูหัวข้อ 5.3)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">อธิบาย bias–variance tradeoff พร้อมภาพหรือกราฟประกอบ และยกตัวอย่างโมเดล</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>นิยาม bias และ variance (ภาพยิงเป้า)</li><li>Error = Bias² + Variance + σ²</li><li>โมเดลง่าย: bias สูง; ซับซ้อน: variance สูง; กราฟ test เป็นรูปตัวยู</li><li>ตัวอย่าง: เส้นตรงกับข้อมูลโค้ง vs ต้นไม้ลึก/k-NN k=1</li><li>จุดพอดีเลือกด้วย validation</li></ul></details></li>
+      <li><p class="q">เปรียบเทียบ Ridge, Lasso และ Elastic Net และอธิบายวิธีใช้ให้ถูกต้อง</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>Ridge L2 หดทุกตัว ช่วย multicollinearity</li><li>Lasso L1 ทำให้เป็นศูนย์ เลือก feature</li><li>Elastic Net ผสม นิ่งกว่าเมื่อ feature สัมพันธ์</li><li>scale ก่อน เลือก λ ด้วย CV; alpha vs C</li></ul></details></li>
+    </ol>
+  </div>
+</section>

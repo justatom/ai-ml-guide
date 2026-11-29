@@ -1,0 +1,238 @@
+<article class="chapter" id="ch16" data-num="16" data-title="เครื่องมือและมินิโปรเจกต์: Weka, scikit-learn และบทเรียนจากการนำเสนอ" data-desc="ใช้ Weka Explorer ทีละขั้น อ่านผลลัพธ์ให้เป็น วางแผนมินิโปรเจกต์ข้อมูลอุบัติเหตุ และสรุปข้อสังเกตของอาจารย์จากการนำเสนอ">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 16</p>
+    <h1>เครื่องมือและมินิโปรเจกต์: Weka, scikit-learn และบทเรียนจากการนำเสนอ</h1>
+    <p class="ch-lede">บทสุดท้ายเปลี่ยนความรู้ 15 บทเป็นงานจริง ตั้งแต่เลือกเครื่องมือ กดปุ่มใน Weka อ่านผลลัพธ์ ไปจนถึงวางแผนมินิโปรเจกต์ให้ผ่านจุดที่อาจารย์ติงบ่อยที่สุด</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>เลือกเครื่องมือ (Weka, scikit-learn, Colab, Kaggle, AI for Thai) ให้เหมาะกับงาน</li>
+      <li>ใช้ Weka Explorer ตั้งแต่เปิดไฟล์จนได้ผลเปรียบเทียบโมเดล</li>
+      <li>อ่านผลลัพธ์ Weka: Correctly Classified, Kappa, Detailed Accuracy By Class, Confusion Matrix</li>
+      <li>วางแผนมินิโปรเจกต์ที่ไม่มี data leakage และรายงานผลถูกวิธี</li>
+      <li>หลีกเลี่ยงข้อผิดพลาดที่พบในการนำเสนอของรุ่นเดียวกัน</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch16-1">
+    <h2><span class="sec-no">16.1</span> เครื่องมือ (ข้อมูล ณ พ.ย. 2569)</h2>
+    <div class="tbl"><table><thead><tr><th>เครื่องมือ</th><th>ใช้ทำอะไร</th><th>ข้อมูลปัจจุบัน</th></tr></thead><tbody>
+      <tr><td>Weka</td><td>ทดลอง ML ด้วยการกดเมนู ไม่ต้องเขียนโค้ด</td><td>3.8 = รุ่น stable, 3.9 = รุ่นพัฒนา ออกรุ่นใหม่ทั้งคู่เมื่อ เม.ย. 2026 และผู้พัฒนาระบุว่าฟังก์ชันเหมือนกัน แนะนำ 3.8 สำหรับเรียน</td></tr>
+      <tr><td>scikit-learn</td><td>ไลบรารี ML ของ Python</td><td>รุ่น stable ล่าสุด 1.9.1 (ก.ย. 2026) ต้องใช้ Python 3.11 ขึ้นไป</td></tr>
+      <tr><td>Google Colab</td><td>รัน Python notebook บนเบราว์เซอร์ มี GPU ให้ใช้</td><td>มี scikit-learn ติดตั้งมาแล้ว</td></tr>
+      <tr><td>Kaggle</td><td>หาชุดข้อมูลและดูตัวอย่าง notebook</td><td>ตรวจสัญญาอนุญาตของข้อมูลก่อนใช้</td></tr>
+      <tr><td>AI for Thai</td><td>บริการ AI ภาษาไทยของ NECTEC เรียกผ่าน API ใช้ร่วมกับ App Inventor ได้</td><td>ตรวจเงื่อนไขและโควตาที่เว็บทางการ</td></tr>
+    </tbody></table></div>
+    <h3>อัลกอริทึมในเล่มนี้ อยู่ตรงไหนใน Weka</h3>
+    <div class="tbl"><table><thead><tr><th>หัวข้อ</th><th>Weka</th><th>scikit-learn</th></tr></thead><tbody>
+      <tr><td>Baseline</td><td>ZeroR</td><td>DummyClassifier</td></tr>
+      <tr><td>Linear / Logistic Regression</td><td>LinearRegression / Logistic</td><td>LinearRegression / LogisticRegression</td></tr>
+      <tr><td>Naive Bayes</td><td>NaiveBayes</td><td>GaussianNB, MultinomialNB, CategoricalNB</td></tr>
+      <tr><td>Decision Tree</td><td>J48 (C4.5)</td><td>DecisionTreeClassifier (CART)</td></tr>
+      <tr><td>Random Forest / Bagging</td><td>RandomForest / Bagging</td><td>RandomForestClassifier / BaggingClassifier</td></tr>
+      <tr><td>Boosting</td><td>AdaBoostM1, LogitBoost</td><td>AdaBoostClassifier, HistGradientBoostingClassifier</td></tr>
+      <tr><td>k-NN</td><td>IBk</td><td>KNeighborsClassifier</td></tr>
+      <tr><td>SVM</td><td>SMO</td><td>SVC, LinearSVC</td></tr>
+      <tr><td>Neural Network</td><td>MultilayerPerceptron</td><td>MLPClassifier</td></tr>
+      <tr><td>k-means / GMM</td><td>SimpleKMeans / EM</td><td>KMeans / GaussianMixture</td></tr>
+      <tr><td>PCA</td><td>PrincipalComponents</td><td>PCA</td></tr>
+      <tr><td>Bayesian network</td><td>BayesNet</td><td>(ไลบรารีอื่น เช่น pgmpy)</td></tr>
+      <tr><td>Association rule</td><td>Apriori</td><td>(ไลบรารีอื่น เช่น mlxtend)</td></tr>
+    </tbody></table></div>
+    <p>ชื่อในตารางตรวจกับ Weka 3.8 บางตัว (เช่น DBSCAN) ต้องติดตั้งผ่าน Package Manager ให้ตรวจชื่อในรุ่นที่ใช้</p>
+  </section>
+
+  <section class="sec" id="ch16-2">
+    <h2><span class="sec-no">16.2</span> Weka Explorer ทีละขั้น</h2>
+    <figure class="fig">
+      <svg viewBox="0 0 640 200" role="img" aria-labelledby="c16-f1-t">
+        <title id="c16-f1-t">ลำดับการใช้ Weka Explorer Preprocess Classify เลือกโมเดล เลือก test option Start อ่านผล</title>
+        <defs><marker id="c16-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker></defs>
+        <g class="f-a-soft s-a" stroke-width="1.5"><rect x="10" y="50" width="110" height="70" rx="10"/><rect x="135" y="50" width="110" height="70" rx="10"/><rect x="260" y="50" width="110" height="70" rx="10"/><rect x="385" y="50" width="110" height="70" rx="10"/><rect x="510" y="50" width="120" height="70" rx="10" class="f-c-soft s-c"/></g>
+        <g class="t" font-size="14" text-anchor="middle" font-weight="700"><text x="65" y="80">Preprocess</text><text x="190" y="80">Classify</text><text x="315" y="80">Choose</text><text x="440" y="80">Test options</text><text x="570" y="80">Start</text></g>
+        <g class="t-m" font-size="11" text-anchor="middle"><text x="65" y="100">Open file</text><text x="65" y="114">ตรวจ attribute</text><text x="190" y="100">เลือก class</text><text x="190" y="114">(ตัวแปรตาม)</text><text x="315" y="100">เลือกอัลกอริทึม</text><text x="315" y="114">ตั้งค่าพารามิเตอร์</text><text x="440" y="100">CV / Split</text><text x="440" y="114">Supplied test set</text><text x="570" y="100">อ่าน Classifier</text><text x="570" y="114">output</text></g>
+        <g class="s-ink" stroke-width="1.8" marker-end="url(#c16-arr)"><line x1="121" y1="85" x2="132" y2="85"/><line x1="246" y1="85" x2="257" y2="85"/><line x1="371" y1="85" x2="382" y2="85"/><line x1="496" y1="85" x2="507" y2="85"/></g>
+        <text x="320" y="160" class="t-m" font-size="13" text-anchor="middle">ทำซ้ำขั้น Choose → Start กับทุกโมเดล โดยใช้ test option และ seed เดียวกัน</text>
+      </svg>
+      <figcaption><b>ภาพ 16.1</b> ลำดับปุ่มใน Weka Explorer การเปรียบเทียบที่ยุติธรรมต้องใช้วิธีทดสอบเดียวกันทุกโมเดล (ถ้าต้องการทดสอบทางสถิติว่าต่างกันจริง ใช้ Weka Experimenter)</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><b>Preprocess → Open file</b> เปิดไฟล์ .arff หรือ .csv ตรวจชนิดของแต่ละ attribute (Nominal/Numeric) จำนวนค่าว่าง และการกระจายของคลาส ถ้า attribute ตัวเลขควรเป็นหมวดหมู่ ใช้ filter <code>NumericToNominal</code></li>
+      <li><b>ลบ attribute ที่ไม่ควรใช้</b> เช่น รหัส ID หรือ feature ที่รั่วคำตอบ (กด Remove)</li>
+      <li><b>Classify → เลือก class</b> ในช่อง dropdown ใต้ Test options (ค่าเริ่มต้นคือ attribute สุดท้าย)</li>
+      <li><b>Choose</b> เลือกโมเดล คลิกชื่อโมเดลเพื่อตั้งพารามิเตอร์</li>
+      <li><b>Test options</b> เลือก Cross-validation (Folds = 5 หรือ 10), Percentage split หรือ Supplied test set (ไฟล์ทดสอบต้องมี attribute ตรงกับชุดฝึกทุกตัว)</li>
+      <li><b>Start</b> แล้วอ่านผลในหน้าต่าง Classifier output คลิกขวาที่ Result list เพื่อดู ROC (Visualize threshold curve)</li>
+    </ol>
+  </section>
+
+  <section class="sec" id="ch16-3">
+    <h2><span class="sec-no">16.3</span> อ่านผลลัพธ์ Weka ให้เป็น</h2>
+    <figure class="fig">
+      <svg viewBox="0 0 640 330" role="img" aria-labelledby="c16-f2-t">
+        <title id="c16-f2-t">ตัวอย่างหน้าผลลัพธ์ของ Weka พร้อมคำอธิบายแต่ละส่วน</title>
+        <rect x="10" y="10" width="400" height="310" rx="8" class="f-panel s-line"/>
+        <g class="t mono" font-size="12">
+          <text x="24" y="36">=== Stratified cross-validation ===</text>
+          <text x="24" y="60">Correctly Classified Instances  970  97.0 %</text>
+          <text x="24" y="78">Kappa statistic                 0.71</text>
+          <text x="24" y="106">=== Detailed Accuracy By Class ===</text>
+          <text x="24" y="126">       TP Rate  Precision  Recall  F-Measure  Class</text>
+          <text x="24" y="144">       0.667    0.800      0.667   0.727      fatal</text>
+          <text x="24" y="162">       0.989    0.979      0.989   0.984      nonfatal</text>
+          <text x="24" y="180">W.Avg. 0.970    0.968      0.970   0.969</text>
+          <text x="24" y="210">=== Confusion Matrix ===</text>
+          <text x="24" y="232">   a   b   &lt;-- classified as</text>
+          <text x="24" y="250">  40  20 |  a = fatal</text>
+          <text x="24" y="268">  10 930 |  b = nonfatal</text>
+        </g>
+        <rect x="20" y="132" width="380" height="18" rx="3" class="f-none s-e" stroke-width="2"/>
+        <rect x="20" y="168" width="380" height="18" rx="3" class="f-none s-muted" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <rect x="20" y="236" width="200" height="38" rx="3" class="f-none s-a" stroke-width="2"/>
+        <g font-size="12">
+          <text x="425" y="64" class="t">ทายถูกรวม ดูคู่กับ ZeroR</text>
+          <text x="425" y="82" class="t">Kappa: ดีกว่าเดาแค่ไหน</text>
+          <text x="425" y="140" class="t-e" font-weight="700">ดูแถวคลาสที่สนใจ</text>
+          <text x="425" y="156" class="t-e">Recall fatal = 0.667</text>
+          <text x="425" y="182" class="t-m">ค่าถ่วงน้ำหนัก ถูกคลาส</text>
+          <text x="425" y="198" class="t-m">ใหญ่ครอบงำ อย่าใช้เดี่ยว ๆ</text>
+          <text x="425" y="246" class="t-a" font-weight="700">แถว = ค่าจริง</text>
+          <text x="425" y="264" class="t-a">คอลัมน์ = ผลทำนาย</text>
+          <text x="425" y="282" class="t-a">FN = 20, FP = 10</text>
+        </g>
+      </svg>
+      <figcaption><b>ภาพ 16.2</b> ตัวอย่างผลลัพธ์ (ตัวเลขสมมติเดียวกับบทที่ 4 ไม่ใช่ผลจริงของข้อมูลใด) กรอบแดงคือส่วนที่ต้องรายงานเมื่อคลาสไม่สมดุล</figcaption>
+    </figure>
+    <p><b>Kappa statistic</b> วัดว่าความถูกต้องดีกว่าการเดาตามสัดส่วนคลาสแค่ไหน 0 = เท่าการเดา 1 = สมบูรณ์ ค่านี้ช่วยเตือนเมื่อ Accuracy สูงเพราะคลาสไม่สมดุล</p>
+  </section>
+
+  <section class="sec" id="ch16-4">
+    <h2><span class="sec-no">16.4</span> แผนมินิโปรเจกต์: ข้อมูลอุบัติเหตุ</h2>
+    <p><b>โจทย์:</b> จำแนกเหตุที่มีผู้เสียชีวิตอย่างน้อย 1 คน (<code>fatal</code>) กับไม่มี (<code>nonfatal</code>) จาก <code>ประเภทรถ</code>, <code>บริเวณที่เกิดเหตุ</code>, <code>สภาพอากาศ</code></p>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p><b>ห้ามใช้</b> จำนวนผู้เสียชีวิตหรือผู้บาดเจ็บเป็น feature เพราะเป็นข้อมูลผลลัพธ์ (leakage: fatal นิยามจากจำนวนผู้เสียชีวิตโดยตรง) โจทย์นี้ไม่ใช่การทำนายว่า “บุคคล” จะเกิดอุบัติเหตุ และผลไม่ได้พิสูจน์เหตุและผล</p></aside>
+    <h3>ข้อมูลที่รายงานจากไฟล์ data_accident.csv</h3>
+    <ul>
+      <li>8,346 แถว 15 คอลัมน์ ปี พ.ศ. 2568 ครบ 77 จังหวัด</li>
+      <li>fatal 819 แถว (ราว 9.8%) nonfatal 7,527 แถว คลาสไม่สมดุล</li>
+      <li>แถวซ้ำทุกคอลัมน์ 17 แถว ลบแล้วเหลือ 8,329 แถว (ไฟล์ไม่มีรหัสเหตุการณ์ การลบจึงเป็นสมมติฐาน อาจเป็นคนละเหตุที่ข้อมูลเหมือนกัน ควรระบุในรายงาน)</li>
+      <li>ตรวจค่า “ไม่ระบุ” ในข้อความว่าจะถือเป็นค่าว่างหรือหมวดหนึ่ง</li>
+      <li>ห้ามอ้างว่าเป็นอุบัติเหตุทั้งประเทศจนกว่าจะยืนยันแหล่งที่มาและขอบเขตการเก็บข้อมูล</li>
+    </ul>
+    <h3>ขั้นตอน</h3>
+    <ol class="steps">
+      <li><b>แบ่งชุดทดสอบเก็บไว้ก่อน</b> (เช่น 20% แบบ stratified) บันทึกเป็นไฟล์แยก ไม่แตะจนจบ</li>
+      <li><b>เปิดชุดพัฒนาใน Weka</b> ตั้ง class = fatal ตรวจชนิด attribute</li>
+      <li><b>ลองโมเดล</b> ZeroR (baseline), NaiveBayes, J48, RandomForest ด้วย 5-fold CV และ seed เดิมทุกโมเดล</li>
+      <li><b>จด</b> Precision / Recall / F-Measure ของคลาส fatal, Kappa และ confusion matrix ไม่ดู Accuracy อย่างเดียว (ZeroR ได้ราว 90% อยู่แล้ว)</li>
+      <li><b>ปรับ</b> เช่น ลอง cost-sensitive (CostSensitiveClassifier) หรือปรับสมดุลคลาส <b>เฉพาะในชุดฝึก</b> (FilteredClassifier + SMOTE/ClassBalancer เพื่อให้ทำใน fold เท่านั้น)</li>
+      <li><b>เลือกโมเดลจากผล CV</b> แล้วประเมินกับชุดทดสอบ <b>ครั้งเดียว</b> (Supplied test set)</li>
+      <li><b>เขียนรายงาน</b> ตามหัวข้อในหัวข้อ 16.6</li>
+    </ol>
+    <aside class="box update"><p class="box-label">อัปเดตจากเอกสารเดิม</p>
+      <p><b>เอกสารเดิม:</b> กล่าวถึงไฟล์ ARFF (development/test/full) จากบทสนทนาก่อนหน้าโดยไม่ได้ตรวจว่ามีอยู่จริง</p>
+      <p><b>ข้อมูลปัจจุบัน:</b> เล่มนี้ไม่ได้ตรวจไฟล์ข้อมูลจริงเช่นกัน ตัวเลขข้างบนคงไว้ตามที่เอกสารเดิมรายงาน ให้สร้างหรือตรวจไฟล์ในเครื่องของตัวเองก่อนใช้ และเพิ่มคำแนะนำเรื่องการปรับสมดุลคลาสใน fold</p></aside>
+  </section>
+
+  <section class="sec" id="ch16-5">
+    <h2><span class="sec-no">16.5</span> บทเรียนจากการนำเสนอ (28 ต.ค. และ 4 พ.ย.)</h2>
+    <div class="tbl"><table><thead><tr><th>หัวข้อ</th><th>ผลที่นำเสนอ</th><th>ข้อสังเกตของอาจารย์</th><th>เชื่อมกับบท</th></tr></thead><tbody>
+      <tr><td>ข้าว 2 สายพันธุ์</td><td>~98.9% ทั้ง 3 โมเดล</td><td>คะแนนต่างกันเล็กน้อย สรุปไม่ได้ว่าโมเดลไหนดีกว่า</td><td>4 (ความแปรปรวนของผล CV)</td></tr>
+      <tr><td>ยอดขายกาแฟ</td><td>~0.45</td><td>ตัวแปรต้นไม่สอดคล้องกับตัวแปรตาม</td><td>2 (feature/label), 3</td></tr>
+      <tr><td>อุบัติเหตุถนน</td><td>เสียชีวิต ~1%</td><td>ข้อมูลไม่สมดุล ต้องเทียบ ZeroR</td><td>4</td></tr>
+      <tr><td>ราคาทอง</td><td>ROC ~0.5</td><td>เป็น time series ต้องใช้วิธีอนุกรมเวลา ห้ามสุ่มแบ่ง</td><td>1 (i.i.d.), 2, 4</td></tr>
+      <tr><td>ลูกค้า A–D</td><td>~50%</td><td>ทำ feature selection ด้วย correlation</td><td>2, 9</td></tr>
+      <tr><td>เพนกวิน</td><td>~97.95%</td><td>ชุดข้อมูลนี้มีคนทำมาก ควรตั้งโจทย์ใหม่ที่ยังไม่มีคนทำ</td><td>—</td></tr>
+    </tbody></table></div>
+    <p>Accuracy ราว 50% ในงานสองคลาสที่สมดุล หรือ AUC ราว 0.5 คือระดับเดา ตัวเลขการนำเสนอบางชุดใน transcript ถอดเสียงเพี้ยน ใช้อ้างอิงได้แค่ภาพรวม</p>
+    <aside class="box life"><p class="box-label">ใช้ในชีวิตจริง</p><p>ก่อนนำเสนอ ตรวจ 5 ข้อ: (1) เทียบ baseline แล้วหรือยัง (2) คลาสสมดุลหรือไม่ ถ้าไม่ รายงาน Recall/F1 ของคลาสที่สนใจหรือยัง (3) ข้อมูลมีลำดับเวลาหรือหลายแถวจากแหล่งเดียวหรือไม่ (4) มี feature ที่รั่วคำตอบหรือไม่ (5) ผลต่างระหว่างโมเดลมากกว่าความแกว่งของผลระหว่าง fold หรือไม่</p></aside>
+  </section>
+
+  <section class="sec" id="ch16-6">
+    <h2><span class="sec-no">16.6</span> สิ่งที่อาจารย์สั่งให้มีในมินิโปรเจกต์</h2>
+    <ul>
+      <li>เลือกชุดข้อมูลและตั้งคำถามที่ชัดเจน</li>
+      <li>อธิบาย dataset: แหล่งที่มา จำนวนแถว attribute แต่ละตัว และตัวแปรตาม</li>
+      <li>เตรียม X และ y ให้ถูกต้อง</li>
+      <li>เลือกโมเดลพร้อมเหตุผล ทดลองเปรียบเทียบ และตีความผล (ใช้ Weka ได้)</li>
+      <li>นำเสนอ: แนะนำตัวและเปิดกล้อง</li>
+      <li>งานกลุ่ม AI for Thai แยกจากมินิโปรเจกต์</li>
+    </ul>
+    <p>ใน transcript ไม่พบเกณฑ์คะแนนและกำหนดส่งที่ชัดเจน ให้ตรวจกับประกาศของอาจารย์</p>
+    <h3>ทำแบบเดียวกันด้วย Python</h3>
+    <pre><code>import pandas as pd
+from sklearn.model_selection import train_test_split, StratifiedKFold, cross_validate
+from sklearn.compose import make_column_transformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.pipeline import make_pipeline
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+df = pd.read_csv("data_accident.csv").drop_duplicates()
+X = df[["ประเภทรถ", "บริเวณที่เกิดเหตุ", "สภาพอากาศ"]]
+y = df["fatal"]                                   # ห้ามใส่จำนวนผู้เสียชีวิตใน X
+
+X_dev, X_test, y_dev, y_test = train_test_split(X, y, test_size=0.2,
+                                                stratify=y, random_state=42)
+prep = make_column_transformer((OneHotEncoder(handle_unknown="ignore"), list(X.columns)))
+cv = StratifiedKFold(5, shuffle=True, random_state=42)
+for name, clf in [("ZeroR", DummyClassifier(strategy="most_frequent")),
+                  ("RF", RandomForestClassifier(class_weight="balanced", random_state=42))]:
+    s = cross_validate(make_pipeline(prep, clf), X_dev, y_dev, cv=cv,
+                       scoring=["recall", "precision", "f1"])
+    print(name, {k: round(v.mean(), 3) for k, v in s.items() if k.startswith("test_")})</code></pre>
+    <p>ปรับชื่อคอลัมน์และค่าของ <code>fatal</code> ให้ตรงไฟล์จริง (ถ้าเป็นข้อความ "fatal"/"nonfatal" ให้ตั้ง <code>pos_label</code> ผ่าน <code>make_scorer</code>)</p>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>Weka 3.8 stable / 3.9 development (ออกรุ่นใหม่ เม.ย. 2026 ฟังก์ชันเหมือนกัน); scikit-learn 1.9.1 (ก.ย. 2026)</li>
+      <li>Weka: J48 = C4.5, IBk = k-NN, SMO = SVM, ZeroR = baseline, SimpleKMeans, EM, PrincipalComponents, BayesNet, Apriori</li>
+      <li>ลำดับ: Preprocess → Classify → เลือก class → Choose → Test options → Start</li>
+      <li>อ่าน Confusion Matrix: แถว = ค่าจริง คอลัมน์ = ผลทำนาย; รายงาน P/R/F1 ของคลาสที่สนใจ + Kappa</li>
+      <li>มินิโปรเจกต์อุบัติเหตุ: ห้ามใช้จำนวนผู้เสียชีวิต/บาดเจ็บ, fatal ~10%, แยกชุดทดสอบไว้ก่อน, 5-fold CV seed เดิม</li>
+      <li>ปรับสมดุลคลาสเฉพาะในชุดฝึกของแต่ละ fold (FilteredClassifier)</li>
+      <li>บทเรียนจากการนำเสนอ: ผลต่างเล็กน้อยสรุปไม่ได้, ไม่สมดุลต้องเทียบ ZeroR, time series ห้ามสุ่มแบ่ง, AUC 0.5 = เดา</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>ใน Weka ถ้าต้องการ Decision Tree แบบ C4.5 ต้องเลือกอะไร</p>
+        <details><summary>ดูเฉลย</summary><p>trees → J48</p></details></li>
+      <li><p>Confusion matrix ของ Weka แถวแรก “40 20 | a = fatal” หมายความว่าอย่างไร</p>
+        <details><summary>ดูเฉลย</summary><p>เหตุที่เป็น fatal จริง 60 เหตุ ทายถูก 40 ทายผิดเป็น nonfatal 20 (FN = 20)</p></details></li>
+      <li><p>ทำไมควรใช้ FilteredClassifier เมื่อทำ SMOTE ใน Weka ร่วมกับ cross-validation</p>
+        <details><summary>ดูเฉลย</summary><p>เพื่อให้ SMOTE ทำเฉพาะในชุดฝึกของแต่ละ fold ไม่สร้างข้อมูลสังเคราะห์จากข้อมูลทดสอบ (กัน leakage)</p></details></li>
+      <li><p>สองโมเดลได้ 98.9% และ 98.7% ด้วย 10-fold CV สรุปได้หรือไม่ว่าตัวแรกดีกว่า</p>
+        <details><summary>ดูเฉลย</summary><p>ยังสรุปไม่ได้ ต่างกันน้อยกว่าความแกว่งระหว่าง fold ต้องดูส่วนเบี่ยงเบนหรือทดสอบทางสถิติ (เช่น Weka Experimenter)</p></details></li>
+      <li><p>ข้อมูลราคาทองรายวัน ควรตั้ง Test options แบบใด</p>
+        <details><summary>ดูเฉลย</summary><p>ไม่ควรใช้ CV แบบสุ่ม ใช้ช่วงเวลาต้นเป็นชุดฝึกและช่วงหลังเป็น Supplied test set หรือ Percentage split โดยติ๊ก Preserve order for % Split ใน More options และพิจารณาวิธีอนุกรมเวลา</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>ARFF</dt><dd>รูปแบบไฟล์ข้อมูลของ Weka ระบุชนิด attribute ไว้ส่วนหัว</dd>
+      <dt>Supplied test set</dt><dd>ตัวเลือกใน Weka ให้ทดสอบกับไฟล์แยก</dd>
+      <dt>Kappa statistic</dt><dd>ค่าวัดความถูกต้องที่หักผลของการเดาตามสัดส่วนคลาส</dd>
+      <dt>FilteredClassifier</dt><dd>ห่อ filter กับโมเดลให้ filter ทำงานเฉพาะในชุดฝึกของแต่ละรอบ</dd>
+      <dt>CostSensitiveClassifier</dt><dd>ให้ค่าความผิดพลาดแต่ละแบบต่างกัน</dd>
+      <dt>Weka Experimenter</dt><dd>เครื่องมือเปรียบเทียบหลายโมเดลพร้อมทดสอบนัยสำคัญ</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>University of Waikato. (n.d.). <i>Downloading and installing Weka</i>. <a href="https://waikato.github.io/weka-wiki/downloading_weka/">https://waikato.github.io/weka-wiki/downloading_weka/</a></li>
+      <li>scikit-learn developers. (2026). <i>Release history</i>. <a href="https://scikit-learn.org/stable/whats_new.html">https://scikit-learn.org/stable/whats_new.html</a></li>
+      <li>Witten, I. H., Frank, E., Hall, M. A., &amp; Pal, C. J. (2016). <i>Data mining: Practical machine learning tools and techniques</i> (4th ed.). Morgan Kaufmann.</li>
+      <li>NECTEC. (n.d.). <i>AI for Thai</i>. <a href="https://aiforthai.in.th/">https://aiforthai.in.th/</a></li>
+    </ol>
+  </section>
+</article>

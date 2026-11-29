@@ -1,0 +1,128 @@
+<section class="rev" id="rev10" data-ch="10" data-title="Logistic Regression, SVM และ Kernel">
+  <h2>บทที่ 10 Logistic Regression, SVM และ Kernel</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>ตัวจำแนกเชิงเส้น</b> — z = w·x + b; z = 0 คือ decision boundary</li>
+      <li><b>Sigmoid</b> — σ(z) = 1/(1+e⁻ᶻ); σ(0) = 0.5, σ(2) ≈ 0.881</li>
+      <li><b>Logistic Regression</b> — ใช้ทำ Classification ให้ความน่าจะเป็น = นิวรอน sigmoid ตัวเดียว</li>
+      <li><b>Cross-entropy</b> — −[y log p + (1−y) log(1−p)]; p = 0.9 → 0.105, p = 0.1 → 2.303</li>
+      <li><b>Odds</b> — w = 0.7 → odds × e⁰·⁷ ≈ 2</li>
+      <li><b>Softmax</b> — หลายคลาส รวม 1: (2, 1, 0.1) → (0.659, 0.242, 0.099)</li>
+      <li><b>SVM</b> — เลือกเส้นที่ margin กว้างสุด ความกว้าง 2/‖w‖</li>
+      <li><b>Support vector</b> — จุดบนขอบ margin กำหนดเส้น</li>
+      <li><b>Objective</b> — ½‖w‖² + C·Σ hinge; C สูง = ยอมผิดน้อย เสี่ยง overfit</li>
+      <li><b>XOR</b> — เส้นตรงแบ่งไม่ได้ แต่ z = x₁x₂ แบ่งได้</li>
+      <li><b>Kernel trick</b> — คำนวณ dot product ในพื้นที่ใหม่โดยไม่แปลงจริง: linear, polynomial, RBF</li>
+      <li><b>RBF γ</b> — สูง = ขอบเขตละเอียด เสี่ยง overfit; ต้อง scale และจูน C, γ พร้อมกัน</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th></th><th>Logistic Regression</th><th>SVM</th></tr></thead><tbody>
+      <tr><td>Loss</td><td>cross-entropy</td><td>hinge</td></tr>
+      <tr><td>ผลลัพธ์</td><td>ความน่าจะเป็น</td><td>คะแนนระยะ</td></tr>
+      <tr><td>จุดที่มีผล</td><td>ทุกจุด</td><td>support vector</td></tr>
+      <tr><td>ไม่เชิงเส้น</td><td>สร้าง feature เอง</td><td>kernel</td></tr>
+      <tr><td>Weka</td><td>Logistic</td><td>SMO</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>Logistic Regression กับ Linear Regression</b> — Logistic ใช้จำแนก Linear ใช้ทำนายตัวเลข</li>
+      <li><b>C สูงกับ C ต่ำ</b> — C สูง margin แคบ ยอมผิดน้อย / C ต่ำ margin กว้าง</li>
+      <li><b>γ สูงกับ γ ต่ำ</b> — γ สูง อิทธิพลแคบ หยัก / γ ต่ำ เรียบ</li>
+      <li><b>Sigmoid กับ Softmax</b> — sigmoid สองคลาส softmax หลายคลาส</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>SVM = “ถนนที่กว้างที่สุดระหว่างสองหมู่บ้าน”</li>
+      <li>Kernel = “แว่นที่ทำให้เส้นโค้งดูเป็นเส้นตรง”</li>
+      <li>Cross-entropy ลงโทษ “มั่นใจผิด” หนักที่สุด</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">Logistic Regression ใช้ทำงานประเภทใด</p>
+        <ol class="opts"><li>Regression ของตัวเลขต่อเนื่อง</li><li>Clustering</li><li>Association</li><li>Classification</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Classification” (ดูหัวข้อ 10.2)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">σ(0) เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0</li><li>0.5</li><li>1</li><li>0.881</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “0.5” (ดูหัวข้อ 10.2)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">w = (0.5, −1), b = 0.2, x = (2, 1) คะแนน z เท่ากับเท่าไร และทายคลาสใด</p>
+        <ol class="opts"><li>−0.2 → คลาสลบ</li><li>2.2 → คลาสบวก</li><li>0.2 → คลาสบวก</li><li>0 → ตัดสินไม่ได้</li></ol>
+        <p class="why">เฉลย: 0.5×2 − 1 + 0.2 (ดูหัวข้อ 10.1)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">คำตอบจริงคือ 1 โมเดลให้ p = 0.1 cross-entropy ประมาณเท่าไร</p>
+        <ol class="opts"><li>0.105</li><li>0.1</li><li>2.303</li><li>0.9</li></ol>
+        <p class="why">เฉลย: −ln 0.1 (ดูหัวข้อ 10.2)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">ทำไม cross-entropy ดีกว่า squared error สำหรับ Logistic Regression</p>
+        <ol class="opts"><li>ลงโทษความมั่นใจผิดหนัก และ loss เป็น convex</li><li>เพราะคำนวณได้โดยไม่ใช้ log</li><li>เพราะทำให้ได้สูตรปิด</li><li>เพราะใช้กับ Regression ได้ดีกว่า</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ลงโทษความมั่นใจผิดหนัก และ loss เป็น convex” (ดูหัวข้อ 10.2)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">Logistic Regression มีน้ำหนักของ feature หนึ่ง = 0.7 เมื่อ feature เพิ่ม 1 หน่วย odds เปลี่ยนอย่างไร</p>
+        <ol class="opts"><li>คูณราว 2 เท่า</li><li>เพิ่ม 0.7</li><li>ลดครึ่งหนึ่ง</li><li>ไม่เปลี่ยน</li></ol>
+        <p class="why">เฉลย: e^0.7 ≈ 2.01 (ดูหัวข้อ 10.2)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">คะแนน softmax (1, 1, 1) ให้ความน่าจะเป็นเท่าไร</p>
+        <ol class="opts"><li>1 ทุกคลาส</li><li>1/3 ทุกคลาส</li><li>0.5, 0.25, 0.25</li><li>0.659, 0.242, 0.099</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “1/3 ทุกคลาส” (ดูหัวข้อ 10.2)</p>
+      </li>
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">Support vector คืออะไร</p>
+        <ol class="opts"><li>จุดข้อมูลที่อยู่บนขอบ margin</li><li>จุดที่อยู่ไกลเส้นที่สุด</li><li>จุดที่ทายผิดทุกจุด</li><li>จุดศูนย์กลางของแต่ละคลาส</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “จุดข้อมูลที่อยู่บนขอบ margin” (ดูหัวข้อ 10.3)</p>
+      </li>
+      <li data-ans="4" data-lv="ประยุกต์">
+        <p class="q">SVM มี w = (6, 8) ความกว้างของ margin ทั้งหมดเท่ากับเท่าไร</p>
+        <ol class="opts"><li>0.1</li><li>10</li><li>2</li><li>0.2</li></ol>
+        <p class="why">เฉลย: ‖w‖ = 10, 2/10 (ดูหัวข้อ 10.3)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">เพิ่มค่า C ใน SVM ส่งผลอย่างไร</p>
+        <ol class="opts"><li>margin กว้างขึ้นเสมอ</li><li>ยอมให้จุดล้ำ margin น้อยลง margin แคบ เสี่ยง overfit</li><li>กลายเป็น Logistic Regression</li><li>ไม่มีผลกับ kernel RBF</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ยอมให้จุดล้ำ margin น้อยลง margin แคบ เสี่ยง overfit” (ดูหัวข้อ 10.3)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">ลบจุดที่ไม่ใช่ support vector ออกจากข้อมูล เส้นแบ่งของ SVM จะเป็นอย่างไร</p>
+        <ol class="opts"><li>เปลี่ยนทิศทั้งหมด</li><li>margin กว้างขึ้นเสมอ</li><li>ต้องฝึกใหม่และได้เส้นต่างแน่นอน</li><li>ไม่เปลี่ยน</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ไม่เปลี่ยน” (ดูหัวข้อ 10.3)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ข้อมูล XOR แก้ให้แบ่งด้วยเส้นตรงได้อย่างไร</p>
+        <ol class="opts"><li>เพิ่ม C เป็น 1,000</li><li>เพิ่ม feature z = x₁·x₂</li><li>ใช้ min–max scaling</li><li>ลบจุดหนึ่งทิ้ง</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เพิ่ม feature z = x₁·x₂” (ดูหัวข้อ 10.4)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">Kernel trick ช่วยอะไร</p>
+        <ol class="opts"><li>คำนวณ dot product ในพื้นที่ feature ใหม่โดยไม่ต้องสร้าง feature จริง</li><li>ทำให้ SVM ให้ความน่าจะเป็นโดยตรง</li><li>ทำให้ไม่ต้อง scale ข้อมูล</li><li>ลดข้อมูลฝึกให้เหลือ support vector ก่อนฝึก</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “คำนวณ dot product ในพื้นที่ feature ใหม่โดยไม่ต้องสร้าง feature จริง” (ดูหัวข้อ 10.4)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">SVM แบบ RBF ได้ train 100% แต่ test ต่ำ ควรปรับอย่างไร</p>
+        <ol class="opts"><li>เพิ่ม γ</li><li>เพิ่ม C</li><li>ลด γ และ/หรือลด C</li><li>เลิก scale ข้อมูล</li></ol>
+        <p class="why">เฉลย: ให้ขอบเขตเรียบขึ้น (ดูหัวข้อ 10.4–10.5)</p>
+      </li>
+      <li data-ans="3" data-lv="วิเคราะห์">
+        <p class="q">ข้อใดเป็นข้อจำกัดของ SVM แบบ kernel</p>
+        <ol class="opts"><li>ใช้กับข้อมูลไม่เชิงเส้นไม่ได้</li><li>ไม่มี hyperparameter ให้จูน</li><li>ฝึกช้าเมื่อข้อมูลมาก และไม่ให้ความน่าจะเป็นโดยตรง</li><li>ไม่ต้อง scale ข้อมูลเลย</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ฝึกช้าเมื่อข้อมูลมาก และไม่ให้ความน่าจะเป็นโดยตรง” (ดูหัวข้อ 10.5)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">อธิบาย SVM: margin, support vector, hinge loss และบทบาทของ C</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>หาเส้นที่ margin กว้างสุด ความกว้าง 2/‖w‖</li><li>support vector อยู่บนขอบ กำหนดเส้น</li><li>objective ½‖w‖² + CΣmax(0, 1 − y(w·x+b))</li><li>C สูง ยอมผิดน้อย margin แคบ เสี่ยง overfit; C ต่ำ soft margin</li></ul></details></li>
+      <li><p class="q">ใช้ตัวอย่าง XOR อธิบายความจำเป็นของการแปลง feature และ kernel trick</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>XOR: (1,1),(−1,−1)=+1; (1,−1),(−1,1)=−1 เส้นตรงแบ่งไม่ได้</li><li>z = x₁x₂ ให้ +1,+1,−1,−1 แบ่งที่ z = 0</li><li>สร้าง feature จริงทุกตัวแพงเมื่อมิติสูง</li><li>kernel ให้ dot product ในพื้นที่ใหม่โดยตรง: polynomial, RBF (γ)</li></ul></details></li>
+    </ol>
+  </div>
+</section>

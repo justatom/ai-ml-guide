@@ -1,0 +1,234 @@
+<article class="chapter" id="ch2" data-num="2" data-title="ข้อมูล สถิติ และคณิตศาสตร์ปูพื้น" data-desc="ประเภทข้อมูล มาตรวัด ค่าเฉลี่ย มัธยฐาน SD สหสัมพันธ์ เวกเตอร์ อนุพันธ์ และทฤษฎีบทของเบย์ส ที่ต้องใช้ทั้งเล่ม">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 2</p>
+    <h1>ข้อมูล สถิติ และคณิตศาสตร์ปูพื้น</h1>
+    <p class="ch-lede">ML คือการเรียนจากข้อมูล ถ้าไม่รู้จักข้อมูลก็เลือกโมเดลผิดตั้งแต่ต้น บทนี้รวมเครื่องมือพื้นฐานที่ทุกบทต่อจากนี้ใช้ ทั้งสถิติที่ต้องคำนวณได้ และคณิตศาสตร์ที่ MIT กับ Princeton ถือว่าเป็นพื้นฐาน</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>จำแนกข้อมูลเป็นแบบมีโครงสร้าง กึ่งโครงสร้าง และไม่มีโครงสร้าง</li>
+      <li>บอกมาตรวัด Nominal, Ordinal, Interval, Ratio และสิ่งที่คำนวณได้ในแต่ละแบบ</li>
+      <li>คำนวณค่าเฉลี่ย มัธยฐาน และส่วนเบี่ยงเบนมาตรฐานแบบประชากรและแบบตัวอย่าง</li>
+      <li>อ่านค่าสหสัมพันธ์และอธิบายว่าทำไมไม่ใช่เหตุและผล</li>
+      <li>คำนวณ dot product, norm, อนุพันธ์ และ gradient ง่าย ๆ ได้</li>
+      <li>ใช้ทฤษฎีบทของเบย์สอธิบายว่าทำไมผลตรวจบวกอาจไม่ได้แปลว่าป่วยจริง</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch2-1">
+    <h2><span class="sec-no">2.1</span> ข้อมูลมีกี่แบบ</h2>
+    <div class="tbl"><table><thead><tr><th>ประเภท</th><th>ลักษณะ</th><th>ตัวอย่าง</th></tr></thead><tbody>
+      <tr><td>มีโครงสร้าง <span class="en">(structured)</span></td><td>เป็นตาราง แถว = ตัวอย่าง คอลัมน์ = ตัวแปร</td><td>Excel, CSV, ฐานข้อมูล SQL</td></tr>
+      <tr><td>กึ่งโครงสร้าง <span class="en">(semi-structured)</span></td><td>มีแท็กหรือคีย์ แต่แต่ละรายการอาจมีช่องไม่เท่ากัน</td><td>JSON, XML, log ของเว็บ</td></tr>
+      <tr><td>ไม่มีโครงสร้าง <span class="en">(unstructured)</span></td><td>ไม่มีช่องให้กรอกชัดเจน</td><td>ข้อความรีวิว ภาพ เสียง วิดีโอ</td></tr>
+    </tbody></table></div>
+    <p>โมเดลอย่างต้นไม้หรือ Naive Bayes ถนัดข้อมูลตาราง ส่วนข้อมูลไม่มีโครงสร้างมักต้องใช้ Deep Learning หรือแปลงเป็นตัวเลขก่อน (เช่น นับคำ หรือใช้ embedding ในบทที่ 11)</p>
+    <h3>Big Data</h3>
+    <p>ข้อมูลที่ใหญ่หรือซับซ้อนเกินเครื่องมือปกติ มักอธิบายด้วย V: <b>Volume</b> (ปริมาณมาก) <b>Velocity</b> (เข้ามาเร็ว) <b>Variety</b> (หลายรูปแบบ) <b>Veracity</b> (ความน่าเชื่อถือไม่แน่นอน) และบางตำราเพิ่ม <b>Value</b> (คุณค่าที่ได้)</p>
+    <h3>Feature และ Label</h3>
+    <p><dfn>Feature</dfn> หรือตัวแปรต้น <span class="en">(X)</span> คือสิ่งที่ใช้ทำนาย <dfn>Label</dfn> หรือตัวแปรตาม <span class="en">(y)</span> คือสิ่งที่ต้องการทำนาย ในตารางข้อมูลบ้าน “พื้นที่ จำนวนห้อง ระยะถึง BTS” เป็น feature ส่วน “ราคา” เป็น label ก่อนเริ่มทุกโปรเจกต์ ต้องแยก X กับ y ให้ชัด</p>
+  </section>
+
+  <section class="sec" id="ch2-2">
+    <h2><span class="sec-no">2.2</span> มาตรวัด 4 ระดับ</h2>
+    <div class="tbl"><table><thead><tr><th>มาตรวัด</th><th>ทำอะไรได้</th><th>ตัวอย่าง</th></tr></thead><tbody>
+      <tr><td>Nominal (นามบัญญัติ)</td><td>แยกกลุ่มได้อย่างเดียว</td><td>จังหวัด กรุ๊ปเลือด</td></tr>
+      <tr><td>Ordinal (เรียงอันดับ)</td><td>แยกกลุ่ม + เรียงลำดับได้ แต่ระยะห่างไม่เท่ากัน</td><td>ระดับความพึงพอใจ 1–5, เกรด A B C</td></tr>
+      <tr><td>Interval (อันตรภาค)</td><td>บวกลบได้ แต่ไม่มีศูนย์แท้</td><td>อุณหภูมิ °C (0 °C ไม่ได้แปลว่าไม่มีความร้อน)</td></tr>
+      <tr><td>Ratio (อัตราส่วน)</td><td>บวกลบคูณหารได้ มีศูนย์แท้</td><td>น้ำหนัก ราคา จำนวนผู้เสียชีวิต</td></tr>
+    </tbody></table></div>
+    <p>ผลต่อการทำ ML: ข้อมูล Nominal ห้ามแปลงเป็น 1, 2, 3 แล้วใช้เหมือนตัวเลขตรง ๆ เพราะโมเดลจะคิดว่า “เชียงใหม่ (3) มากกว่ากรุงเทพ (1)” ควรใช้ <dfn>one-hot encoding</dfn> คือสร้างคอลัมน์ 0/1 ต่อหนึ่งค่า ส่วน 30 °C ร้อนกว่า 15 °C “สองเท่า” ไม่ได้ เพราะ Interval ไม่มีศูนย์แท้</p>
+    <aside class="box life"><p class="box-label">ใช้ในชีวิตจริง</p><p>ทริคจำลำดับ: <b>NOIR</b> (ภาษาฝรั่งเศสแปลว่าดำ) N → O → I → R ยิ่งไปทางขวา ทำคณิตได้มากขึ้น</p></aside>
+  </section>
+
+  <section class="sec" id="ch2-3">
+    <h2><span class="sec-no">2.3</span> สถิติพื้นฐานที่ต้องคำนวณเป็น</h2>
+    <h3>ค่ากลาง: ค่าเฉลี่ยกับมัธยฐาน</h3>
+    <p><dfn>ค่าเฉลี่ย</dfn> <span class="en">(mean)</span> คือผลรวมหารจำนวน <dfn>มัธยฐาน</dfn> <span class="en">(median)</span> คือค่าตรงกลางเมื่อเรียงข้อมูล ตัวอย่าง เงินเดือนพนักงาน 5 คน (พันบาท) 15, 18, 20, 22, 25 ค่าเฉลี่ย = 20 มัธยฐาน = 20 เท่ากัน แต่ถ้าเพิ่มผู้บริหารเงินเดือน 300 เข้าไป ค่าเฉลี่ยกระโดดเป็น 66.67 ขณะที่มัธยฐานขยับแค่เป็น 21</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 220" role="img" aria-labelledby="c2-f1-t">
+        <title id="c2-f1-t">ค่าเฉลี่ยถูกดึงโดย outlier ขณะที่มัธยฐานแทบไม่ขยับ</title>
+        <line x1="30" y1="120" x2="610" y2="120" class="s-ink" stroke-width="1.5"/>
+        <text x="30" y="145" class="t-m" font-size="12">0</text><text x="220" y="145" class="t-m" font-size="12" text-anchor="middle">100</text><text x="410" y="145" class="t-m" font-size="12" text-anchor="middle">200</text><text x="630" y="145" class="t-m" font-size="12" text-anchor="end">300 (พันบาท)</text>
+        <circle cx="60" cy="110" r="7" class="f-a"/><circle cx="66" cy="96" r="7" class="f-a"/><circle cx="70" cy="110" r="7" class="f-a"/><circle cx="74" cy="96" r="7" class="f-a"/><circle cx="80" cy="110" r="7" class="f-a"/>
+        <circle cx="600" cy="110" r="8" class="f-e"/>
+        <text x="600" y="90" class="t-e" font-size="13" text-anchor="middle">outlier 300</text>
+        <line x1="72" y1="40" x2="72" y2="160" class="s-c" stroke-width="2.5"/>
+        <text x="80" y="178" class="t-c" font-size="14" font-weight="700">มัธยฐาน 21</text>
+        <line x1="157" y1="40" x2="157" y2="160" class="s-b" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <text x="164" y="56" class="t-b" font-size="14" font-weight="700">ค่าเฉลี่ย 66.67</text>
+        <text x="320" y="205" class="t-m" font-size="13" text-anchor="middle">ห้าคนส่วนใหญ่อยู่ช่วง 15–25 แต่ค่าเฉลี่ยถูกคนเดียวดึงไปไกล</text>
+      </svg>
+      <figcaption><b>ภาพ 2.1</b> ข้อมูลเบ้หรือมีค่าผิดปกติ <span class="en">(outlier)</span> เช่น รายได้ ราคาบ้าน ควรรายงานมัธยฐานคู่กับค่าเฉลี่ย</figcaption>
+    </figure>
+
+    <h3>การกระจาย: ส่วนเบี่ยงเบนมาตรฐาน</h3>
+    <p><dfn>ส่วนเบี่ยงเบนมาตรฐาน</dfn> <span class="en">(standard deviation, SD)</span> บอกว่าข้อมูลห่างจากค่าเฉลี่ยโดยเฉลี่ยแค่ไหน คำนวณจากรากของความแปรปรวน <span class="en">(variance)</span></p>
+    <div class="eq">σ = √( Σ(<var>x<sub>i</sub></var> − <var>μ</var>)² / <var>N</var> ) &nbsp;&nbsp; (ประชากร) &nbsp;&nbsp;&nbsp; <var>s</var> = √( Σ(<var>x<sub>i</sub></var> − <var>x̄</var>)² / (<var>n</var> − 1) ) &nbsp;&nbsp; (ตัวอย่าง)</div>
+    <p>ตัวอย่าง ข้อมูล 2, 4, 4, 4, 5, 5, 7, 9 ค่าเฉลี่ย = 5 ผลรวมกำลังสองของส่วนต่าง = 9+1+1+1+0+0+4+16 = 32</p>
+    <ul>
+      <li>แบบประชากร: √(32/8) = √4 = <b>2</b> (Excel: <code>STDEV.P</code>)</li>
+      <li>แบบตัวอย่าง: √(32/7) ≈ <b>2.138</b> (Excel: <code>STDEV.S</code>)</li>
+    </ul>
+    <p>ทำไมหาร <var>n</var> − 1? เพราะเราใช้ค่าเฉลี่ยของตัวอย่างแทนค่าเฉลี่ยจริง ข้อมูลจึงดูใกล้ค่ากลางเกินจริงเล็กน้อย การหาร <var>n</var> − 1 ช่วยชดเชยให้ความแปรปรวนไม่ต่ำเกิน (เรียก Bessel's correction)</p>
+
+    <h3>สหสัมพันธ์</h3>
+    <p><dfn>สหสัมพันธ์เพียร์สัน</dfn> <span class="en">(Pearson correlation, r)</span> วัดว่าสองตัวแปรขึ้นลงด้วยกันเป็นเส้นตรงแค่ไหน มีค่าตั้งแต่ −1 ถึง +1</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 200" role="img" aria-labelledby="c2-f2-t">
+        <title id="c2-f2-t">กราฟกระจายสามแบบ r เป็นบวก ใกล้ศูนย์ และเป็นลบ</title>
+        <rect x="15" y="15" width="190" height="150" rx="8" class="f-panel s-line"/>
+        <rect x="225" y="15" width="190" height="150" rx="8" class="f-panel s-line"/>
+        <rect x="435" y="15" width="190" height="150" rx="8" class="f-panel s-line"/>
+        <g class="f-a"><circle cx="40" cy="145" r="5"/><circle cx="60" cy="130" r="5"/><circle cx="75" cy="128" r="5"/><circle cx="95" cy="110" r="5"/><circle cx="110" cy="96" r="5"/><circle cx="125" cy="92" r="5"/><circle cx="145" cy="70" r="5"/><circle cx="160" cy="60" r="5"/><circle cx="180" cy="40" r="5"/></g>
+        <g class="f-muted"><circle cx="250" cy="60" r="5"/><circle cx="270" cy="140" r="5"/><circle cx="290" cy="90" r="5"/><circle cx="310" cy="45" r="5"/><circle cx="330" cy="120" r="5"/><circle cx="345" cy="75" r="5"/><circle cx="365" cy="140" r="5"/><circle cx="385" cy="55" r="5"/><circle cx="400" cy="105" r="5"/></g>
+        <g class="f-e"><circle cx="460" cy="40" r="5"/><circle cx="480" cy="55" r="5"/><circle cx="495" cy="62" r="5"/><circle cx="515" cy="80" r="5"/><circle cx="530" cy="92" r="5"/><circle cx="550" cy="100" r="5"/><circle cx="565" cy="120" r="5"/><circle cx="585" cy="128" r="5"/><circle cx="605" cy="146" r="5"/></g>
+        <text x="110" y="190" class="t-a" font-size="14" text-anchor="middle" font-weight="700">r ≈ +0.98</text>
+        <text x="320" y="190" class="t" font-size="14" text-anchor="middle" font-weight="700">r ≈ 0</text>
+        <text x="530" y="190" class="t-e" font-size="14" text-anchor="middle" font-weight="700">r ≈ −0.98</text>
+      </svg>
+      <figcaption><b>ภาพ 2.2</b> r ใกล้ +1 คือขึ้นด้วยกัน ใกล้ −1 คือตัวหนึ่งขึ้นอีกตัวลง ใกล้ 0 คือไม่มีความสัมพันธ์ <b>เชิงเส้น</b> (อาจยังมีความสัมพันธ์แบบโค้งได้)</figcaption>
+    </figure>
+    <aside class="box myth"><p class="box-label">ความเชื่อผิด</p><p><b>เชื่อกันว่า:</b> สองอย่างสัมพันธ์กันสูง แปลว่าอย่างหนึ่งเป็นสาเหตุของอีกอย่าง <b>ความจริง:</b> ยอดขายไอศกรีมสัมพันธ์กับจำนวนคนจมน้ำ แต่ทั้งคู่เกิดจากอากาศร้อน (ตัวแปรแฝง <span class="en">confounder</span>) จะสรุปเหตุและผลต้องใช้การทดลองที่สุ่มกลุ่มหรือวิธีอนุมานเชิงสาเหตุ</p></aside>
+  </section>
+
+  <section class="sec" id="ch2-4">
+    <h2><span class="sec-no">2.4</span> ขั้นตอนทำงานกับข้อมูล</h2>
+    <ol class="steps">
+      <li><b>ตั้งโจทย์</b> จะทำนายอะไร ใช้ตัดสินใจอะไร วัดผลอย่างไร</li>
+      <li><b>เก็บข้อมูล</b> จากแหล่งไหน มีสิทธิ์ใช้หรือไม่ ครอบคลุมกลุ่มที่จะใช้งานจริงหรือไม่</li>
+      <li><b>ทำความสะอาด</b> จัดการค่าว่าง <span class="en">(missing)</span> แถวซ้ำ ค่าผิดปกติ และค่าที่สะกดต่างกันแต่หมายถึงสิ่งเดียวกัน</li>
+      <li><b>เลือกและสร้าง feature</b> เช่น แปลงวันที่เป็น “วันในสัปดาห์” ตัด feature ที่รั่วคำตอบ</li>
+      <li><b>แบ่งข้อมูล</b> เป็นชุดฝึก ชุด validation และชุดทดสอบ <b>ก่อน</b> คำนวณค่าใด ๆ จากข้อมูล</li>
+      <li><b>ฝึกและเปรียบเทียบโมเดล</b> เริ่มจาก baseline ง่าย ๆ เสมอ</li>
+      <li><b>ประเมิน</b> ด้วยตัวชี้วัดที่ตรงโจทย์ (บทที่ 4)</li>
+      <li><b>สื่อสารผล</b> พร้อมข้อจำกัด และติดตามผลหลังใช้งานจริง</li>
+    </ol>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p>ข้อมูล <b>อนุกรมเวลา</b> <span class="en">(time series)</span> เช่น ราคาทอง ยอดขายรายวัน ห้ามสุ่มสลับแถวตอนแบ่ง Train/Test เพราะจะได้ “ใช้อนาคตทายอดีต” ผลจะดีเกินจริง ต้องฝึกด้วยช่วงต้นแล้วทดสอบกับช่วงหลังเสมอ</p></aside>
+  </section>
+
+  <section class="sec" id="ch2-5">
+    <h2><span class="sec-no">2.5</span> คณิตศาสตร์ปูพื้น: เวกเตอร์ เมทริกซ์ และแคลคูลัส</h2>
+    <h3>เวกเตอร์</h3>
+    <p>ข้อมูลหนึ่งแถวคือ <dfn>เวกเตอร์</dfn> เช่น บ้านหลังหนึ่ง = (พื้นที่ 35, ห้อง 1, ระยะ BTS 400) สองการคำนวณที่ใช้บ่อยที่สุด</p>
+    <ul>
+      <li><b>Dot product</b> คูณตัวต่อตัวแล้วบวก: (1, 2)·(3, 4) = 1×3 + 2×4 = <b>11</b> โมเดลเชิงเส้นทั้งหมดคือ dot product ระหว่างน้ำหนัก <var>w</var> กับ <var>x</var></li>
+      <li><b>Norm</b> (ความยาว): ‖(3, 4)‖ = √(9 + 16) = <b>5</b> ใช้วัดระยะทาง (k-NN) และขนาดน้ำหนัก (Regularization)</li>
+    </ul>
+    <h3>เมทริกซ์</h3>
+    <p>ข้อมูลทั้งตารางคือเมทริกซ์ <var>X</var> ขนาด <var>n</var> × <var>d</var> (<var>n</var> แถว <var>d</var> feature) คูณเมทริกซ์ได้เมื่อจำนวนคอลัมน์ของตัวหน้าเท่ากับจำนวนแถวของตัวหลัง คำที่จะเจอ:</p>
+    <ul>
+      <li><b>Transpose</b> <var>X</var><sup>⊤</sup> สลับแถวเป็นคอลัมน์</li>
+      <li><b>Inverse</b> <var>A</var><sup>−1</sup> เมทริกซ์ที่คูณกับ <var>A</var> แล้วได้เมทริกซ์เอกลักษณ์ ใช้ในสูตร Regression</li>
+      <li><b>Eigenvector</b> เวกเตอร์ที่เมื่อคูณด้วย <var>A</var> แล้วทิศไม่เปลี่ยน แค่ยืดหด: <var>A</var><var>v</var> = λ<var>v</var> ใช้ใน PCA</li>
+      <li><b>SVD</b> แยกเมทริกซ์เป็น <var>U</var>Σ<var>V</var><sup>⊤</sup> ใช้ใน PCA และระบบแนะนำสินค้า</li>
+    </ul>
+    <h3>อนุพันธ์และ gradient</h3>
+    <p><dfn>อนุพันธ์</dfn> บอกความชันของฟังก์ชัน ณ จุดหนึ่ง เช่น <var>f</var>(<var>w</var>) = <var>w</var>² มีอนุพันธ์ 2<var>w</var> ที่ <var>w</var> = 3 ความชัน = 6 ถ้าฟังก์ชันมีหลายตัวแปร เวกเตอร์ของอนุพันธ์ย่อยทุกตัวเรียกว่า <dfn>gradient</dfn> ∇<var>f</var> ซึ่งชี้ไปทางที่ฟังก์ชันเพิ่มเร็วที่สุด</p>
+    <p>ตัวอย่าง <var>f</var> = <var>w</var><sub>1</sub>² + 3<var>w</var><sub>1</sub><var>w</var><sub>2</sub> ได้ ∇<var>f</var> = (2<var>w</var><sub>1</sub> + 3<var>w</var><sub>2</sub>, 3<var>w</var><sub>1</sub>)</p>
+    <p><dfn>Chain rule</dfn> ใช้หาอนุพันธ์ของฟังก์ชันซ้อน: ถ้า <var>y</var> = <var>f</var>(<var>g</var>(<var>x</var>)) แล้ว d<var>y</var>/d<var>x</var> = <var>f</var>′(<var>g</var>(<var>x</var>))·<var>g</var>′(<var>x</var>) นี่คือหัวใจของ backpropagation ใน Neural Network</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 220" role="img" aria-labelledby="c2-f3-t">
+        <title id="c2-f3-t">ฟังก์ชัน convex มีจุดต่ำสุดเดียว ฟังก์ชันไม่ convex มีหลายหลุม</title>
+        <rect x="10" y="10" width="300" height="200" rx="10" class="f-panel s-line"/>
+        <rect x="330" y="10" width="300" height="200" rx="10" class="f-panel s-line"/>
+        <path d="M40,40 Q160,300 280,40" class="f-none s-a" stroke-width="3"/>
+        <circle cx="160" cy="170" r="7" class="f-c"/>
+        <text x="160" y="198" class="t" font-size="14" text-anchor="middle">Convex: หลุมเดียว</text>
+        <path d="M350,50 C380,180 410,180 430,110 C450,40 470,40 495,130 C520,210 560,200 600,50" class="f-none s-b" stroke-width="3"/>
+        <circle cx="402" cy="160" r="7" class="f-e"/><circle cx="540" cy="185" r="7" class="f-c"/>
+        <text x="400" y="140" class="t-e" font-size="12" text-anchor="middle">local</text>
+        <text x="555" y="165" class="t-c" font-size="12">global</text>
+        <text x="480" y="30" class="t" font-size="14" text-anchor="middle">ไม่ convex: หลายหลุม</text>
+      </svg>
+      <figcaption><b>ภาพ 2.3</b> ฟังก์ชัน convex (เช่น loss ของ Linear และ Logistic Regression) เดินลงทางไหนก็ถึงจุดต่ำสุดเดียวกัน ส่วน loss ของ Neural Network ไม่ convex อาจติดหลุมย่อย <span class="en">(local minimum)</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="ch2-6">
+    <h2><span class="sec-no">2.6</span> ความน่าจะเป็นและทฤษฎีบทของเบย์ส</h2>
+    <p><dfn>ความน่าจะเป็นแบบมีเงื่อนไข</dfn> <span class="m"><var>P</var>(<var>A</var>|<var>B</var>) = <var>P</var>(<var>A</var>, <var>B</var>) / <var>P</var>(<var>B</var>)</span> อ่านว่า “โอกาสเกิด A เมื่อรู้ว่าเกิด B แล้ว” จากนิยามนี้ได้ <dfn>ทฤษฎีบทของเบย์ส</dfn></p>
+    <div class="eq"><var>P</var>(<var>A</var> | <var>B</var>) = <span class="frac"><span><var>P</var>(<var>B</var> | <var>A</var>) · <var>P</var>(<var>A</var>)</span><span><var>P</var>(<var>B</var>)</span></span></div>
+    <p>คำอื่นที่ใช้ตลอดเล่ม: ค่าคาดหวัง <var>E</var>[<var>X</var>] (ค่าเฉลี่ยระยะยาว) ความแปรปรวน Var(<var>X</var>) การแจกแจง Bernoulli (ผลออกได้ 0/1 เช่น โยนเหรียญ) และ Gaussian หรือ Normal (รูประฆังคว่ำ)</p>
+    <h3>ตัวอย่าง: ผลตรวจบวก ป่วยจริงแค่ไหน</h3>
+    <p>โรคหนึ่งพบในประชากร 1% ชุดตรวจให้ผลบวกถูกต้อง 90% ของคนป่วย และให้ผลบวกผิด 5% ของคนไม่ป่วย ถ้าตรวจได้ผลบวก โอกาสป่วยจริงเท่าไร</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 260" role="img" aria-labelledby="c2-f4-t">
+        <title id="c2-f4-t">ต้นไม้ความถี่ 10000 คน แยกเป็นป่วย 100 และไม่ป่วย 9900</title>
+        <defs><marker id="c2-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker></defs>
+        <rect x="250" y="10" width="140" height="40" rx="8" class="f-panel s-line"/><text x="320" y="36" class="t" font-size="15" text-anchor="middle" font-weight="700">10,000 คน</text>
+        <rect x="80" y="90" width="140" height="40" rx="8" class="f-e-soft s-e"/><text x="150" y="116" class="t" font-size="14" text-anchor="middle">ป่วย 100</text>
+        <rect x="420" y="90" width="140" height="40" rx="8" class="f-a-soft s-a"/><text x="490" y="116" class="t" font-size="14" text-anchor="middle">ไม่ป่วย 9,900</text>
+        <line x1="300" y1="52" x2="175" y2="88" class="s-ink" marker-end="url(#c2-arr)"/><line x1="340" y1="52" x2="465" y2="88" class="s-ink" marker-end="url(#c2-arr)"/>
+        <text x="215" y="70" class="t-m" font-size="12" text-anchor="end">1%</text><text x="425" y="70" class="t-m" font-size="12">99%</text>
+        <rect x="20" y="175" width="120" height="44" rx="8" class="f-e s-e"/><text x="80" y="202" class="t-paper" font-size="14" text-anchor="middle" font-weight="700">บวก 90</text>
+        <rect x="160" y="175" width="120" height="44" rx="8" class="f-panel s-line"/><text x="220" y="202" class="t" font-size="14" text-anchor="middle">ลบ 10</text>
+        <rect x="360" y="175" width="120" height="44" rx="8" class="f-b s-b"/><text x="420" y="202" class="t-paper" font-size="14" text-anchor="middle" font-weight="700">บวก 495</text>
+        <rect x="500" y="175" width="120" height="44" rx="8" class="f-panel s-line"/><text x="560" y="202" class="t" font-size="14" text-anchor="middle">ลบ 9,405</text>
+        <line x1="130" y1="132" x2="90" y2="172" class="s-ink" marker-end="url(#c2-arr)"/><line x1="170" y1="132" x2="210" y2="172" class="s-ink" marker-end="url(#c2-arr)"/>
+        <line x1="470" y1="132" x2="430" y2="172" class="s-ink" marker-end="url(#c2-arr)"/><line x1="510" y1="132" x2="550" y2="172" class="s-ink" marker-end="url(#c2-arr)"/>
+        <text x="320" y="248" class="t" font-size="14" text-anchor="middle">ผลบวกทั้งหมด 90 + 495 = 585 คน → ป่วยจริง 90/585 ≈ <tspan class="t-e" font-weight="700">15.4%</tspan></text>
+      </svg>
+      <figcaption><b>ภาพ 2.4</b> คิดเป็นจำนวนคนแทนเปอร์เซ็นต์จะเห็นชัด ผลบวกผิดจากคนไม่ป่วย (495) มากกว่าผลบวกจริง (90) เพราะคนไม่ป่วยมีมากกว่าเกือบร้อยเท่า</figcaption>
+    </figure>
+    <div class="eq"><var>P</var>(ป่วย | บวก) = <span class="frac"><span>0.9 × 0.01</span><span>0.9 × 0.01 + 0.05 × 0.99</span></span> = <span class="frac"><span>0.009</span><span>0.0585</span></span> ≈ 0.154</div>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p>เรื่องนี้อธิบายว่าทำไมโมเดลทำนาย “เหตุการณ์หายาก” (โรคหายาก การโกง อุบัติเหตุร้ายแรง) มักมี Precision ต่ำ แม้โมเดลจะดูแม่น ต้องดูอัตราฐาน <span class="en">(base rate)</span> เสมอ</p></aside>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>ข้อมูลมีโครงสร้าง (ตาราง) กึ่งโครงสร้าง (JSON, log) ไม่มีโครงสร้าง (ข้อความ ภาพ เสียง)</li>
+      <li>มาตรวัด NOIR: Nominal แยกกลุ่ม, Ordinal เรียงได้, Interval ลบได้ไม่มีศูนย์แท้, Ratio มีศูนย์แท้</li>
+      <li>ค่าเฉลี่ยไวต่อ outlier มัธยฐานทน outlier</li>
+      <li>SD ประชากรหาร N (STDEV.P) ตัวอย่างหาร n−1 (STDEV.S)</li>
+      <li>r อยู่ระหว่าง −1 ถึง +1 วัดความสัมพันธ์เชิงเส้น ไม่ได้บอกเหตุและผล</li>
+      <li>อนุกรมเวลาห้ามสุ่มสลับแถวตอนแบ่ง Train/Test</li>
+      <li>Dot product คือแกนของโมเดลเชิงเส้น gradient ชี้ทางที่ฟังก์ชันเพิ่มเร็วสุด chain rule คือหัวใจ backprop</li>
+      <li>Bayes: ผลบวกจากโรคที่พบ 1% (sens 90%, FPR 5%) ป่วยจริงแค่ราว 15.4%</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>คอลัมน์ “ระดับการศึกษา (ประถม มัธยม ปริญญาตรี)” เป็นมาตรวัดใด</p>
+        <details><summary>ดูเฉลย</summary><p>Ordinal เพราะเรียงลำดับได้ แต่ระยะห่างระหว่างระดับไม่เท่ากัน</p></details></li>
+      <li><p>ข้อมูล 3, 5, 7 ค่า SD แบบตัวอย่างเท่ากับเท่าไร</p>
+        <details><summary>ดูเฉลย</summary><p>ค่าเฉลี่ย 5 ผลรวมกำลังสองส่วนต่าง = 4+0+4 = 8 หาร n−1 = 2 ได้ 4 รากที่สอง = 2</p></details></li>
+      <li><p>นักเรียนที่ใช้เวลาเล่นเกมมากมีเกรดต่ำ (r = −0.6) สรุปได้หรือไม่ว่าเกมทำให้เกรดตก</p>
+        <details><summary>ดูเฉลย</summary><p>ไม่ได้ สหสัมพันธ์ไม่ใช่เหตุและผล อาจมีตัวแปรแฝง เช่น ความเครียด หรือเวลาที่ต้องทำงานพิเศษ</p></details></li>
+      <li><p>คำนวณ (2, −1, 3)·(1, 4, 2)</p>
+        <details><summary>ดูเฉลย</summary><p>2 − 4 + 6 = 4</p></details></li>
+      <li><p>ทำไมการแปลงจังหวัดเป็นเลข 1–77 แล้วป้อนเข้า Linear Regression ตรง ๆ จึงไม่เหมาะ</p>
+        <details><summary>ดูเฉลย</summary><p>จังหวัดเป็น Nominal ไม่มีลำดับ ตัวเลขจะทำให้โมเดลคิดว่าจังหวัดเลขมาก “มากกว่า” ควรใช้ one-hot encoding</p></details></li>
+      <li><p>ถ้าโรคพบบ่อยขึ้นเป็น 10% (ชุดตรวจเดิม) ผลบวกจะมีโอกาสป่วยจริงมากขึ้นหรือน้อยลง</p>
+        <details><summary>ดูเฉลย</summary><p>มากขึ้น: 0.09 / (0.09 + 0.045) ≈ 66.7% เพราะอัตราฐานสูงขึ้น ผลบวกผิดจึงมีสัดส่วนน้อยลง</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>Outlier</dt><dd>ค่าที่ห่างจากข้อมูลส่วนใหญ่มากผิดปกติ</dd>
+      <dt>Standard deviation <span class="en">(SD)</span></dt><dd>รากของค่าเฉลี่ยกำลังสองของระยะจากค่าเฉลี่ย</dd>
+      <dt>Correlation <span class="en">(r)</span></dt><dd>ค่าวัดความสัมพันธ์เชิงเส้นระหว่างสองตัวแปร −1 ถึง +1</dd>
+      <dt>One-hot encoding</dt><dd>แปลงค่าหมวดหมู่เป็นหลายคอลัมน์ 0/1</dd>
+      <dt>Gradient</dt><dd>เวกเตอร์อนุพันธ์ย่อย ชี้ทิศที่ฟังก์ชันเพิ่มเร็วที่สุด</dd>
+      <dt>Convex</dt><dd>ฟังก์ชันรูปชามที่มีจุดต่ำสุดเดียว</dd>
+      <dt>Base rate</dt><dd>สัดส่วนที่เหตุการณ์เกิดจริงในประชากร</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>Princeton COS 324. (n.d.). <i>Introduction to Machine Learning: Mathematical preliminaries</i>. <a href="https://princeton-introml.github.io/">https://princeton-introml.github.io/</a></li>
+      <li>Deisenroth, M. P., Faisal, A. A., &amp; Ong, C. S. (2020). <i>Mathematics for machine learning</i>. Cambridge University Press. <a href="https://mml-book.github.io/">https://mml-book.github.io/</a></li>
+      <li>Microsoft. (n.d.). <i>STDEV.S function</i> และ <i>STDEV.P function</i>. Microsoft Support.</li>
+      <li>Gigerenzer, G., &amp; Hoffrage, U. (1995). How to improve Bayesian reasoning without instruction: Frequency formats. <i>Psychological Review, 102</i>(4), 684–704.</li>
+    </ol>
+  </section>
+</article>

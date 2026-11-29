@@ -1,0 +1,218 @@
+<article class="chapter" id="ch12" data-num="12" data-title="Unsupervised Learning: Clustering, PCA, Matrix Factorization และ Association Rule" data-desc="หาโครงสร้างในข้อมูลที่ไม่มีเฉลย จัดกลุ่มด้วย k-means ลดมิติด้วย PCA แนะนำสินค้าด้วย Matrix Factorization และหากฎซื้อคู่ด้วย Apriori">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 12</p>
+    <h1>Unsupervised Learning: Clustering, PCA, Matrix Factorization และ Association Rule</h1>
+    <p class="ch-lede">ข้อมูลส่วนใหญ่ในโลกไม่มีใครติดป้ายให้ บทนี้รวมเครื่องมือหาโครงสร้างที่ซ่อนอยู่: ลูกค้ากลุ่มไหนคล้ายกัน แกนไหนเก็บข้อมูลไว้มากที่สุด ใครน่าจะชอบสินค้าอะไร และสินค้าอะไรมักถูกซื้อคู่กัน</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>ทำ k-means ทีละรอบด้วยมือ และอธิบายปัญหาจุดเริ่มต้น</li>
+      <li>เลือกจำนวนกลุ่ม k ด้วย elbow, silhouette และความหมายทางธุรกิจ</li>
+      <li>อธิบายขั้นตอน PCA และอ่านค่า explained variance</li>
+      <li>อธิบาย Matrix Factorization สำหรับระบบแนะนำสินค้า</li>
+      <li>คำนวณ Support, Confidence, Lift และอธิบายหลักการ Apriori</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch12-1">
+    <h2><span class="sec-no">12.1</span> Clustering ด้วย k-means</h2>
+    <p>Clustering แบ่งข้อมูลเป็นกลุ่มที่สมาชิกในกลุ่มคล้ายกัน ต่างกลุ่มต่างกัน ไม่มีเฉลย จึง <b>ไม่มี accuracy</b> ต้องตรวจว่ากลุ่มมีความหมายจริงหรือไม่</p>
+    <p><dfn>k-means</dfn> หาจุดศูนย์กลาง <var>k</var> จุด ให้ผลรวมระยะกำลังสองจากแต่ละจุดถึงศูนย์กลางของกลุ่มตัวเองต่ำที่สุด ค่านี้เรียก <dfn>inertia</dfn></p>
+    <div class="eq">inertia = Σ<sub><var>i</var></sub> ‖<var>x<sub>i</sub></var> − μ<sub><var>c</var>(<var>i</var>)</sub>‖²</div>
+    <ol class="steps">
+      <li><b>เลือกศูนย์กลางเริ่มต้น</b> k จุด</li>
+      <li><b>จัดกลุ่ม</b> ให้แต่ละจุดไปอยู่กับศูนย์กลางที่ใกล้ที่สุด</li>
+      <li><b>ย้ายศูนย์กลาง</b> ไปที่ค่าเฉลี่ยของสมาชิกในกลุ่ม</li>
+      <li><b>ทำซ้ำ</b> ข้อ 2–3 จนกลุ่มไม่เปลี่ยน</li>
+    </ol>
+    <h3>ตัวอย่าง: จุดเริ่มต้นสำคัญมาก</h3>
+    <p>ข้อมูลหนึ่งมิติ 1, 2, 3, 10, 11, 12, 20, 21 ใช้ k = 3</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 220" role="img" aria-labelledby="c12-f1-t">
+        <title id="c12-f1-t">k-means สองแบบ เริ่มดีได้สามกลุ่มตามธรรมชาติ เริ่มแย่ติด local optimum</title>
+        <text x="20" y="30" class="t" font-size="14" font-weight="700">เริ่มที่ 1, 10, 20 → inertia 4.5</text>
+        <line x1="40" y1="70" x2="600" y2="70" class="s-muted"/>
+        <g class="f-a"><circle cx="65" cy="70" r="8"/><circle cx="90" cy="70" r="8"/><circle cx="115" cy="70" r="8"/></g>
+        <g class="f-b"><circle cx="290" cy="70" r="8"/><circle cx="315" cy="70" r="8"/><circle cx="340" cy="70" r="8"/></g>
+        <g class="f-c"><circle cx="540" cy="70" r="8"/><circle cx="565" cy="70" r="8"/></g>
+        <g class="f-ink"><path d="M90,88 l6,10 h-12 z"/><path d="M315,88 l6,10 h-12 z"/><path d="M552,88 l6,10 h-12 z"/></g>
+        <g class="t-m" font-size="12" text-anchor="middle"><text x="90" y="114">μ = 2</text><text x="315" y="114">μ = 11</text><text x="552" y="114">μ = 20.5</text></g>
+        <text x="20" y="150" class="t" font-size="14" font-weight="700">เริ่มที่ 1, 2, 3 → inertia 111.3</text>
+        <line x1="40" y1="185" x2="600" y2="185" class="s-muted"/>
+        <g class="f-a"><circle cx="65" cy="185" r="8"/></g>
+        <g class="f-b"><circle cx="90" cy="185" r="8"/><circle cx="115" cy="185" r="8"/></g>
+        <g class="f-c"><circle cx="290" cy="185" r="8"/><circle cx="315" cy="185" r="8"/><circle cx="340" cy="185" r="8"/><circle cx="540" cy="185" r="8"/><circle cx="565" cy="185" r="8"/></g>
+        <g class="f-ink"><path d="M65,203 l6,10 h-12 z"/><path d="M102,203 l6,10 h-12 z"/><path d="M410,203 l6,10 h-12 z"/></g>
+        <text x="410" y="174" class="t-c" font-size="12" text-anchor="middle">μ = 14.8 อยู่กลางที่ว่าง</text>
+      </svg>
+      <figcaption><b>ภาพ 12.1</b> แถวบน: เริ่มกระจายดี ได้กลุ่มตามธรรมชาติ ศูนย์กลาง 2, 11, 20.5 แถวล่าง: เริ่มจากสามจุดที่ติดกัน อัลกอริทึมหยุดที่ 1, 2.5, 14.8 ซึ่งเป็น local optimum เพราะไม่มีจุดไหนอยากย้ายกลุ่มอีกแล้ว</figcaption>
+    </figure>
+    <p>ตรวจ inertia แบบแรก: (1−2)² + 0 + (3−2)² + (10−11)² + 0 + (12−11)² + (20−20.5)² + (21−20.5)² = 1+1+1+1+0.25+0.25 = <b>4.5</b></p>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p>k-means รับประกันแค่ว่า inertia ลดลงทุกรอบจนหยุด แต่ไม่รับประกันว่าได้คำตอบดีที่สุด scikit-learn จึงใช้ <b>k-means++</b> เป็นค่าเริ่มต้น (สุ่มจุดเริ่มให้กระจายห่างกัน) และ <code>n_init="auto"</code> ซึ่งรัน 1 ครั้งเมื่อใช้ k-means++ หรือ 10 ครั้งเมื่อเริ่มแบบสุ่ม แล้วเลือกผลที่ inertia ต่ำสุด</p></aside>
+    <h3>เลือก k อย่างไร</h3>
+    <ul>
+      <li><b>Elbow:</b> วาด inertia เทียบ k หาจุดที่กราฟหักศอก (เพิ่ม k ต่อแล้วลดน้อย) ระวัง: inertia ลดลงเสมอเมื่อ k เพิ่ม (k = n ได้ 0) จึงเลือก “k ที่ inertia ต่ำสุด” ไม่ได้</li>
+      <li><b>Silhouette:</b> วัดว่าแต่ละจุดใกล้กลุ่มตัวเองมากกว่ากลุ่มข้างเคียงแค่ไหน ค่า −1 ถึง 1 ยิ่งสูงยิ่งดี</li>
+      <li><b>ความหมายทางธุรกิจ:</b> ทีมการตลาดดูแลลูกค้าได้กี่กลุ่ม กลุ่มที่ได้อธิบายได้หรือไม่</li>
+    </ul>
+    <h3>ข้อจำกัดและทางเลือก</h3>
+    <p>k-means ต้องกำหนด k เอง เหมาะกับกลุ่มทรงกลมขนาดใกล้กัน ไวต่อ outlier และต้อง scale feature ก่อน ทางเลือกอื่น:</p>
+    <div class="tbl"><table><thead><tr><th>วิธี</th><th>แนวคิด</th><th>เหมาะเมื่อ</th></tr></thead><tbody>
+      <tr><td>Hierarchical</td><td>รวมกลุ่มที่ใกล้สุดทีละคู่ ได้ต้นไม้ (dendrogram)</td><td>อยากเห็นกลุ่มหลายระดับ ข้อมูลไม่ใหญ่</td></tr>
+      <tr><td>DBSCAN</td><td>กลุ่ม = บริเวณที่จุดหนาแน่น จุดโดดเดี่ยว = noise</td><td>กลุ่มรูปทรงแปลก มี outlier ไม่รู้ k</td></tr>
+      <tr><td>Gaussian Mixture (EM)</td><td>แต่ละกลุ่มเป็นการแจกแจงปกติ ให้ความน่าจะเป็นเป็นสมาชิก (soft)</td><td>กลุ่มรูปรี ทับซ้อนกัน</td></tr>
+    </tbody></table></div>
+    <p>Weka: <code>SimpleKMeans</code>, <code>HierarchicalClusterer</code>, <code>DBSCAN</code> (ผ่าน package), <code>EM</code></p>
+  </section>
+
+  <section class="sec" id="ch12-2">
+    <h2><span class="sec-no">12.2</span> PCA: หาแกนที่ข้อมูลกระจายมากที่สุด</h2>
+    <p><dfn>Principal Component Analysis</dfn> หมุนแกนใหม่ให้แกนแรกชี้ไปทางที่ข้อมูลกระจาย (variance) มากที่สุด แกนที่สองตั้งฉากกับแกนแรกและกระจายมากเป็นอันดับสอง ไปเรื่อย ๆ แล้วเก็บแค่ไม่กี่แกนแรก</p>
+    <ol class="steps">
+      <li><b>Center</b> ลบค่าเฉลี่ยแต่ละ feature (และ scale ถ้าหน่วยต่างกัน)</li>
+      <li><b>Covariance matrix</b> คำนวณความแปรปรวนร่วม</li>
+      <li><b>Eigen / SVD</b> หา eigenvector (ทิศแกนใหม่) และ eigenvalue (variance ตามแกนนั้น)</li>
+      <li><b>เลือก d แกนแรก</b> ตามสัดส่วน variance ที่ต้องการ เช่น 95%</li>
+      <li><b>ฉาย</b> ข้อมูลลงแกนใหม่</li>
+    </ol>
+    <h3>ตัวอย่าง 6 จุด</h3>
+    <p>(2, 1), (3, 3), (4, 3), (5, 5), (6, 5), (7, 7) ค่าเฉลี่ย (4.5, 4) covariance (หาร n − 1) = [[3.5, 3.8], [3.8, 4.4]] eigenvalue = <b>7.777</b> และ <b>0.123</b> แกนแรกมีทิศ (0.664, 0.748)</p>
+    <p>สัดส่วน variance ของแกนแรก = 7.777 / (7.777 + 0.123) = <b>98.4%</b> ย่อสองมิติเหลือหนึ่งมิติแล้วเสียข้อมูลเพียง 1.6%</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 280" role="img" aria-labelledby="c12-f2-t">
+        <title id="c12-f2-t">จุดข้อมูลหกจุดเรียงแนวทแยง แกน PC1 ตามแนวยาว PC2 ตั้งฉาก</title>
+        <line x1="60" y1="250" x2="360" y2="250" class="s-muted"/><line x1="60" y1="250" x2="60" y2="20" class="s-muted"/>
+        <g class="t-m" font-size="11" text-anchor="middle"><text x="120" y="266">2</text><text x="180" y="266">4</text><text x="240" y="266">6</text><text x="300" y="266">8</text></g>
+        <line x1="109" y1="227" x2="281" y2="33" class="s-a" stroke-width="3"/>
+        <line x1="169" y1="107" x2="221" y2="153" class="s-e" stroke-width="2.5"/>
+        <g class="f-b"><circle cx="120" cy="220" r="6"/><circle cx="150" cy="160" r="6"/><circle cx="180" cy="160" r="6"/><circle cx="210" cy="100" r="6"/><circle cx="240" cy="100" r="6"/><circle cx="270" cy="40" r="6"/></g>
+        <circle cx="195" cy="130" r="5" class="f-ink"/>
+        <text x="288" y="40" class="t-a" font-size="14" font-weight="700">PC1 (98.4%)</text>
+        <text x="228" y="172" class="t-e" font-size="13">PC2 (1.6%)</text>
+        <rect x="390" y="40" width="230" height="170" rx="10" class="f-panel s-line"/>
+        <text x="505" y="70" class="t" font-size="14" text-anchor="middle" font-weight="700">Explained variance</text>
+        <rect x="420" y="90" width="185" height="28" class="f-a"/><text x="430" y="109" class="t-paper" font-size="13">PC1 98.4%</text>
+        <rect x="420" y="130" width="3" height="28" class="f-e"/><text x="432" y="149" class="t" font-size="13">PC2 1.6%</text>
+        <text x="505" y="190" class="t-m" font-size="12" text-anchor="middle">เก็บแค่ PC1 ก็พอ</text>
+      </svg>
+      <figcaption><b>ภาพ 12.2</b> จุดเรียงตามแนวทแยง แกน PC1 (น้ำเงิน) ลากผ่านจุดศูนย์กลาง (4.5, 4) ตามทิศที่กระจายมากที่สุด PC2 (แดง) ตั้งฉาก แทบไม่มีการกระจาย</figcaption>
+    </figure>
+    <aside class="box myth"><p class="box-label">ความเชื่อผิด</p><p><b>เชื่อกันว่า:</b> explained variance 95% คือโมเดลแม่น 95% <b>ความจริง:</b> เป็นสัดส่วนความแปรปรวนของ feature ที่เก็บไว้ได้ ไม่เกี่ยวกับ label หรือความแม่นการทำนายเลย</p></aside>
+    <p><b>ข้อจำกัด:</b> PCA เป็นเชิงเส้น ไม่ใช้ label (แกนที่ variance สูงอาจไม่ช่วยทำนาย) แกนใหม่แปลความหมายยาก และต้อง <b>fit กับชุดฝึกเท่านั้น</b> (ใส่ไว้ใน Pipeline) เพื่อกัน leakage Weka: <code>PrincipalComponents</code></p>
+  </section>
+
+  <section class="sec" id="ch12-3">
+    <h2><span class="sec-no">12.3</span> Matrix Factorization สำหรับระบบแนะนำ</h2>
+    <p>ตารางผู้ใช้ × สินค้า มีคะแนนแค่บางช่อง (ส่วนใหญ่ว่าง) สมมติว่ารสนิยมอธิบายได้ด้วย <b>ปัจจัยแฝง</b> ไม่กี่ตัว เช่น “ชอบแอ็กชัน” “ชอบดราม่า” ผู้ใช้แต่ละคนมีเวกเตอร์ <var>u<sub>i</sub></var> สินค้าแต่ละชิ้นมีเวกเตอร์ <var>v<sub>j</sub></var> คะแนนทำนายคือ <var>u<sub>i</sub></var>·<var>v<sub>j</sub></var> หรือ <var>R</var> ≈ <var>U</var><var>V</var><sup>⊤</sup></p>
+    <div class="eq">min<sub><var>U</var>,<var>V</var></sub> Σ<sub>(<var>i</var>,<var>j</var>) ∈ Ω</sub> (<var>r<sub>ij</sub></var> − <var>u<sub>i</sub></var>·<var>v<sub>j</sub></var>)² + λ(‖<var>U</var>‖² + ‖<var>V</var>‖²)</div>
+    <p>Ω คือช่องที่มีคะแนนจริงเท่านั้น <b>ห้ามถือว่าช่องว่างเป็น 0</b> (ว่างแปลว่ายังไม่ได้ดู ไม่ใช่ไม่ชอบ) เรียนด้วย SGD หรือ ALS (สลับแก้ U กับ V ทีละฝั่ง) ถ้าตารางครบทุกช่องใช้ SVD ได้</p>
+    <h3>ตัวอย่างตารางครบ 4 × 4</h3>
+    <div class="tbl"><table><thead><tr><th></th><th>แอ็กชัน 1</th><th>แอ็กชัน 2</th><th>ดราม่า 1</th><th>ดราม่า 2</th></tr></thead><tbody>
+      <tr><td>เอ</td><td>5</td><td>5</td><td>1</td><td>1</td></tr>
+      <tr><td>บี</td><td>4</td><td>5</td><td>1</td><td>2</td></tr>
+      <tr><td>ซี</td><td>1</td><td>1</td><td>5</td><td>4</td></tr>
+      <tr><td>ดี</td><td>2</td><td>1</td><td>4</td><td>5</td></tr>
+    </tbody></table></div>
+    <p>SVD ได้ singular value 11.78, 6.82, 1.14, 0.73 เก็บแค่ 2 ปัจจัยแรกรักษา “พลังงาน” (ผลรวมกำลังสองของ singular value) ได้ <b>99.0%</b> ตารางที่สร้างกลับจาก 2 ปัจจัยคลาดจากของจริงมากสุดราว 0.51 คะแนน สองปัจจัยนี้ตรงกับรสนิยม “แอ็กชัน” กับ “ดราม่า” ที่ซ่อนอยู่</p>
+    <p><b>ข้อจำกัด:</b> cold start (ผู้ใช้หรือสินค้าใหม่ยังไม่มีคะแนน) สินค้ายอดนิยมครอบงำคำแนะนำ การคลิกไม่เท่ากับชอบ และ feedback loop (แนะนำอะไรก็ถูกคลิกมากขึ้น แล้วยิ่งถูกแนะนำ)</p>
+  </section>
+
+  <section class="sec" id="ch12-4">
+    <h2><span class="sec-no">12.4</span> Association Rule</h2>
+    <p>หากฎรูป “ถ้าซื้อ A แล้วมักซื้อ B” (A → B) จากใบเสร็จจำนวนมาก ใช้จัดชั้นวาง ทำโปรโมชันคู่ หรือแนะนำสินค้า</p>
+    <div class="tbl"><table><thead><tr><th>ค่า</th><th>สูตร</th><th>ความหมาย</th></tr></thead><tbody>
+      <tr><td>Support</td><td>#(A และ B) / N</td><td>กฎนี้เกิดบ่อยแค่ไหนในข้อมูลทั้งหมด</td></tr>
+      <tr><td>Confidence</td><td>#(A และ B) / #A</td><td>ในคนที่ซื้อ A กี่ % ซื้อ B ด้วย</td></tr>
+      <tr><td>Lift</td><td>Confidence / Support(B)</td><td>&gt; 1 เกิดร่วมกันบ่อยกว่าบังเอิญ, = 1 อิสระกัน, &lt; 1 ไม่ค่อยไปด้วยกัน</td></tr>
+    </tbody></table></div>
+    <p><b>ตัวอย่าง</b> 100 ใบเสร็จ มีนม 40 ใบ ขนมปัง 30 ใบ ทั้งสองอย่าง 20 ใบ กฎ นม → ขนมปัง</p>
+    <ul>
+      <li>Support = 20/100 = <b>0.20</b></li>
+      <li>Confidence = 20/40 = <b>0.50</b></li>
+      <li>Lift = 0.50 / 0.30 = <b>1.67</b> คนซื้อนมมีโอกาสซื้อขนมปังมากกว่าลูกค้าทั่วไป 1.67 เท่า</li>
+    </ul>
+    <figure class="fig">
+      <svg viewBox="0 0 640 210" role="img" aria-labelledby="c12-f3-t">
+        <title id="c12-f3-t">แผนภาพเวนน์ นม 40 ขนมปัง 30 ทับกัน 20 จาก 100 ใบเสร็จ</title>
+        <rect x="100" y="15" width="440" height="180" rx="12" class="f-panel s-line"/>
+        <circle cx="270" cy="105" r="75" class="f-a-soft s-a" stroke-width="2" fill-opacity="0.75"/>
+        <circle cx="370" cy="105" r="62" class="f-b-soft s-b" stroke-width="2" fill-opacity="0.75"/>
+        <text x="235" y="110" class="t-a" font-size="15" text-anchor="middle" font-weight="700">นม 20</text>
+        <text x="322" y="110" class="t" font-size="16" text-anchor="middle" font-weight="700">20</text>
+        <text x="400" y="110" class="t-b" font-size="15" text-anchor="middle" font-weight="700">10</text>
+        <text x="270" y="200" class="t-a" font-size="13" text-anchor="middle">นมทั้งหมด 40</text>
+        <text x="400" y="186" class="t-b" font-size="13" text-anchor="middle">ขนมปังทั้งหมด 30</text>
+        <text x="500" y="40" class="t-m" font-size="13" text-anchor="middle">N = 100</text>
+        <text x="130" y="40" class="t-m" font-size="12">ไม่ซื้อทั้งคู่ 50</text>
+      </svg>
+      <figcaption><b>ภาพ 12.3</b> ส่วนที่ทับกัน (20) คือตัวตั้งของทั้ง Support และ Confidence ต่างกันที่ตัวหาร Support หารด้วยใบเสร็จทั้งหมด Confidence หารด้วยใบเสร็จที่มีนม</figcaption>
+    </figure>
+    <h3>Apriori</h3>
+    <p>สินค้า 1,000 ชนิดมีชุดค่าผสมมหาศาล Apriori ใช้หลัก <b>ถ้าชุดเล็กไม่ผ่าน min support ชุดใหญ่ที่มีชุดนั้นอยู่ก็ไม่ผ่านแน่นอน</b> (เพราะชุดใหญ่เกิดได้ไม่บ่อยกว่าชุดย่อย) จึงเริ่มจากสินค้าเดี่ยว ตัดตัวที่ support ต่ำทิ้ง แล้วค่อยรวมเป็นคู่ สามตัว ไปเรื่อย ๆ จากนั้นสร้างกฎจากชุดที่ผ่านแล้วกรองด้วย min confidence (Weka: <code>Apriori</code> ในแท็บ Associate)</p>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p>กฎความสัมพันธ์บอก <b>การเกิดร่วมกัน ไม่ใช่เหตุและผล</b> Confidence สูงอาจหลอกได้ถ้า B ขายดีอยู่แล้ว (เช่น ถุงพลาสติก) จึงต้องดู Lift ประกอบเสมอ</p></aside>
+    <pre><code>from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+
+km = make_pipeline(StandardScaler(), KMeans(n_clusters=3, random_state=42)).fit(X)
+pca = make_pipeline(StandardScaler(), PCA(n_components=0.95)).fit(X_train)
+print(pca[-1].explained_variance_ratio_)</code></pre>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>Clustering ไม่มีเฉลย ไม่มี accuracy ต้องตรวจความหมายของกลุ่ม</li>
+      <li>k-means ลด inertia: จัดจุดเข้าศูนย์กลางใกล้สุด → ย้ายศูนย์กลางเป็นค่าเฉลี่ย → ซ้ำ</li>
+      <li>ข้อมูล 1,2,3,10,11,12,20,21: เริ่ม (1,10,20) inertia 4.5; เริ่ม (1,2,3) ติด local optimum inertia 111.3</li>
+      <li>scikit-learn: k-means++ และ n_init="auto"; เลือก k ด้วย elbow, silhouette, ความหมาย</li>
+      <li>ทางเลือก: hierarchical, DBSCAN (หาความหนาแน่น), GMM/EM (soft)</li>
+      <li>PCA: center → covariance → eigen/SVD → เลือกแกน → ฉาย; explained variance ไม่ใช่ accuracy</li>
+      <li>Matrix Factorization R ≈ UVᵀ ใช้เฉพาะช่องที่มีคะแนน; ปัญหา cold start, feedback loop</li>
+      <li>Support = #(A∩B)/N, Confidence = #(A∩B)/#A, Lift = Conf/Support(B); Apriori ตัดชุดที่ support ไม่ถึง</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>ข้อมูล 2, 4, 10, 12 k = 2 เริ่มศูนย์กลางที่ 2 และ 4 ทำ k-means หนึ่งรอบได้ศูนย์กลางใหม่เท่าไร</p>
+        <details><summary>ดูเฉลย</summary><p>2 ใกล้ 2 ส่วน 4, 10, 12 ใกล้ 4 → ศูนย์กลางใหม่ 2 และ (4+10+12)/3 = 8.67 รอบถัดไป 4 ย้ายไปกลุ่มแรก ได้ 3 และ 11 แล้วหยุด</p></details></li>
+      <li><p>ทำไมเลือก k จาก “inertia ต่ำสุด” ไม่ได้</p>
+        <details><summary>ดูเฉลย</summary><p>inertia ลดลงเสมอเมื่อ k เพิ่ม ถึง 0 เมื่อ k = จำนวนจุด</p></details></li>
+      <li><p>PCA ได้ explained variance ratio = (0.70, 0.20, 0.07, 0.03) ต้องใช้กี่แกนเพื่อเก็บอย่างน้อย 95%</p>
+        <details><summary>ดูเฉลย</summary><p>3 แกน (0.70 + 0.20 + 0.07 = 0.97)</p></details></li>
+      <li><p>500 ใบเสร็จ กาแฟ 100 ครัวซองต์ 50 ทั้งคู่ 30 หา Support, Confidence และ Lift ของ กาแฟ → ครัวซองต์</p>
+        <details><summary>ดูเฉลย</summary><p>Support = 30/500 = 0.06, Confidence = 30/100 = 0.30, Lift = 0.30 / (50/500) = 3.0</p></details></li>
+      <li><p>ระบบแนะนำหนังถือว่าช่องที่ผู้ใช้ไม่ได้ให้คะแนนเป็น 0 ผิดอย่างไร</p>
+        <details><summary>ดูเฉลย</summary><p>ช่องว่างหมายถึงยังไม่ได้ดู ไม่ใช่ไม่ชอบ การใส่ 0 ทำให้โมเดลเรียนว่าทุกคนไม่ชอบหนังส่วนใหญ่</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>Inertia</dt><dd>ผลรวมระยะกำลังสองจากจุดถึงศูนย์กลางกลุ่ม</dd>
+      <dt>k-means++</dt><dd>วิธีเลือกจุดเริ่มต้นให้กระจายห่างกัน</dd>
+      <dt>Silhouette</dt><dd>ค่าวัดว่าจุดเข้ากับกลุ่มตัวเองดีกว่ากลุ่มข้างเคียงแค่ไหน</dd>
+      <dt>Principal component</dt><dd>แกนใหม่ที่ข้อมูลกระจายมากที่สุดตามลำดับ</dd>
+      <dt>Explained variance ratio</dt><dd>สัดส่วนความแปรปรวนที่แต่ละแกนเก็บไว้</dd>
+      <dt>Latent factor</dt><dd>ปัจจัยแฝงที่อธิบายรสนิยม</dd>
+      <dt>Cold start</dt><dd>ปัญหาแนะนำให้ผู้ใช้หรือสินค้าใหม่ที่ไม่มีประวัติ</dd>
+      <dt>Lift</dt><dd>อัตราส่วนความถี่ที่เกิดร่วมจริงเทียบกับถ้าเป็นอิสระ</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>scikit-learn developers. (2026). <i>KMeans</i>. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html">https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html</a></li>
+      <li>Princeton COS 324. (n.d.). <i>Clustering, PCA, and matrix factorization</i>. <a href="https://princeton-introml.github.io/">https://princeton-introml.github.io/</a></li>
+      <li>Koren, Y., Bell, R., &amp; Volinsky, C. (2009). Matrix factorization techniques for recommender systems. <i>Computer, 42</i>(8), 30–37.</li>
+      <li>Agrawal, R., &amp; Srikant, R. (1994). Fast algorithms for mining association rules. <i>VLDB</i>, 487–499.</li>
+    </ol>
+  </section>
+</article>

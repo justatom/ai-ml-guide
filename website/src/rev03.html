@@ -1,0 +1,129 @@
+<section class="rev" id="rev3" data-ch="3" data-title="Linear Regression และ Gradient Descent">
+  <h2>บทที่ 3 Linear Regression และ Gradient Descent</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>โมเดล</b> — ŷ = b₀ + b₁x; b₁ = ความชัน b₀ = จุดตัดแกน y</li>
+      <li><b>Least Squares</b> — เลือกเส้นที่ผลรวม residual² ต่ำสุด</li>
+      <li><b>สูตร</b> — b₁ = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)², b₀ = ȳ − b₁x̄</li>
+      <li><b>ตัวอย่าง</b> — x 1–5, y 52,55,61,64,68 → ŷ = 47.7 + 4.1x</li>
+      <li><b>MAE / RMSE</b> — พลาดเฉลี่ยกี่หน่วย / ไวต่อการพลาดครั้งใหญ่ หน่วยเดียวกับ y</li>
+      <li><b>R²</b> — สัดส่วนความแปรผันที่อธิบายได้ (ตัวอย่าง 0.989) ติดลบได้</li>
+      <li><b>ไม่มี accuracy</b> — Regression รายงาน MAE, RMSE, R²</li>
+      <li><b>Normal Equation</b> — β = (XᵀX)⁻¹Xᵀy</li>
+      <li><b>Multicollinearity</b> — feature สัมพันธ์กันสูง สัมประสิทธิ์ไม่นิ่ง → ตัด feature หรือ Ridge</li>
+      <li><b>Gradient Descent</b> — w ← w − η∇L เดินสวนทาง gradient</li>
+      <li><b>Learning rate</b> — ใหญ่เกิน → กระเด้งไม่ลู่เข้า (η = 1.1) · เล็กเกิน → ช้า</li>
+      <li><b>Batch / SGD / Mini-batch</b> — ทั้งหมด / ทีละแถว / ทีละกลุ่ม</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th>รอบ GD (L = (w−3)², η = 0.1)</th><th>w</th></tr></thead><tbody>
+      <tr><td>0</td><td>0</td></tr>
+      <tr><td>1</td><td>0.6</td></tr>
+      <tr><td>2</td><td>1.08</td></tr>
+      <tr><td>3</td><td>1.464</td></tr>
+      <tr><td>4</td><td>1.771</td></tr>
+      <tr><td>5</td><td>2.017</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>MAE กับ RMSE</b> — RMSE ≥ MAE เสมอ ถ้าห่างกันมากแปลว่ามีบางจุดพลาดหนัก</li>
+      <li><b>R² กับ accuracy</b> — R² 0.75 ไม่ได้แปลว่าแม่น 75%</li>
+      <li><b>Gradient descent กับ hill climbing</b> — ลงหาค่าต่ำสุดด้วย gradient / ไต่หาค่าสูงสุด มักไม่ใช้อนุพันธ์</li>
+      <li><b>Interpolation กับ extrapolation</b> — ทำนายในช่วงข้อมูลปลอดภัยกว่านอกช่วง</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>b₁ = “คูณส่วนต่างคู่ / ส่วนต่างของ x ยกกำลังสอง”</li>
+      <li>Gradient ชี้ขึ้นเขา จึงต้อง “ลบ” เพื่อลงเขา</li>
+      <li>η ใหญ่ = ก้าวยาวจนข้ามหุบ</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">ใน ŷ = b₀ + b₁x ค่า b₁ หมายถึงอะไร</p>
+        <ol class="opts"><li>ค่า ŷ ที่เปลี่ยนเมื่อ x เพิ่ม 1 หน่วย</li><li>ค่า ŷ เมื่อ x = 0</li><li>ค่าเฉลี่ยของ y</li><li>ผลรวม residual</li></ol>
+        <p class="why">เฉลย: b₁ คือความชัน (ดูหัวข้อ 3.1)</p>
+      </li>
+      <li data-ans="2" data-lv="จำ">
+        <p class="q">Residual คืออะไร</p>
+        <ol class="opts"><li>ŷ − x</li><li>y − ŷ</li><li>y − ȳ</li><li>x − x̄</li></ol>
+        <p class="why">เฉลย: ระยะแนวตั้งจากจุดจริงถึงเส้น (ดูหัวข้อ 3.1)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">ข้อมูล (1, 2), (2, 4), (3, 6) เส้น Least Squares คือข้อใด</p>
+        <ol class="opts"><li>ŷ = 2x</li><li>ŷ = 2 + x</li><li>ŷ = x + 1</li><li>ŷ = 4</li></ol>
+        <p class="why">เฉลย: b₁ = 4/2 = 2, b₀ = 4 − 4 = 0 (ดูหัวข้อ 3.2)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">จากเส้น ŷ = 47.7 + 4.1x ถ้าอ่าน 6 ชั่วโมงจะทำนายคะแนนเท่าไร</p>
+        <ol class="opts"><li>68.2</li><li>72.3</li><li>70.0</li><li>76.4</li></ol>
+        <p class="why">เฉลย: 47.7 + 24.6 = 72.3 (ดูหัวข้อ 3.2)</p>
+      </li>
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">ตัวชี้วัดใดมีหน่วยเดียวกับ y และไวต่อความผิดพลาดครั้งใหญ่</p>
+        <ol class="opts"><li>RMSE</li><li>MSE</li><li>R²</li><li>Accuracy</li></ol>
+        <p class="why">เฉลย: RMSE = √MSE (ดูหัวข้อ 3.3)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">R² = 0 หมายความว่าอย่างไร</p>
+        <ol class="opts"><li>โมเดลทายถูกทุกจุด</li><li>โมเดลพลาดเฉลี่ย 0 หน่วย</li><li>โมเดลไม่ดีกว่าการทายค่าเฉลี่ยของ y</li><li>ข้อมูลไม่มีความแปรผันเลย</li></ol>
+        <p class="why">เฉลย: R² เทียบกับการทาย ȳ (ดูหัวข้อ 3.3)</p>
+      </li>
+      <li data-ans="3" data-lv="วิเคราะห์">
+        <p class="q">นักศึกษารายงานว่าโมเดลทายราคาบ้าน “ได้ accuracy 92%” ข้อใดเป็นคำแนะนำที่ถูกต้อง</p>
+        <ol class="opts"><li>ถูกต้องแล้ว ไม่ต้องแก้</li><li>ควรรายงาน Recall ของราคา</li><li>ควรรายงาน MAE หรือ RMSE และ R² แทน</li><li>ควรรายงาน AUC</li></ol>
+        <p class="why">เฉลย: Regression ไม่มี accuracy แบบ Classification (ดูหัวข้อ 3.3)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">residual = 0.2, −0.9, 1.0, −0.1, −0.2 MAE เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0.38</li><li>0.62</li><li>0.48</li><li>0</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “0.48” (0.2+0.9+1.0+0.1+0.2)/5 = 0.48 (ดูหัวข้อ 3.3)</p>
+      </li>
+      <li data-ans="2" data-lv="จำ">
+        <p class="q">สูตร Normal Equation คือข้อใด</p>
+        <ol class="opts"><li>β = XᵀXy</li><li>β = (XᵀX)⁻¹Xᵀy</li><li>β = (XXᵀ)y</li><li>β = X⁻¹y + λ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “β = (XᵀX)⁻¹Xᵀy” (ดูหัวข้อ 3.4)</p>
+      </li>
+      <li data-ans="2" data-lv="วิเคราะห์">
+        <p class="q">feature “พื้นที่ ตร.ม.” กับ “พื้นที่ ตร.ฟุต” อยู่ในโมเดลพร้อมกัน จะเกิดปัญหาใด</p>
+        <ol class="opts"><li>Underfitting</li><li>Multicollinearity ทำให้สัมประสิทธิ์ไม่นิ่ง</li><li>Data leakage จากชุดทดสอบ</li><li>Curse of dimensionality</li></ol>
+        <p class="why">เฉลย: feature สัมพันธ์กันสมบูรณ์ XᵀX เกือบหาอินเวอร์สไม่ได้ (ดูหัวข้อ 3.4)</p>
+      </li>
+      <li data-ans="4" data-lv="ประยุกต์">
+        <p class="q">L(w) = (w − 3)² ที่ w = 0, η = 0.1 ก้าวแรกได้ w เท่าไร</p>
+        <ol class="opts"><li>0.3</li><li>6</li><li>−0.6</li><li>0.6</li></ol>
+        <p class="why">เฉลย: gradient = −6, w = 0 − 0.1(−6) = 0.6 (ดูหัวข้อ 3.5)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">ถ้าฝึกแล้ว loss เพิ่มขึ้นและแกว่งไปมาทุกรอบ สาเหตุที่น่าจะเป็นที่สุดคือข้อใด</p>
+        <ol class="opts"><li>learning rate ใหญ่เกิน</li><li>learning rate เล็กเกิน</li><li>ข้อมูลน้อยเกิน</li><li>ใช้ R² แทน MSE</li></ol>
+        <p class="why">เฉลย: ก้าวยาวจนข้ามหุบ ไม่ลู่เข้า (ดูหัวข้อ 3.5)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">ทำไม Gradient Descent ใช้เครื่องหมายลบหน้า η∇L</p>
+        <ol class="opts"><li>เพื่อให้ w เป็นลบเสมอ</li><li>เพื่อลดจำนวนรอบเป็นครึ่งหนึ่ง</li><li>gradient ชี้ทางที่ loss เพิ่ม จึงต้องเดินสวนทาง</li><li>เพราะ loss เป็นลบเสมอ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “gradient ชี้ทางที่ loss เพิ่ม จึงต้องเดินสวนทาง” (ดูหัวข้อ 3.5)</p>
+      </li>
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">Gradient descent แบบที่คำนวณ gradient จากข้อมูลทีละกลุ่ม เช่น 64 แถว เรียกว่าอะไร</p>
+        <ol class="opts"><li>Batch</li><li>Stochastic (ทีละแถว)</li><li>Hill climbing</li><li>Mini-batch</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Mini-batch” (ดูหัวข้อ 3.6)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">ข้อใดกล่าวถึง Hill climbing ถูกต้อง</p>
+        <ol class="opts"><li>รับประกันคำตอบที่ดีที่สุดเสมอ</li><li>ต้องใช้ข้อมูลทั้งหมดทุกก้าว</li><li>ใช้ได้เฉพาะ Linear Regression</li><li>ไต่หาค่าสูงสุดและติด local optimum ได้</li></ol>
+        <p class="why">เฉลย: แก้ด้วยการสุ่มจุดเริ่มหลายครั้ง (ดูหัวข้อ 3.6)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">คำนวณเส้น Least Squares จากข้อมูล x = 1, 2, 3, 4, 5 และ y = 52, 55, 61, 64, 68 พร้อม MAE และ R²</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>x̄ = 3, ȳ = 60, Σ(x−x̄)(y−ȳ) = 41, Σ(x−x̄)² = 10</li><li>b₁ = 4.1, b₀ = 47.7</li><li>ŷ = 51.8, 55.9, 60, 64.1, 68.2</li><li>MAE = 0.48, Σresidual² = 1.9, Σ(y−ȳ)² = 170, R² ≈ 0.989</li></ul></details></li>
+      <li><p class="q">อธิบาย Gradient Descent และผลของ learning rate พร้อมตัวอย่างตัวเลข</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>w ← w − η∇L เดินสวน gradient</li><li>L = (w−3)², η = 0.1: 0 → 0.6 → 1.08 → 1.464 ลู่เข้า 3</li><li>η = 1.1: 0 → 6.6 → −1.32 → 8.18 แกว่งออก</li><li>η เล็กเกินลู่เข้าช้า; เลือก η ด้วยการทดลอง/validation</li></ul></details></li>
+    </ol>
+  </div>
+</section>

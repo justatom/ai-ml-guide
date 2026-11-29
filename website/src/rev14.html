@@ -1,0 +1,131 @@
+<section class="rev" id="rev14" data-ch="14" data-title="MDP และ Reinforcement Learning">
+  <h2>บทที่ 14 MDP และ Reinforcement Learning</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>RL</b> — agent เลือก action ได้ reward ไม่มีเฉลย หา policy ที่ผลตอบแทนระยะยาวสูงสุด</li>
+      <li><b>MDP</b> — (S, A, P(s′|s,a), R, γ)</li>
+      <li><b>Policy</b> — π(s) = ทำอะไรที่สถานะ s</li>
+      <li><b>Return</b> — G = r₁ + γr₂ + γ²r₃ + …; 1,1,1 ที่ γ 0.9 = 2.71</li>
+      <li><b>γ</b> — ใกล้ 0 มองสั้น ใกล้ 1 มองยาว</li>
+      <li><b>V / Q</b> — สถานะดีแค่ไหน / ทำ a ที่ s ดีแค่ไหน</li>
+      <li><b>Bellman</b> — Q* = R + γ E[max Q*(s′,a′)]</li>
+      <li><b>ทางเดิน</b> — V(1) = 1, V(0) = 0.9, Q(0,L) = Q(1,L) = 0.81</li>
+      <li><b>Q-learning</b> — Q ← Q + α[r + γ max Q(s′,·) − Q]; สถานะจบไม่บวกอนาคต</li>
+      <li><b>ตัวอย่าง</b> — Q 0.4, r 1, จบ, α 0.5 → 0.7</li>
+      <li><b>Explore/Exploit</b> — ε-greedy; Q-learning off-policy, SARSA on-policy</li>
+      <li><b>ขยาย</b> — DQN, policy gradient, actor–critic, RLHF; ระวัง reward hacking</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th></th><th>Q-learning</th><th>SARSA</th></tr></thead><tbody>
+      <tr><td>เป้าหมาย</td><td>r + γ max Q(s′,·)</td><td>r + γ Q(s′, a′ ที่ทำจริง)</td></tr>
+      <tr><td>ชนิด</td><td>off-policy</td><td>on-policy</td></tr>
+      <tr><td>พฤติกรรม</td><td>กล้าเสี่ยงทางที่ดีที่สุด</td><td>ระวังกว่าเมื่อสำรวจ</td></tr>
+    </tbody></table></div>
+    <div class="tbl"><table><thead><tr><th></th><th>HMM</th><th>MDP</th></tr></thead><tbody>
+      <tr><td>สถานะ</td><td>ซ่อน</td><td>มองเห็น</td></tr>
+      <tr><td>Action</td><td>ไม่มี</td><td>มี</td></tr>
+      <tr><td>Reward</td><td>ไม่มี</td><td>มี</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>V กับ Q</b> — V ต่อสถานะ Q ต่อคู่สถานะ–การกระทำ</li>
+      <li><b>Value iteration กับ Q-learning</b> — ต้องรู้ P, R / เรียนจากประสบการณ์</li>
+      <li><b>α กับ γ</b> — learning rate / ส่วนลดอนาคต</li>
+      <li><b>Reward กับเป้าหมายจริง</b> — รางวัลผิดเป้า → reward hacking</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>Bellman: “ตอนนี้ = ได้ทันที + γ × ที่ถัดไป”</li>
+      <li>ε-greedy: ร้านเดิมเกือบทุกวัน ลองร้านใหม่บ้าง</li>
+      <li>Q-learning “มองทางที่ดีที่สุด” SARSA “มองทางที่เดินจริง”</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">ข้อใดไม่ใช่องค์ประกอบของ MDP</p>
+        <ol class="opts"><li>Label ของแต่ละสถานะ</li><li>เซตของสถานะ S</li><li>ความน่าจะเป็นเปลี่ยนสถานะ P</li><li>ตัวลดค่า γ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Label ของแต่ละสถานะ” (ดูหัวข้อ 14.1)</p>
+      </li>
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">Policy คืออะไร</p>
+        <ol class="opts"><li>กฎว่าที่แต่ละสถานะควรทำ action ใด</li><li>รางวัลรวมสูงสุด</li><li>ความน่าจะเป็นเปลี่ยนสถานะ</li><li>รายการสถานะทั้งหมด</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “กฎว่าที่แต่ละสถานะควรทำ action ใด” (ดูหัวข้อ 14.1)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">รางวัล 1, 1, 1 ที่ γ = 0.9 ผลตอบแทนรวมเท่าไร</p>
+        <ol class="opts"><li>3</li><li>2.71</li><li>2.43</li><li>0.729</li></ol>
+        <p class="why">เฉลย: 1 + 0.9 + 0.81 (ดูหัวข้อ 14.1)</p>
+      </li>
+      <li data-ans="4" data-lv="ประยุกต์">
+        <p class="q">รางวัล 0, 0, 10 ที่ γ = 0.5 ผลตอบแทนรวมเท่าไร</p>
+        <ol class="opts"><li>10</li><li>5</li><li>1.25</li><li>2.5</li></ol>
+        <p class="why">เฉลย: 0.25 × 10 (ดูข้อทบทวนบทที่ 14)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">γ = 0 ทำให้ agent มีพฤติกรรมอย่างไร</p>
+        <ol class="opts"><li>มองระยะยาวที่สุด</li><li>ไม่เรียนรู้อะไรเลย</li><li>สุ่ม action ตลอด</li><li>สนใจแต่รางวัลทันที</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “สนใจแต่รางวัลทันที” (ดูหัวข้อ 14.1)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">Q(s, a) หมายถึงอะไร</p>
+        <ol class="opts"><li>รางวัลทันทีของ s</li><li>โอกาสไปถึง s</li><li>ผลตอบแทนที่คาดหวังเมื่อทำ a ที่ s แล้วทำดีที่สุดต่อ</li><li>จำนวนครั้งที่ทำ a</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ผลตอบแทนที่คาดหวังเมื่อทำ a ที่ s แล้วทำดีที่สุดต่อ” (ดูหัวข้อ 14.2)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">ทางเดิน 0–1–2 (2 = เป้าหมาย รางวัล 1) γ = 0.9 V(0) เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0.9</li><li>1</li><li>0.81</li><li>0</li></ol>
+        <p class="why">เฉลย: 0.9 × V(1) (ดูหัวข้อ 14.2)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">ในทางเดินเดียวกัน Q(1, L) เท่ากับเท่าไร</p>
+        <ol class="opts"><li>1</li><li>0.9</li><li>0.81</li><li>0</li></ol>
+        <p class="why">เฉลย: 0.9 × V(0) = 0.81 (ดูหัวข้อ 14.2)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">Value iteration ต่างจาก Q-learning อย่างไร</p>
+        <ol class="opts"><li>Value iteration ต้องรู้ P และ R ของโลก Q-learning เรียนจากประสบการณ์</li><li>Value iteration ไม่ใช้สมการ Bellman</li><li>Q-learning ต้องรู้ P และ R</li><li>ไม่ต่างกัน</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Value iteration ต้องรู้ P และ R ของโลก Q-learning เรียนจากประสบการณ์” (ดูหัวข้อ 14.2–14.3)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">Q(s,a) = 2, r = 1, max Q(s′,·) = 3, γ = 0.9, α = 0.1 ค่า Q ใหม่เท่าไร</p>
+        <ol class="opts"><li>3.7</li><li>2.1</li><li>2.17</li><li>2.37</li></ol>
+        <p class="why">เฉลย: 2 + 0.1(3.7 − 2) (ดูหัวข้อ 14.3)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">Q เดิม 0.4 ได้ r = 1 แล้วถึงสถานะสิ้นสุด α = 0.5 ค่า Q ใหม่เท่าไร</p>
+        <ol class="opts"><li>1.4</li><li>0.5</li><li>0.7</li><li>0.85</li></ol>
+        <p class="why">เฉลย: เป้าหมาย = r อย่างเดียว (ดูหัวข้อ 14.3)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ทำไมต้องมี exploration</p>
+        <ol class="opts"><li>เพื่อให้รางวัลเพิ่มทุกก้าว</li><li>ค่า Q ยังไม่แม่น ถ้าเลือกแต่ทางที่ดูดีตอนนี้อาจไม่พบทางที่ดีกว่า</li><li>เพื่อลดจำนวนสถานะ</li><li>เพราะ γ ต้องเท่ากับ 1</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ค่า Q ยังไม่แม่น ถ้าเลือกแต่ทางที่ดูดีตอนนี้อาจไม่พบทางที่ดีกว่า” (ดูหัวข้อ 14.3)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ข้อใดอธิบาย Q-learning กับ SARSA ได้ถูก</p>
+        <ol class="opts"><li>Q-learning เป็น on-policy SARSA เป็น off-policy</li><li>Q-learning เป็น off-policy SARSA เป็น on-policy</li><li>ทั้งคู่ต้องรู้ P และ R</li><li>SARSA ไม่ใช้รางวัล</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Q-learning เป็น off-policy SARSA เป็น on-policy” (ดูหัวข้อ 14.3)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">เกมเรือแข่งที่ agent วนเก็บไอเทมไม่เข้าเส้นชัย เป็นตัวอย่างของปัญหาใด</p>
+        <ol class="opts"><li>Credit assignment ที่แก้แล้ว</li><li>Reward hacking</li><li>Overfitting ของ CNN</li><li>Distribution shift ของ label</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Reward hacking” (ดูหัวข้อ 14.4)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">สถานะเป็นภาพจากกล้องจำนวนมหาศาล ควรใช้วิธีใด</p>
+        <ol class="opts"><li>ตาราง Q ธรรมดา</li><li>Value iteration ด้วยมือ</li><li>Naive Bayes</li><li>ใช้ Neural Network ประมาณ Q เช่น DQN</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ใช้ Neural Network ประมาณ Q เช่น DQN” (ดูหัวข้อ 14.4)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">อธิบายองค์ประกอบของ MDP และสมการ Bellman พร้อมคำนวณค่าในทางเดินสามช่อง</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>S, A, P, R, γ และ policy</li><li>Bellman: Q* = R + γE[max Q*(s′,a′)]</li><li>value iteration: V(1) = 1 → V(0) = 0.9</li><li>Q(0,R) = 0.9, Q(0,L) = 0.81, Q(1,R) = 1, Q(1,L) = 0.81; policy เดินขวา</li></ul></details></li>
+      <li><p class="q">อธิบาย Q-learning, exploration–exploitation และข้อจำกัดของ RL</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>สูตรอัปเดตและความหมาย TD error, α, γ</li><li>สถานะจบไม่บวกอนาคต</li><li>ε-greedy; off-policy vs SARSA on-policy</li><li>ข้อจำกัด: ต้องลองมาก, รางวัลช้า, reward hacking, สำรวจอันตราย, sim-to-real</li></ul></details></li>
+    </ol>
+  </div>
+</section>

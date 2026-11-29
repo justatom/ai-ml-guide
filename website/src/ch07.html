@@ -1,0 +1,205 @@
+<article class="chapter" id="ch7" data-num="7" data-title="Decision Tree" data-desc="ถามคำถามใช่/ไม่ใช่ทีละข้อจนได้คำตอบ เลือกคำถามด้วย Entropy, Information Gain และ Gini พร้อมตัวอย่างคำนวณครบ">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 7</p>
+    <h1>Decision Tree</h1>
+    <p class="ch-lede">ต้นไม้ตัดสินใจทำงานเหมือนเกม 20 คำถาม: ถามข้อที่แยกคำตอบได้ดีที่สุดก่อน แล้วถามต่อในแต่ละกิ่ง อ่านเป็นกฎได้ทันที จึงเป็นโมเดลที่อธิบายผู้บริหารง่ายที่สุด และเป็นฐานของ Random Forest และ Boosting</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>อธิบายส่วนประกอบของต้นไม้: root, internal node, branch, leaf</li>
+      <li>คำนวณ Entropy, Gini และ Information Gain ด้วยมือ</li>
+      <li>เลือก attribute ที่เป็นรากของต้นไม้จากข้อมูล weather</li>
+      <li>เปรียบเทียบ ID3, C4.5 (J48) และ CART</li>
+      <li>อธิบายวิธีกัน overfitting ด้วยการจำกัดความลึกและ pruning</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch7-1">
+    <h2><span class="sec-no">7.1</span> โครงสร้างของต้นไม้</h2>
+    <ul>
+      <li><dfn>Root node</dfn> โหนดบนสุด คำถามแรก</li>
+      <li><dfn>Internal node</dfn> คำถามต่อ ๆ มา</li>
+      <li><dfn>Branch</dfn> กิ่ง คือคำตอบของคำถาม</li>
+      <li><dfn>Leaf</dfn> ใบ คือคำทำนายสุดท้าย</li>
+    </ul>
+    <figure class="fig">
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="c7-f1-t">
+        <title id="c7-f1-t">ต้นไม้ตัดสินใจของข้อมูล weather ราก Outlook</title>
+        <g class="s-ink" stroke-width="1.6">
+          <line x1="320" y1="62" x2="130" y2="130"/><line x1="320" y1="62" x2="320" y2="130"/><line x1="320" y1="62" x2="510" y2="130"/>
+          <line x1="130" y1="168" x2="70" y2="236"/><line x1="130" y1="168" x2="190" y2="236"/>
+          <line x1="510" y1="168" x2="450" y2="236"/><line x1="510" y1="168" x2="570" y2="236"/>
+        </g>
+        <rect x="255" y="24" width="130" height="40" rx="10" class="f-a s-a"/><text x="320" y="50" class="t-paper" font-size="15" text-anchor="middle" font-weight="700">Outlook?</text>
+        <rect x="65" y="130" width="130" height="40" rx="10" class="f-a-soft s-a"/><text x="130" y="156" class="t" font-size="14" text-anchor="middle">Humidity?</text>
+        <rect x="270" y="130" width="100" height="40" rx="20" class="f-c s-c"/><text x="320" y="156" class="t-paper" font-size="14" text-anchor="middle" font-weight="700">Yes (4/0)</text>
+        <rect x="445" y="130" width="130" height="40" rx="10" class="f-a-soft s-a"/><text x="510" y="156" class="t" font-size="14" text-anchor="middle">Windy?</text>
+        <rect x="20" y="236" width="100" height="40" rx="20" class="f-e s-e"/><text x="70" y="262" class="t-paper" font-size="14" text-anchor="middle" font-weight="700">No (0/3)</text>
+        <rect x="140" y="236" width="100" height="40" rx="20" class="f-c s-c"/><text x="190" y="262" class="t-paper" font-size="14" text-anchor="middle" font-weight="700">Yes (2/0)</text>
+        <rect x="400" y="236" width="100" height="40" rx="20" class="f-c s-c"/><text x="450" y="262" class="t-paper" font-size="14" text-anchor="middle" font-weight="700">Yes (3/0)</text>
+        <rect x="520" y="236" width="100" height="40" rx="20" class="f-e s-e"/><text x="570" y="262" class="t-paper" font-size="14" text-anchor="middle" font-weight="700">No (0/2)</text>
+        <g class="t-m" font-size="12" text-anchor="middle"><text x="205" y="90">sunny</text><text x="336" y="100">overcast</text><text x="440" y="90">rainy</text><text x="84" y="208">high</text><text x="180" y="208">normal</text><text x="462" y="208">false</text><text x="560" y="208">true</text></g>
+        <text x="320" y="296" class="t-m" font-size="12" text-anchor="middle">ตัวเลขในใบ = (Yes/No) ทุกใบบริสุทธิ์</text>
+      </svg>
+      <figcaption><b>ภาพ 7.1</b> ต้นไม้ที่ ID3 สร้างจากข้อมูล weather 14 แถว (ตารางในบทที่ 6) อ่านเป็นกฎได้ เช่น “ถ้า sunny และ humidity = high → ไม่ไปเล่น” สังเกตว่าไม่ได้ใช้ Temperature เลย</figcaption>
+    </figure>
+    <p>ต้นไม้เป็นโมเดล <b>non-parametric</b> ใช้ได้ทั้ง Classification (ใบ = คลาสส่วนใหญ่) และ Regression (ใบ = ค่าเฉลี่ยของ y ในใบนั้น)</p>
+  </section>
+
+  <section class="sec" id="ch7-2">
+    <h2><span class="sec-no">7.2</span> วัดความ “ปน” ด้วย Entropy และ Gini</h2>
+    <p>คำถามที่ดีคือคำถามที่แบ่งแล้วแต่ละกลุ่ม <b>บริสุทธิ์</b> (มีคลาสเดียว) มากขึ้น ต้องมีตัวเลขวัดความปน</p>
+    <div class="eq"><var>H</var>(<var>S</var>) = − Σ <var>p<sub>i</sub></var> log<sub>2</sub> <var>p<sub>i</sub></var> &nbsp;&nbsp;&nbsp;&nbsp; Gini(<var>S</var>) = 1 − Σ <var>p<sub>i</sub></var>²</div>
+    <p><var>p<sub>i</sub></var> คือสัดส่วนของคลาส <var>i</var> ในกลุ่ม ทั้งสองค่าเป็น 0 เมื่อกลุ่มบริสุทธิ์ และสูงสุดเมื่อคลาสปนกันเท่า ๆ กัน</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 260" role="img" aria-labelledby="c7-f2-t">
+        <title id="c7-f2-t">กราฟ entropy และ gini เทียบสัดส่วนคลาสบวก สูงสุดที่ 0.5</title>
+        <line x1="70" y1="220" x2="590" y2="220" class="s-ink"/><line x1="70" y1="220" x2="70" y2="30" class="s-ink"/>
+        <g class="t-m" font-size="12" text-anchor="middle"><text x="70" y="238">0</text><text x="330" y="238">0.5</text><text x="590" y="238">1</text></g>
+        <g class="t-m" font-size="12" text-anchor="end"><text x="62" y="224">0</text><text x="62" y="129">0.5</text><text x="62" y="34">1</text></g>
+        <text x="330" y="256" class="t" font-size="13" text-anchor="middle">สัดส่วนคลาสบวก p</text>
+        <path d="M70,220 C80,120 180,30 330,30 C480,30 580,120 590,220" class="f-none s-a" stroke-width="3"/>
+        <path d="M70,220 Q330,30 590,220" class="f-none s-b" stroke-width="3"/>
+        <text x="330" y="22" class="t-a" font-size="13" text-anchor="middle">Entropy สูงสุด 1</text>
+        <text x="330" y="140" class="t-b" font-size="13" text-anchor="middle">Gini สูงสุด 0.5</text>
+      </svg>
+      <figcaption><b>ภาพ 7.2</b> สำหรับสองคลาส Entropy สูงสุด = 1 และ Gini สูงสุด = 0.5 ที่ p = 0.5 ถ้ามี C คลาส ค่าสูงสุดคือ log₂C และ 1 − 1/C ตามลำดับ</figcaption>
+    </figure>
+    <p>ข้อมูล weather มี Yes 9 No 5:</p>
+    <div class="eq"><var>H</var> = −(<span class="frac"><span>9</span><span>14</span></span>log<sub>2</sub><span class="frac"><span>9</span><span>14</span></span> + <span class="frac"><span>5</span><span>14</span></span>log<sub>2</sub><span class="frac"><span>5</span><span>14</span></span>) = 0.9403 &nbsp;&nbsp;&nbsp; Gini = 1 − (0.643² + 0.357²) = 0.4592</div>
+  </section>
+
+  <section class="sec" id="ch7-3">
+    <h2><span class="sec-no">7.3</span> Information Gain: เลือกคำถามแรก</h2>
+    <p><dfn>Information Gain</dfn> คือ Entropy ที่ลดลงหลังแบ่ง (Entropy หลังแบ่งถ่วงด้วยขนาดกลุ่ม)</p>
+    <div class="eq"><var>IG</var>(<var>S</var>, <var>A</var>) = <var>H</var>(<var>S</var>) − Σ<sub><var>v</var></sub> <span class="frac"><span>|<var>S<sub>v</sub></var>|</span><span>|<var>S</var>|</span></span> <var>H</var>(<var>S<sub>v</sub></var>)</div>
+    <h3>ตัวอย่าง Humidity</h3>
+    <ul>
+      <li>High: 7 วัน (Yes 3, No 4) → <var>H</var> = 0.9852</li>
+      <li>Normal: 7 วัน (Yes 6, No 1) → <var>H</var> = 0.5917</li>
+      <li>ถ่วงน้ำหนัก: 7/14 × 0.9852 + 7/14 × 0.5917 = 0.7885</li>
+      <li><b>IG(Humidity) = 0.9403 − 0.7885 = 0.1518</b></li>
+    </ul>
+    <h3>ตัวอย่าง Outlook</h3>
+    <ul>
+      <li>Sunny: 5 วัน (2, 3) → <var>H</var> = 0.971 · Overcast: 4 วัน (4, 0) → <var>H</var> = 0 · Rainy: 5 วัน (3, 2) → <var>H</var> = 0.971</li>
+      <li>ถ่วงน้ำหนัก: 5/14 × 0.971 + 4/14 × 0 + 5/14 × 0.971 = 0.6935</li>
+      <li><b>IG(Outlook) = 0.9403 − 0.6935 = 0.2467</b></li>
+    </ul>
+    <div class="tbl"><table><thead><tr><th>Attribute</th><th>Information Gain</th><th>Gain Ratio (C4.5/J48)</th><th>Gini หลังแบ่ง</th></tr></thead><tbody>
+      <tr><td><b>Outlook</b></td><td><b>0.2467</b></td><td><b>0.1564</b></td><td>0.3429</td></tr>
+      <tr><td>Humidity</td><td>0.1518</td><td>0.1518</td><td>0.3673</td></tr>
+      <tr><td>Windy</td><td>0.0481</td><td>0.0489</td><td>0.4286</td></tr>
+      <tr><td>Temperature</td><td>0.0292</td><td>0.0188</td><td>0.4405</td></tr>
+    </tbody></table></div>
+    <p>Outlook ได้ IG สูงสุด จึงเป็น <b>ราก</b> จากนั้นทำซ้ำในแต่ละกิ่ง: กิ่ง overcast บริสุทธิ์แล้ว (Yes ทั้ง 4) กิ่ง sunny เลือก Humidity กิ่ง rainy เลือก Windy ได้ต้นไม้ในภาพ 7.1</p>
+    <aside class="box update"><p class="box-label">อัปเดตจากเอกสารเดิม</p>
+      <p><b>เอกสารเดิม:</b> เทียบเฉพาะ Humidity กับ Windy แล้วสรุปว่า “Humidity เป็นราก”</p>
+      <p><b>ข้อมูลปัจจุบัน:</b> ถ้าเทียบแค่สองตัวนี้ Humidity ชนะจริง (0.1518 &gt; 0.0481) แต่ข้อมูล weather มี 4 attribute และ Outlook ได้ IG สูงสุด (0.2467) ID3 และ J48 จึงเลือก Outlook เป็นราก ถ้าข้อสอบให้มาเพียงสอง attribute ให้ตอบตามที่โจทย์ให้ ส่วน “0.943” ใน transcript คือ 0.9403 ที่ถอดเสียงเพี้ยน</p></aside>
+    <p>Gini หลังแบ่งของ Outlook คำนวณจาก 5/14 × 0.48 + 4/14 × 0 + 5/14 × 0.48 = 0.3429 ต่ำสุดเช่นกัน (Gini ลดลงมากสุด) ในตัวอย่างนี้ทั้งสามเกณฑ์จึงเลือกรากเดียวกัน</p>
+  </section>
+
+  <section class="sec" id="ch7-4">
+    <h2><span class="sec-no">7.4</span> อัลกอริทึมสร้างต้นไม้</h2>
+    <div class="tbl"><table><thead><tr><th>อัลกอริทึม</th><th>เกณฑ์แบ่ง</th><th>ลักษณะ</th><th>อยู่ใน</th></tr></thead><tbody>
+      <tr><td>ID3</td><td>Information Gain</td><td>feature หมวดหมู่ แตกกิ่งตามทุกค่า ไม่มี pruning</td><td>ตำรา</td></tr>
+      <tr><td>C4.5</td><td>Gain Ratio</td><td>รองรับตัวเลข ค่าว่าง และมี pruning</td><td>Weka: <b>J48</b></td></tr>
+      <tr><td>CART</td><td>Gini (Classification) / MSE (Regression)</td><td>แบ่งสองทางเสมอ (binary)</td><td>scikit-learn: DecisionTreeClassifier/Regressor</td></tr>
+    </tbody></table></div>
+    <p><b>ทำไมต้อง Gain Ratio?</b> IG ชอบ attribute ที่มีค่าเยอะมาก ๆ เช่น “รหัสลูกค้า” ซึ่งแบ่งแล้วทุกกลุ่มมีคนเดียว บริสุทธิ์หมด IG สูงสุด แต่ไร้ประโยชน์ Gain Ratio หาร IG ด้วย <b>split information</b> (Entropy ของการแบ่งเอง) เพื่อลงโทษการแบ่งหลายกิ่ง</p>
+    <p><b>Feature ตัวเลข:</b> ต้นไม้ลองเกณฑ์ เช่น “อุณหภูมิ ≤ 27.5” ทุกจุดกึ่งกลางระหว่างค่าที่เรียงแล้ว แล้วเลือกจุดที่ดีที่สุด</p>
+    <p><b>อัลกอริทึมเป็นแบบโลภ</b> <span class="en">(greedy)</span> เลือกคำถามที่ดีที่สุด ณ ตอนนั้นโดยไม่มองไปข้างหน้า จึงไม่รับประกันว่าได้ต้นไม้ที่เล็กหรือดีที่สุดโดยรวม</p>
+  </section>
+
+  <section class="sec" id="ch7-5">
+    <h2><span class="sec-no">7.5</span> Overfitting และ Pruning</h2>
+    <p>ถ้าปล่อยให้แตกกิ่งไปเรื่อย ๆ ต้นไม้จะแบ่งจนทุกใบมีข้อมูลแถวเดียว ข้อมูลฝึกถูก 100% แต่ใบเล็ก ๆ เหล่านั้นจำ noise มา (variance สูง)</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 200" role="img" aria-labelledby="c7-f3-t">
+        <title id="c7-f3-t">ต้นไม้ตื้นกับต้นไม้ลึกเกินที่แตกใบเล็กจำนวนมาก</title>
+        <rect x="10" y="10" width="300" height="170" rx="10" class="f-panel s-line"/><rect x="330" y="10" width="300" height="170" rx="10" class="f-panel s-line"/>
+        <g class="s-ink" stroke-width="1.4"><line x1="160" y1="45" x2="95" y2="100"/><line x1="160" y1="45" x2="225" y2="100"/></g>
+        <circle cx="160" cy="45" r="14" class="f-a"/><circle cx="95" cy="110" r="14" class="f-c"/><circle cx="225" cy="110" r="14" class="f-e"/>
+        <text x="160" y="160" class="t" font-size="13" text-anchor="middle">ตื้น: จับรูปแบบหลัก</text>
+        <g class="s-ink" stroke-width="1.2">
+          <line x1="480" y1="35" x2="410" y2="70"/><line x1="480" y1="35" x2="550" y2="70"/>
+          <line x1="410" y1="70" x2="375" y2="105"/><line x1="410" y1="70" x2="445" y2="105"/><line x1="550" y1="70" x2="515" y2="105"/><line x1="550" y1="70" x2="585" y2="105"/>
+          <line x1="375" y1="105" x2="360" y2="135"/><line x1="375" y1="105" x2="390" y2="135"/><line x1="445" y1="105" x2="430" y2="135"/><line x1="445" y1="105" x2="460" y2="135"/><line x1="515" y1="105" x2="500" y2="135"/><line x1="515" y1="105" x2="530" y2="135"/><line x1="585" y1="105" x2="570" y2="135"/><line x1="585" y1="105" x2="600" y2="135"/>
+        </g>
+        <g class="f-a"><circle cx="480" cy="35" r="8"/><circle cx="410" cy="70" r="8"/><circle cx="550" cy="70" r="8"/><circle cx="375" cy="105" r="8"/><circle cx="445" cy="105" r="8"/><circle cx="515" cy="105" r="8"/><circle cx="585" cy="105" r="8"/></g>
+        <g class="f-c"><circle cx="360" cy="135" r="6"/><circle cx="430" cy="135" r="6"/><circle cx="500" cy="135" r="6"/><circle cx="570" cy="135" r="6"/></g>
+        <g class="f-e"><circle cx="390" cy="135" r="6"/><circle cx="460" cy="135" r="6"/><circle cx="530" cy="135" r="6"/><circle cx="600" cy="135" r="6"/></g>
+        <text x="480" y="160" class="t" font-size="13" text-anchor="middle">ลึกเกิน: ใบละ 1–2 แถว จำ noise</text>
+      </svg>
+      <figcaption><b>ภาพ 7.3</b> ต้นไม้ลึกเกินมีใบจำนวนมากที่อ้างอิงข้อมูลไม่กี่แถว ทายข้อมูลฝึกได้หมดแต่ทายข้อมูลใหม่ไม่แม่น</figcaption>
+    </figure>
+    <ul>
+      <li><b>Pre-pruning</b> (หยุดก่อน): จำกัด <code>max_depth</code>, <code>min_samples_leaf</code> (จำนวนแถวขั้นต่ำต่อใบ), <code>min_samples_split</code> หรือ IG ขั้นต่ำ</li>
+      <li><b>Post-pruning</b> (ตัดทีหลัง): สร้างต้นเต็มแล้วตัดกิ่งที่ไม่ช่วยใน validation เช่น cost-complexity pruning (<code>ccp_alpha</code> ใน scikit-learn) ส่วน J48 ใช้ค่า confidence factor (<code>-C 0.25</code>) และ <code>-M</code> จำนวนแถวขั้นต่ำต่อใบ</li>
+    </ul>
+    <div class="cards">
+      <div class="card"><h4>ข้อดี</h4><p>อ่านเป็นกฎได้ ไม่ต้อง scale ข้อมูล รับทั้งตัวเลขและหมวดหมู่ จับความสัมพันธ์ไม่เชิงเส้นและปฏิสัมพันธ์ได้</p></div>
+      <div class="card"><h4>ข้อเสีย</h4><p>variance สูง เปลี่ยนข้อมูลนิดเดียวต้นไม้อาจเปลี่ยนทั้งต้น ขอบเขตแบ่งเป็นขั้นบันไดตั้งฉากแกน มักแม่นน้อยกว่า ensemble</p></div>
+    </div>
+    <pre><code>from sklearn.tree import DecisionTreeClassifier, export_text
+tree = DecisionTreeClassifier(criterion="entropy", max_depth=3,
+                              min_samples_leaf=5, random_state=42)
+tree.fit(X_train, y_train)
+print(export_text(tree, feature_names=list(feature_names)))</code></pre>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>ต้นไม้: root → internal node → branch → leaf อ่านเป็นกฎ if–then ได้</li>
+      <li>Entropy = −Σp log₂p (สองคลาสสูงสุด 1), Gini = 1 − Σp² (สองคลาสสูงสุด 0.5)</li>
+      <li>IG = Entropy ก่อน − Entropy หลังแบ่งแบบถ่วงน้ำหนัก เลือก attribute ที่ IG สูงสุด</li>
+      <li>Weather: H = 0.9403; IG Outlook 0.2467 &gt; Humidity 0.1518 &gt; Windy 0.0481 &gt; Temp 0.0292 → ราก Outlook</li>
+      <li>ID3 = IG, C4.5/J48 = Gain Ratio (กัน attribute ค่าเยอะ), CART = Gini และแบ่งสองทาง</li>
+      <li>การสร้างต้นไม้เป็น greedy ไม่รับประกันต้นที่ดีที่สุด</li>
+      <li>กัน overfit: max_depth, min_samples_leaf, pruning</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>กลุ่มหนึ่งมี Yes 4 No 4 จงหา Entropy และ Gini</p>
+        <details><summary>ดูเฉลย</summary><p>Entropy = 1 (ปนเท่ากันสุด) Gini = 1 − (0.25 + 0.25) = 0.5</p></details></li>
+      <li><p>กลุ่มมี Yes 6 No 0 Entropy เท่ากับเท่าไร</p>
+        <details><summary>ดูเฉลย</summary><p>0 เพราะบริสุทธิ์</p></details></li>
+      <li><p>Windy = false มี (6, 2) Windy = true มี (3, 3) จงหา IG(Windy)</p>
+        <details><summary>ดูเฉลย</summary><p>H(6,2) = 0.8113, H(3,3) = 1; ถ่วง = 8/14×0.8113 + 6/14×1 = 0.8922; IG = 0.9403 − 0.8922 = 0.0481</p></details></li>
+      <li><p>ทำไม attribute “รหัสนักศึกษา” จึงได้ IG สูงแต่ไม่ควรใช้</p>
+        <details><summary>ดูเฉลย</summary><p>แบ่งแล้วทุกกลุ่มมีคนเดียว Entropy หลังแบ่ง = 0 IG สูงสุด แต่ทายคนใหม่ไม่ได้เลย C4.5 ใช้ Gain Ratio เพื่อลงโทษกรณีนี้</p></details></li>
+      <li><p>ต้นไม้ได้ train 100% test 68% ควรปรับพารามิเตอร์ใดใน scikit-learn</p>
+        <details><summary>ดูเฉลย</summary><p>ลด max_depth เพิ่ม min_samples_leaf หรือใช้ ccp_alpha เพื่อ pruning</p></details></li>
+      <li><p>J48 ใน Weka คืออัลกอริทึมใด และใช้เกณฑ์อะไร</p>
+        <details><summary>ดูเฉลย</summary><p>C4.5 ใช้ Gain Ratio และมี pruning</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>Entropy</dt><dd>ค่าวัดความไม่แน่นอน/ความปนของคลาสในกลุ่ม</dd>
+      <dt>Gini impurity</dt><dd>โอกาสจัดผิดถ้าสุ่มป้ายตามสัดส่วนในกลุ่ม</dd>
+      <dt>Information Gain</dt><dd>Entropy ที่ลดลงหลังแบ่งด้วย attribute หนึ่ง</dd>
+      <dt>Gain Ratio</dt><dd>IG หารด้วย split information</dd>
+      <dt>Pruning</dt><dd>ตัดกิ่งที่ไม่ช่วยให้ทายข้อมูลใหม่ดีขึ้น</dd>
+      <dt>Greedy</dt><dd>เลือกสิ่งที่ดีที่สุดเฉพาะหน้าทีละขั้น</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>Quinlan, J. R. (1986). Induction of decision trees. <i>Machine Learning, 1</i>, 81–106.</li>
+      <li>Quinlan, J. R. (1993). <i>C4.5: Programs for machine learning</i>. Morgan Kaufmann.</li>
+      <li>scikit-learn developers. (2026). <i>Decision trees</i>. <a href="https://scikit-learn.org/stable/modules/tree.html">https://scikit-learn.org/stable/modules/tree.html</a></li>
+      <li>Weinberger, K. (2023). <i>Lecture 17: Decision trees</i>. Cornell CS 4780. <a href="https://www.cs.cornell.edu/courses/cs4780/2023fa/">https://www.cs.cornell.edu/courses/cs4780/2023fa/</a></li>
+    </ol>
+  </section>
+</article>

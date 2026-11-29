@@ -1,0 +1,192 @@
+<article class="chapter" id="ch3" data-num="3" data-title="Linear Regression และ Gradient Descent" data-desc="ลากเส้นตรงที่ดีที่สุดผ่านข้อมูล วัดผลด้วย MAE RMSE R² และหาค่าที่ดีที่สุดด้วยการเดินลงเขา">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 3</p>
+    <h1>Linear Regression และ Gradient Descent</h1>
+    <p class="ch-lede">Linear Regression คือโมเดลแรกที่ทุกหลักสูตรสอน เพราะมีทุกส่วนของ ML ครบ: model class, loss, สูตรหาคำตอบ และการวัดผล ส่วน Gradient Descent คือวิธีหาคำตอบที่ใช้ต่อไปถึง Neural Network</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>คำนวณ <var>b</var><sub>0</sub>, <var>b</var><sub>1</sub> ของเส้นตรงด้วยมือจากข้อมูลไม่กี่จุด</li>
+      <li>คำนวณและตีความ MAE, MSE, RMSE และ R²</li>
+      <li>อธิบายสูตร Normal Equation และปัญหา multicollinearity</li>
+      <li>ทำ Gradient Descent ทีละรอบ และบอกผลของ learning rate ที่เล็กหรือใหญ่เกิน</li>
+      <li>แยก Batch, Stochastic และ Mini-batch Gradient Descent</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch3-1">
+    <h2><span class="sec-no">3.1</span> แนวคิด: เส้นตรงที่ผิดน้อยที่สุด</h2>
+    <p><dfn>Linear Regression</dfn> หาเส้นตรง <span class="m"><var>ŷ</var> = <var>b</var><sub>0</sub> + <var>b</var><sub>1</sub><var>x</var></span> ที่ใกล้จุดข้อมูลที่สุด <var>b</var><sub>1</sub> คือความชัน (x เพิ่ม 1 หน่วย ŷ เพิ่มเท่าไร) <var>b</var><sub>0</sub> คือจุดตัดแกน y (ค่า ŷ เมื่อ x = 0)</p>
+    <p>“ใกล้ที่สุด” วัดจาก <dfn>ส่วนเหลือ</dfn> <span class="en">(residual)</span> คือ <var>y</var> − <var>ŷ</var> ระยะแนวตั้งจากจุดจริงถึงเส้น เรายกกำลังสองแล้วรวมกัน (ไม่ให้บวกลบหักล้างกัน และลงโทษจุดที่พลาดมากหนักขึ้น) เส้นที่ทำให้ผลรวมนี้ต่ำที่สุดเรียกว่าเส้น <dfn>Least Squares</dfn></p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 316" role="img" aria-labelledby="c3-f1-t">
+        <title id="c3-f1-t">จุดข้อมูลชั่วโมงอ่านหนังสือกับคะแนน พร้อมเส้นถดถอยและ residual</title>
+        <line x1="60" y1="270" x2="560" y2="270" class="s-ink"/><line x1="60" y1="270" x2="60" y2="40" class="s-ink"/>
+        <text x="310" y="310" class="t-m" font-size="13" text-anchor="middle">ชั่วโมงอ่านหนังสือ (x)</text>
+        <text x="20" y="160" class="t-m" font-size="13" transform="rotate(-90 20 160)" text-anchor="middle">คะแนน (y)</text>
+        <g class="t-m" font-size="12" text-anchor="middle"><text x="100" y="286">1</text><text x="200" y="286">2</text><text x="300" y="286">3</text><text x="400" y="286">4</text><text x="500" y="286">5</text></g>
+        <g class="t-m" font-size="12" text-anchor="end"><text x="54" y="264">50</text><text x="54" y="164">60</text><text x="54" y="64">70</text></g>
+        <line x1="60" y1="258" x2="540" y2="62" class="s-a" stroke-width="3"/>
+        <g class="s-e" stroke-width="2" stroke-dasharray="4 3"><line x1="100" y1="240" x2="100" y2="242"/><line x1="200" y1="210" x2="200" y2="201"/><line x1="300" y1="150" x2="300" y2="160"/><line x1="400" y1="120" x2="400" y2="119"/><line x1="500" y1="80" x2="500" y2="78"/></g>
+        <g class="f-b"><circle cx="100" cy="240" r="6"/><circle cx="200" cy="210" r="6"/><circle cx="300" cy="150" r="6"/><circle cx="400" cy="120" r="6"/><circle cx="500" cy="80" r="6"/></g>
+        <text x="320" y="186" class="t-e" font-size="12">residual = 61 − 60 = 1</text>
+        <text x="380" y="60" class="t-a" font-size="14" font-weight="700">ŷ = 47.7 + 4.1x</text>
+      </svg>
+      <figcaption><b>ภาพ 3.1</b> ข้อมูลตัวอย่าง 5 คน เส้นน้ำเงินคือเส้น Least Squares เส้นประแดงคือ residual ของแต่ละคน เส้นที่ดีที่สุดทำให้ผลรวม residual² ต่ำสุด</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="ch3-2">
+    <h2><span class="sec-no">3.2</span> สูตรและตัวอย่างคำนวณ</h2>
+    <div class="eq"><var>b</var><sub>1</sub> = <span class="frac"><span>Σ(<var>x<sub>i</sub></var> − <var>x̄</var>)(<var>y<sub>i</sub></var> − <var>ȳ</var>)</span><span>Σ(<var>x<sub>i</sub></var> − <var>x̄</var>)²</span></span> &nbsp;&nbsp;&nbsp; <var>b</var><sub>0</sub> = <var>ȳ</var> − <var>b</var><sub>1</sub><var>x̄</var></div>
+    <p>ข้อมูลในภาพ 3.1: ชั่วโมงอ่าน <var>x</var> = 1, 2, 3, 4, 5 คะแนน <var>y</var> = 52, 55, 61, 64, 68 ได้ <var>x̄</var> = 3, <var>ȳ</var> = 60</p>
+    <div class="tbl"><table><thead><tr><th>x</th><th>y</th><th>x − x̄</th><th>y − ȳ</th><th>(x − x̄)(y − ȳ)</th><th>(x − x̄)²</th></tr></thead><tbody>
+      <tr><td>1</td><td>52</td><td>−2</td><td>−8</td><td>16</td><td>4</td></tr>
+      <tr><td>2</td><td>55</td><td>−1</td><td>−5</td><td>5</td><td>1</td></tr>
+      <tr><td>3</td><td>61</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td>4</td><td>64</td><td>1</td><td>4</td><td>4</td><td>1</td></tr>
+      <tr><td>5</td><td>68</td><td>2</td><td>8</td><td>16</td><td>4</td></tr>
+      <tr><td colspan="4"><b>รวม</b></td><td><b>41</b></td><td><b>10</b></td></tr>
+    </tbody></table></div>
+    <p><var>b</var><sub>1</sub> = 41/10 = <b>4.1</b> และ <var>b</var><sub>0</sub> = 60 − 4.1 × 3 = <b>47.7</b> แปลว่าอ่านเพิ่ม 1 ชั่วโมง คะแนนเพิ่มราว 4.1 คะแนน ถ้าอ่าน 6 ชั่วโมงทำนายได้ 47.7 + 24.6 = 72.3</p>
+    <aside class="box myth"><p class="box-label">ความเชื่อผิด</p><p><b>เชื่อกันว่า:</b> ใช้สูตรนี้ทายได้ทุกค่า x เช่น อ่าน 20 ชั่วโมงได้ 129.7 คะแนน <b>ความจริง:</b> การทำนายนอกช่วงข้อมูลที่เห็น <span class="en">(extrapolation)</span> เสี่ยงมาก ความสัมพันธ์อาจไม่เป็นเส้นตรงแล้ว และคะแนนเต็มมีเพดาน</p></aside>
+  </section>
+
+  <section class="sec" id="ch3-3">
+    <h2><span class="sec-no">3.3</span> วัดผล Regression: MAE, MSE, RMSE, R²</h2>
+    <div class="tbl"><table><thead><tr><th>ตัวชี้วัด</th><th>สูตร</th><th>ความหมาย</th></tr></thead><tbody>
+      <tr><td>MAE</td><td>ค่าเฉลี่ยของ |y − ŷ|</td><td>พลาดเฉลี่ยกี่หน่วย อ่านง่าย ทน outlier กว่า</td></tr>
+      <tr><td>MSE</td><td>ค่าเฉลี่ยของ (y − ŷ)²</td><td>ลงโทษความผิดพลาดใหญ่หนัก หน่วยเป็นกำลังสอง</td></tr>
+      <tr><td>RMSE</td><td>√MSE</td><td>หน่วยเดียวกับ y ไวต่อการพลาดครั้งใหญ่</td></tr>
+      <tr><td>R²</td><td>1 − Σ(y − ŷ)² / Σ(y − ȳ)²</td><td>สัดส่วนความแปรผันของ y ที่โมเดลอธิบายได้ (1 = สมบูรณ์, 0 = ไม่ดีกว่าทายค่าเฉลี่ย)</td></tr>
+    </tbody></table></div>
+    <p>จากตัวอย่าง ค่าทำนาย ŷ = 51.8, 55.9, 60.0, 64.1, 68.2 residual = 0.2, −0.9, 1.0, −0.1, −0.2</p>
+    <ul>
+      <li>MAE = (0.2 + 0.9 + 1.0 + 0.1 + 0.2)/5 = <b>0.48</b> คะแนน</li>
+      <li>MSE = (0.04 + 0.81 + 1.00 + 0.01 + 0.04)/5 = <b>0.38</b></li>
+      <li>RMSE = √0.38 ≈ <b>0.62</b> คะแนน</li>
+      <li>R² = 1 − 1.9/170 ≈ <b>0.989</b> (Σ(y − ȳ)² = 64+25+1+16+64 = 170)</li>
+    </ul>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p>Regression <b>ไม่มี accuracy</b> แบบ Classification เพราะทายตัวเลขถูกเป๊ะแทบเป็นไปไม่ได้ ให้รายงาน MAE หรือ RMSE (บอกว่าพลาดกี่หน่วย) คู่กับ R² เสมอ R² ติดลบได้ถ้าโมเดลแย่กว่าการทายค่าเฉลี่ย (มักเห็นในชุดทดสอบ)</p></aside>
+  </section>
+
+  <section class="sec" id="ch3-4">
+    <h2><span class="sec-no">3.4</span> Multiple Regression</h2>
+    <p>เมื่อมีหลาย feature เช่น ราคาคอนโด = <var>b</var><sub>0</sub> + <var>b</var><sub>1</sub>(พื้นที่) + <var>b</var><sub>2</sub>(ระยะ BTS) + <var>b</var><sub>3</sub>(อายุตึก) เขียนรวมเป็นเมทริกซ์ <var>ŷ</var> = <var>X</var>β แล้วหาคำตอบด้วย <dfn>Normal Equation</dfn></p>
+    <div class="eq">β = (<var>X</var><sup>⊤</sup><var>X</var>)<sup>−1</sup> <var>X</var><sup>⊤</sup><var>y</var></div>
+    <p>อาจารย์สาธิตใน Excel ด้วยฟังก์ชันเมทริกซ์ (หรือใช้ LINEST) ใน Python ใช้ <code>LinearRegression</code> ของ scikit-learn</p>
+    <p>การตีความ <var>b</var><sub>2</sub> = −0.8 คือ “เมื่อตัวแปรอื่นคงที่ ห่าง BTS เพิ่ม 1 หน่วย ราคาลด 0.8 หน่วย” คำว่า <b>“เมื่อตัวแปรอื่นคงที่”</b> สำคัญมาก</p>
+    <h3>Multicollinearity</h3>
+    <p>ถ้า feature สองตัวสัมพันธ์กันสูงมาก เช่น “พื้นที่ ตร.ม.” กับ “พื้นที่ ตร.ฟุต” เมทริกซ์ <var>X</var><sup>⊤</sup><var>X</var> จะเกือบหาอินเวอร์สไม่ได้ ค่าสัมประสิทธิ์แกว่งแรง เปลี่ยนข้อมูลนิดเดียวเครื่องหมายก็อาจกลับ ทั้งที่ค่าทำนายรวมยังดี วิธีแก้: ตัด feature ที่ซ้ำ หรือใช้ Ridge Regression (บทที่ 5)</p>
+  </section>
+
+  <section class="sec" id="ch3-5">
+    <h2><span class="sec-no">3.5</span> Gradient Descent: เดินลงเขาในหมอก</h2>
+    <p>ลองนึกว่ายืนบนภูเขาในหมอกหนา มองไม่เห็นหุบเขา สิ่งเดียวที่ทำได้คือรู้สึกว่าพื้นใต้เท้าลาดไปทางไหน แล้วก้าวลงทีละก้าว นี่คือ <dfn>Gradient Descent</dfn></p>
+    <div class="eq"><var>w</var> ← <var>w</var> − η ∇<var>L</var>(<var>w</var>)</div>
+    <p>∇<var>L</var> คือ gradient (ทิศที่ loss เพิ่มเร็วสุด) เราจึงเดิน <b>สวนทาง</b> ด้วยเครื่องหมายลบ η (อีตา) คือ <dfn>learning rate</dfn> หรือขนาดก้าว</p>
+    <h3>ตัวอย่าง</h3>
+    <p><var>L</var>(<var>w</var>) = (<var>w</var> − 3)² จุดต่ำสุดอยู่ที่ <var>w</var> = 3 อนุพันธ์ = 2(<var>w</var> − 3) เริ่มที่ <var>w</var> = 0, η = 0.1</p>
+    <ul>
+      <li>รอบ 1: gradient = 2(0 − 3) = −6 → <var>w</var> = 0 − 0.1(−6) = <b>0.6</b></li>
+      <li>รอบ 2: gradient = 2(0.6 − 3) = −4.8 → <var>w</var> = 0.6 + 0.48 = <b>1.08</b></li>
+      <li>รอบ 3–5: <b>1.464, 1.771, 2.017</b> ค่อย ๆ เข้าใกล้ 3 ก้าวสั้นลงเพราะพื้นลาดน้อยลง</li>
+    </ul>
+    <p>ถ้า η = 1.1 (ใหญ่เกิน): 0 → 6.6 → −1.32 → 8.18 → −3.22 … กระโดดข้ามหุบไปมาและห่างออกเรื่อย ๆ <b>ไม่ลู่เข้า</b> ถ้า η เล็กเกิน เช่น 0.001 ก็ลู่เข้าแต่ช้ามาก</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 270" role="img" aria-labelledby="c3-f2-t">
+        <title id="c3-f2-t">Gradient descent ที่ learning rate 0.1 ลู่เข้า และที่ 1.1 กระเด้งออก</title>
+        <defs><marker id="c3-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker></defs>
+        <rect x="10" y="20" width="300" height="230" rx="10" class="f-panel s-line"/>
+        <rect x="330" y="20" width="300" height="230" rx="10" class="f-panel s-line"/>
+        <path d="M30,50 Q165,410 300,50" class="f-none s-a" stroke-width="2.5"/>
+        <g class="s-c" stroke-width="2" marker-end="url(#c3-arr)"><line x1="30" y1="50" x2="55" y2="112"/><line x1="57" y1="115" x2="77" y2="154"/><line x1="79" y1="156" x2="94" y2="180"/><line x1="96" y1="183" x2="108" y2="198"/><line x1="110" y1="200" x2="119" y2="209"/></g>
+        <g class="f-c"><circle cx="30" cy="50" r="5"/><circle cx="57" cy="115" r="5"/><circle cx="79" cy="156" r="5"/><circle cx="96" cy="183" r="5"/><circle cx="110" cy="200" r="5"/><circle cx="121" cy="211" r="5"/></g>
+        <circle cx="165" cy="230" r="6" class="f-none s-ink" stroke-width="2"/><text x="165" y="246" class="t-m" font-size="12" text-anchor="middle">w = 3</text>
+        <text x="160" y="40" class="t" font-size="14" text-anchor="middle" font-weight="700">η = 0.1 ลู่เข้า</text>
+        <path d="M340,50 Q480,410 620,50" class="f-none s-a" stroke-width="2.5"/>
+        <g class="s-e" stroke-width="2" marker-end="url(#c3-arr)"><line x1="396" y1="165" x2="576" y2="138"/><line x1="578" y1="140" x2="362" y2="97"/></g>
+        <g class="f-e"><circle cx="396" cy="165" r="5"/><circle cx="580" cy="137" r="5"/><circle cx="359" cy="96" r="5"/></g>
+        <circle cx="480" cy="230" r="6" class="f-none s-ink" stroke-width="2"/><text x="480" y="246" class="t-m" font-size="12" text-anchor="middle">w = 3</text>
+        <text x="480" y="40" class="t" font-size="14" text-anchor="middle" font-weight="700">η = 1.1 กระเด้งออก</text>
+        <text x="396" y="186" class="t-e" font-size="12" text-anchor="middle">เริ่ม 0</text><text x="590" y="160" class="t-e" font-size="12" text-anchor="middle">6.6</text><text x="372" y="84" class="t-e" font-size="12">−1.32</text>
+      </svg>
+      <figcaption><b>ภาพ 3.2</b> ซ้าย: ก้าวพอดี ค่อย ๆ ลงถึงก้นชาม ก้าวสั้นลงเองเพราะความชันลดลง ขวา: ก้าวใหญ่เกิน ข้ามไปอีกฝั่งสูงกว่าเดิมทุกครั้ง loss เพิ่มขึ้นเรื่อย ๆ</figcaption>
+    </figure>
+    <aside class="box good"><p class="box-label">ควรรู้</p><p>สำหรับ loss รูปชาม (convex) แบบ Linear Regression, Gradient Descent ที่ η เหมาะสมจะถึงจุดต่ำสุดเดียวเสมอ แต่ loss ของ Neural Network มีหลายหลุม จุดเริ่มต้นและ η จึงมีผลต่อคำตอบสุดท้าย</p></aside>
+  </section>
+
+  <section class="sec" id="ch3-6">
+    <h2><span class="sec-no">3.6</span> Batch, Stochastic, Mini-batch และ Hill Climbing</h2>
+    <div class="tbl"><table><thead><tr><th>แบบ</th><th>คำนวณ gradient จาก</th><th>ข้อดี</th><th>ข้อเสีย</th></tr></thead><tbody>
+      <tr><td>Batch GD</td><td>ข้อมูลทั้งหมดทุกก้าว</td><td>ทิศแม่น นิ่ง</td><td>ช้ามากเมื่อข้อมูลเป็นล้านแถว</td></tr>
+      <tr><td>Stochastic GD (SGD)</td><td>ทีละ 1 แถว</td><td>เร็ว อัปเดตบ่อย</td><td>ทิศแกว่ง มี noise</td></tr>
+      <tr><td>Mini-batch GD</td><td>ทีละกลุ่ม เช่น 32–256 แถว</td><td>สมดุล ใช้ GPU ได้ดี</td><td>ต้องเลือกขนาด batch</td></tr>
+    </tbody></table></div>
+    <p>หนึ่ง <dfn>epoch</dfn> คือเดินผ่านข้อมูลฝึกครบหนึ่งรอบ Deep Learning ปัจจุบันใช้ mini-batch กับตัวปรับขนาดก้าวอัตโนมัติ เช่น Adam</p>
+    <p><dfn>Hill Climbing</dfn> คือแนวคิดคู่กัน แต่ <b>ไต่ขึ้น</b> เพื่อหาค่าสูงสุด และมักไม่ใช้อนุพันธ์ ลองขยับไปเพื่อนบ้านที่ดีกว่าทีละก้าว ข้อเสียคือติดยอดเขาเล็ก <span class="en">(local optimum)</span> ได้ง่าย แก้ด้วยการสุ่มจุดเริ่มต้นหลายครั้ง</p>
+    <pre><code>import numpy as np
+w, eta = 0.0, 0.1
+for step in range(5):
+    grad = 2 * (w - 3)      # dL/dw ของ (w-3)^2
+    w = w - eta * grad
+    print(step + 1, round(w, 3))   # 0.6, 1.08, 1.464, 1.771, 2.017</code></pre>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>Linear Regression: ŷ = b₀ + b₁x หาเส้นที่ผลรวม residual² ต่ำสุด (Least Squares)</li>
+      <li>b₁ = Σ(x−x̄)(y−ȳ) / Σ(x−x̄)², b₀ = ȳ − b₁x̄</li>
+      <li>รายงาน MAE, RMSE (หน่วยเดียวกับ y) และ R² ไม่มี accuracy</li>
+      <li>Normal Equation β = (XᵀX)⁻¹Xᵀy; feature สัมพันธ์กันสูง (multicollinearity) ทำให้ค่าสัมประสิทธิ์ไม่นิ่ง</li>
+      <li>Gradient Descent: w ← w − η∇L เดินสวนทาง gradient</li>
+      <li>η ใหญ่เกิน → กระเด้งไม่ลู่เข้า, เล็กเกิน → ช้า</li>
+      <li>Batch ใช้ข้อมูลทั้งหมด, SGD ทีละแถว, Mini-batch ทีละกลุ่ม</li>
+      <li>Hill climbing ไต่หาค่าสูงสุด เสี่ยงติด local optimum</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>ข้อมูล (1, 2), (2, 4), (3, 6) เส้น Least Squares คืออะไร</p>
+        <details><summary>ดูเฉลย</summary><p>x̄ = 2, ȳ = 4, b₁ = (−1)(−2)+0+(1)(2) / (1+0+1) = 4/2 = 2, b₀ = 4 − 2×2 = 0 ได้ ŷ = 2x</p></details></li>
+      <li><p>โมเดลทายราคาบ้านมี RMSE = 0.5 ล้านบาท MAE = 0.2 ล้านบาท บอกอะไรได้บ้าง</p>
+        <details><summary>ดูเฉลย</summary><p>โดยทั่วไปพลาดราว 2 แสนบาท แต่ RMSE สูงกว่า MAE มาก แสดงว่ามีบางหลังที่พลาดหนัก (RMSE ไวต่อความผิดพลาดใหญ่)</p></details></li>
+      <li><p>R² = 0.75 ตีความว่าอย่างไร</p>
+        <details><summary>ดูเฉลย</summary><p>โมเดลอธิบายความแปรผันของ y ได้ 75% อีก 25% ยังอธิบายไม่ได้ ไม่ได้แปลว่าแม่น 75%</p></details></li>
+      <li><p>L(w) = (w − 3)², w = 2, η = 0.25 ก้าวถัดไป w เป็นเท่าไร</p>
+        <details><summary>ดูเฉลย</summary><p>gradient = 2(2 − 3) = −2, w = 2 − 0.25(−2) = 2.5</p></details></li>
+      <li><p>ฝึกแล้ว loss เพิ่มขึ้นทุกรอบและกลายเป็นค่าใหญ่มาก ควรแก้อะไรก่อน</p>
+        <details><summary>ดูเฉลย</summary><p>ลด learning rate และตรวจว่า scale ข้อมูลแล้ว เพราะอาการนี้คือก้าวใหญ่เกินจนไม่ลู่เข้า</p></details></li>
+      <li><p>ทำไม Deep Learning ใช้ mini-batch แทน batch</p>
+        <details><summary>ดูเฉลย</summary><p>ข้อมูลใหญ่มาก คำนวณทั้งหมดทุกก้าวช้าและใช้หน่วยความจำมาก mini-batch อัปเดตบ่อยกว่า ใช้ GPU คำนวณขนานได้ และ noise เล็กน้อยช่วยหนีหลุมตื้นได้</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>Residual</dt><dd>ค่าจริงลบค่าทำนาย y − ŷ</dd>
+      <dt>Least Squares</dt><dd>หลักการเลือกเส้นที่ผลรวม residual² ต่ำสุด</dd>
+      <dt>R² <span class="en">(coefficient of determination)</span></dt><dd>สัดส่วนความแปรผันที่โมเดลอธิบายได้</dd>
+      <dt>Normal Equation</dt><dd>สูตรปิด β = (XᵀX)⁻¹Xᵀy</dd>
+      <dt>Multicollinearity</dt><dd>feature สัมพันธ์กันสูงจนสัมประสิทธิ์ไม่นิ่ง</dd>
+      <dt>Learning rate <span class="en">(η)</span></dt><dd>ขนาดก้าวใน Gradient Descent</dd>
+      <dt>Epoch</dt><dd>การผ่านข้อมูลฝึกครบหนึ่งรอบ</dd>
+      <dt>Extrapolation</dt><dd>ทำนายนอกช่วงข้อมูลที่ใช้ฝึก</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>MIT 6.390. (n.d.). <i>Regression</i> และ <i>Gradient Descent</i>. <a href="https://introml.mit.edu/notes/">https://introml.mit.edu/notes/</a></li>
+      <li>James, G., Witten, D., Hastie, T., Tibshirani, R., &amp; Taylor, J. (2023). <i>An introduction to statistical learning with applications in Python</i>. Springer. <a href="https://www.statlearning.com/">https://www.statlearning.com/</a></li>
+      <li>scikit-learn developers. (2026). <i>Linear models</i>. <a href="https://scikit-learn.org/stable/modules/linear_model.html">https://scikit-learn.org/stable/modules/linear_model.html</a></li>
+    </ol>
+  </section>
+</article>

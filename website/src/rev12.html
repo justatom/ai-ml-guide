@@ -1,0 +1,132 @@
+<section class="rev" id="rev12" data-ch="12" data-title="Unsupervised Learning: Clustering, PCA, Matrix Factorization และ Association Rule">
+  <h2>บทที่ 12 Unsupervised Learning: Clustering, PCA, Matrix Factorization และ Association Rule</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>Clustering</b> — ไม่มีเฉลย ไม่มี accuracy ต้องตรวจความหมาย</li>
+      <li><b>k-means</b> — จัดจุดเข้าศูนย์กลางใกล้สุด → ย้ายศูนย์กลางเป็นค่าเฉลี่ย → ซ้ำ ลด inertia</li>
+      <li><b>ตัวอย่าง</b> — 1,2,3,10,11,12,20,21: เริ่ม (1,10,20) → 2, 11, 20.5 inertia 4.5; เริ่ม (1,2,3) → 111.3</li>
+      <li><b>k-means++</b> — ค่าเริ่มต้นใน sklearn; n_init='auto'</li>
+      <li><b>เลือก k</b> — elbow, silhouette, ความหมาย (inertia ลดเสมอเมื่อ k เพิ่ม)</li>
+      <li><b>ทางเลือก</b> — hierarchical, DBSCAN (ความหนาแน่น), GMM/EM (soft)</li>
+      <li><b>PCA</b> — center → covariance → eigen/SVD → เลือกแกน → ฉาย</li>
+      <li><b>ตัวอย่าง PCA</b> — eigenvalue 7.777, 0.123 → PC1 98.4%</li>
+      <li><b>Explained variance</b> — ≠ accuracy; PCA fit กับชุดฝึกเท่านั้น</li>
+      <li><b>Matrix Factorization</b> — R ≈ UVᵀ ใช้เฉพาะช่องที่มีคะแนน; SGD/ALS; ปัญหา cold start</li>
+      <li><b>Association</b> — Support = #(A∩B)/N, Confidence = #(A∩B)/#A, Lift = Conf/Support(B)</li>
+      <li><b>Apriori</b> — ชุดเล็กไม่ผ่าน min support ชุดใหญ่ก็ไม่ผ่าน</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th>ค่า</th><th>นม → ขนมปัง (N=100, นม 40, ขนมปัง 30, ทั้งคู่ 20)</th></tr></thead><tbody>
+      <tr><td>Support</td><td>0.20</td></tr>
+      <tr><td>Confidence</td><td>0.50</td></tr>
+      <tr><td>Lift</td><td>0.50/0.30 = 1.67</td></tr>
+    </tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>วิธี</th><th>จุดเด่น</th></tr></thead><tbody>
+      <tr><td>k-means</td><td>เร็ว กลุ่มทรงกลม ต้องกำหนด k</td></tr>
+      <tr><td>Hierarchical</td><td>เห็นหลายระดับ (dendrogram)</td></tr>
+      <tr><td>DBSCAN</td><td>รูปทรงอิสระ หา noise ไม่ต้องรู้ k</td></tr>
+      <tr><td>GMM/EM</td><td>soft clustering กลุ่มรูปรี</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>Support กับ Confidence</b> — ตัวหาร N กับ #A</li>
+      <li><b>Lift > 1 กับเหตุและผล</b> — เกิดร่วมบ่อยกว่าบังเอิญ ไม่ใช่ A ทำให้เกิด B</li>
+      <li><b>Explained variance กับ accuracy</b> — คนละเรื่อง</li>
+      <li><b>ช่องว่างใน rating กับคะแนน 0</b> — ว่าง = ยังไม่ได้ดู ไม่ใช่ไม่ชอบ</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>k-means: “จัดคน–ย้ายเสา–จัดคนใหม่”</li>
+      <li>Lift = Confidence ÷ ความนิยมปกติของ B</li>
+      <li>PCA = หมุนแกนไปทางที่ข้อมูลยาวที่สุด</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">ทำไม clustering จึงไม่รายงาน accuracy</p>
+        <ol class="opts"><li>เพราะคำนวณช้า</li><li>เพราะ accuracy เท่ากับ inertia</li><li>เพราะใช้ได้เฉพาะข้อมูลตัวเลข</li><li>ไม่มี label เฉลยให้เทียบ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ไม่มี label เฉลยให้เทียบ” (ดูหัวข้อ 12.1)</p>
+      </li>
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">k-means พยายามลดค่าใด</p>
+        <ol class="opts"><li>Inertia (ผลรวมระยะกำลังสองถึงศูนย์กลางกลุ่ม)</li><li>Entropy</li><li>Lift</li><li>Explained variance</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Inertia (ผลรวมระยะกำลังสองถึงศูนย์กลางกลุ่ม)” (ดูหัวข้อ 12.1)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">ข้อมูล 1,2,3,10,11,12,20,21 k = 3 เริ่มที่ 1, 10, 20 ได้ inertia สุดท้ายเท่าไร</p>
+        <ol class="opts"><li>4.5</li><li>111.3</li><li>0</li><li>20.5</li></ol>
+        <p class="why">เฉลย: ศูนย์กลาง 2, 11, 20.5 (ดูหัวข้อ 12.1)</p>
+      </li>
+      <li data-ans="3" data-lv="วิเคราะห์">
+        <p class="q">ข้อมูลเดียวกัน เริ่มที่ 1, 2, 3 ได้ inertia 111.3 แสดงถึงอะไร</p>
+        <ol class="opts"><li>k = 3 ไม่เหมาะเสมอ</li><li>ข้อมูลมี noise มาก</li><li>k-means ติด local optimum ได้ จุดเริ่มต้นสำคัญ</li><li>ต้อง scale ข้อมูลหนึ่งมิติ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “k-means ติด local optimum ได้ จุดเริ่มต้นสำคัญ” (ดูหัวข้อ 12.1)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">ข้อมูล 2, 4, 10, 12 k = 2 เริ่มที่ 2 และ 4 หลังจบจะได้ศูนย์กลางใด</p>
+        <ol class="opts"><li>2 และ 8.67</li><li>3 และ 11</li><li>4 และ 12</li><li>2 และ 4</li></ol>
+        <p class="why">เฉลย: รอบแรก 2, 8.67 แล้ว 4 ย้ายกลุ่ม (ดูข้อทบทวนบทที่ 12)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ทำไมเลือก k จาก “inertia ต่ำสุด” ไม่ได้</p>
+        <ol class="opts"><li>inertia เพิ่มเสมอเมื่อ k เพิ่ม</li><li>inertia ลดลงเสมอเมื่อ k เพิ่ม</li><li>inertia คำนวณได้เฉพาะ k = 2</li><li>inertia ไม่ขึ้นกับ k</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “inertia ลดลงเสมอเมื่อ k เพิ่ม” (ดูหัวข้อ 12.1)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">ข้อมูลกลุ่มรูปพระจันทร์เสี้ยวและมี outlier ไม่รู้จำนวนกลุ่ม ควรใช้วิธีใด</p>
+        <ol class="opts"><li>DBSCAN</li><li>k-means</li><li>PCA</li><li>Apriori</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “DBSCAN” (ดูหัวข้อ 12.1)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">ขั้นแรกของ PCA คืออะไร</p>
+        <ol class="opts"><li>เลือก k กลุ่ม</li><li>คำนวณ Lift</li><li>Center ข้อมูล (ลบค่าเฉลี่ย)</li><li>ฝึก autoencoder</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Center ข้อมูล (ลบค่าเฉลี่ย)” (ดูหัวข้อ 12.2)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">eigenvalue = 7.777 และ 0.123 PC1 อธิบาย variance ได้กี่ %</p>
+        <ol class="opts"><li>7.8%</li><li>50%</li><li>98.4%</li><li>1.6%</li></ol>
+        <p class="why">เฉลย: 7.777/7.9 (ดูหัวข้อ 12.2)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">explained variance ratio = (0.70, 0.20, 0.07, 0.03) ต้องใช้กี่แกนเพื่อเก็บอย่างน้อย 95%</p>
+        <ol class="opts"><li>3</li><li>1</li><li>2</li><li>4</li></ol>
+        <p class="why">เฉลย: 0.97 (ดูหัวข้อ 12.2)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">PCA เก็บ explained variance 95% ข้อสรุปใดถูก</p>
+        <ol class="opts"><li>โมเดลจะแม่น 95%</li><li>ลด error ได้ 95%</li><li>95% ของแถวถูกเก็บไว้</li><li>เก็บความแปรปรวนของ feature ได้ 95% ไม่เกี่ยวกับความแม่นการทำนาย</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เก็บความแปรปรวนของ feature ได้ 95% ไม่เกี่ยวกับความแม่นการทำนาย” (ดูหัวข้อ 12.2)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ใน Matrix Factorization ทำไมไม่ถือว่าช่องที่ไม่มีคะแนนเป็น 0</p>
+        <ol class="opts"><li>เพราะ 0 ทำให้คำนวณไม่ได้</li><li>ช่องว่างแปลว่ายังไม่ได้ดู ไม่ใช่ไม่ชอบ</li><li>เพราะต้องลบแถวนั้นทิ้ง</li><li>เพราะ SVD ห้ามมี 0</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ช่องว่างแปลว่ายังไม่ได้ดู ไม่ใช่ไม่ชอบ” (ดูหัวข้อ 12.3)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">500 ใบเสร็จ กาแฟ 100 ครัวซองต์ 50 ทั้งคู่ 30 Confidence ของ กาแฟ → ครัวซองต์ คือเท่าไร</p>
+        <ol class="opts"><li>0.06</li><li>0.60</li><li>0.30</li><li>3.0</li></ol>
+        <p class="why">เฉลย: 30/100 (ดูหัวข้อ 12.4)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">จากข้อเดิม Lift ของ กาแฟ → ครัวซองต์ คือเท่าไร</p>
+        <ol class="opts"><li>0.30</li><li>3.0</li><li>0.06</li><li>1.0</li></ol>
+        <p class="why">เฉลย: 0.30/(50/500) (ดูหัวข้อ 12.4)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">หลักการที่ทำให้ Apriori ตัดการค้นหาได้คือข้อใด</p>
+        <ol class="opts"><li>ถ้า Lift > 1 ชุดใหญ่ผ่านแน่</li><li>ชุดใหญ่มี support มากกว่าชุดย่อยเสมอ</li><li>Confidence สูงแปลว่า support สูง</li><li>ถ้าชุดย่อยไม่ผ่าน min support ชุดใหญ่ที่มีชุดนั้นก็ไม่ผ่าน</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ถ้าชุดย่อยไม่ผ่าน min support ชุดใหญ่ที่มีชุดนั้นก็ไม่ผ่าน” (ดูหัวข้อ 12.4)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">อธิบายขั้นตอน k-means และปัญหาจุดเริ่มต้น พร้อมตัวอย่างและวิธีแก้</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>ขั้นตอน: เลือกศูนย์กลาง → จัดกลุ่ม → ย้ายเป็นค่าเฉลี่ย → ซ้ำ</li><li>ตัวอย่าง 1,2,3,10,11,12,20,21: 4.5 vs 111.3</li><li>แก้ด้วย k-means++ และรันหลายครั้งเลือก inertia ต่ำสุด</li><li>เลือก k ด้วย elbow/silhouette/ความหมาย; scale ก่อน</li></ul></details></li>
+      <li><p class="q">คำนวณ Support, Confidence และ Lift ของกฎ นม → ขนมปัง และตีความ</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>Support = 20/100 = 0.20</li><li>Confidence = 20/40 = 0.50</li><li>Lift = 0.50/0.30 = 1.67 > 1 เกิดร่วมบ่อยกว่าบังเอิญ</li><li>ไม่ใช่เหตุและผล; ระวัง B ที่นิยมอยู่แล้ว</li></ul></details></li>
+    </ol>
+  </div>
+</section>

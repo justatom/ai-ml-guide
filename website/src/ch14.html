@@ -1,0 +1,191 @@
+<article class="chapter" id="ch14" data-num="14" data-title="MDP และ Reinforcement Learning" data-desc="เรียนจากรางวัลแทนเฉลย สถานะ การกระทำ รางวัล ส่วนลด γ สมการ Bellman, value iteration และ Q-learning ทีละขั้น">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 14</p>
+    <h1>MDP และ Reinforcement Learning</h1>
+    <p class="ch-lede">เด็กหัดขี่จักรยานไม่มีใครบอกมุมเอียงที่ถูกทุกวินาที มีแค่ “ล้ม” กับ “ไปได้” Reinforcement Learning คือการเรียนแบบนี้ บทนี้ตามบทสุดท้ายของ MIT 6.390 คือ Markov Decision Process แล้วต่อด้วยการเรียนจากประสบการณ์</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>บอกองค์ประกอบของ MDP: S, A, P, R, γ และนิยาม policy</li>
+      <li>คำนวณผลตอบแทนที่ลดค่าด้วย γ</li>
+      <li>อธิบายสมการ Bellman และทำ value iteration ในตัวอย่างเล็ก</li>
+      <li>อัปเดต Q-learning ด้วยมือ รวมถึงกรณีสถานะสิ้นสุด</li>
+      <li>อธิบาย exploration–exploitation และความต่างของ Q-learning กับ SARSA</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch14-1">
+    <h2><span class="sec-no">14.1</span> ปัญหาการตัดสินใจต่อเนื่อง</h2>
+    <p><dfn>Agent</dfn> สังเกต <b>สถานะ</b> <var>s<sub>t</sub></var> เลือก <b>การกระทำ</b> <var>a<sub>t</sub></var> ได้ <b>รางวัล</b> <var>r</var> แล้วโลกเปลี่ยนเป็นสถานะใหม่ วนไปเรื่อย ๆ ไม่มีเฉลยว่า action ไหนถูก รางวัลอาจมาช้า (เดินหมากดีตาที่ 10 แต่ชนะตาที่ 60)</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 220" role="img" aria-labelledby="c14-f1-t">
+        <title id="c14-f1-t">วงจร agent ส่ง action ให้ environment ได้สถานะใหม่และรางวัลกลับมา</title>
+        <defs><marker id="c14-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker></defs>
+        <rect x="70" y="70" width="160" height="80" rx="14" class="f-a s-a"/><text x="150" y="104" class="t-paper" font-size="17" text-anchor="middle" font-weight="700">Agent</text><text x="150" y="128" class="t-paper" font-size="13" text-anchor="middle">policy π(s)</text>
+        <rect x="410" y="70" width="160" height="80" rx="14" class="f-c s-c"/><text x="490" y="104" class="t-paper" font-size="17" text-anchor="middle" font-weight="700">Environment</text><text x="490" y="128" class="t-paper" font-size="13" text-anchor="middle">P(s′ | s, a), R</text>
+        <path d="M232,90 C300,40 340,40 408,90" class="f-none s-ink" stroke-width="2.2" marker-end="url(#c14-arr)"/><text x="320" y="44" class="t" font-size="14" text-anchor="middle">action aₜ</text>
+        <path d="M408,130 C340,180 300,180 232,130" class="f-none s-ink" stroke-width="2.2" marker-end="url(#c14-arr)"/><text x="320" y="196" class="t" font-size="14" text-anchor="middle">สถานะ sₜ₊₁ และรางวัล rₜ₊₁</text>
+      </svg>
+      <figcaption><b>ภาพ 14.1</b> วงจรของ Reinforcement Learning agent เรียนว่าควรทำอะไรในแต่ละสถานะเพื่อให้รางวัลรวมระยะยาวสูงสุด</figcaption>
+    </figure>
+    <h3>Markov Decision Process (MDP)</h3>
+    <div class="tbl"><table><thead><tr><th>องค์ประกอบ</th><th>ความหมาย</th><th>ตัวอย่างหุ่นยนต์ส่งของ</th></tr></thead><tbody>
+      <tr><td>S</td><td>เซตของสถานะ</td><td>ตำแหน่งบนแผนที่</td></tr>
+      <tr><td>A</td><td>เซตของการกระทำ</td><td>เดินซ้าย ขวา หน้า หลัง</td></tr>
+      <tr><td>P(s′ | s, a)</td><td>โอกาสไปสถานะ s′ เมื่อทำ a ที่ s</td><td>สั่งเดินหน้า 90% ไปหน้า 10% ลื่นไปข้าง</td></tr>
+      <tr><td>R(s, a)</td><td>รางวัล</td><td>ส่งถึง +10, ชนกำแพง −1</td></tr>
+      <tr><td>γ (แกมมา)</td><td>ตัวลดค่ารางวัลในอนาคต 0 ≤ γ ≤ 1</td><td>0.9</td></tr>
+    </tbody></table></div>
+    <p>คำตอบที่ต้องการคือ <dfn>policy</dfn> π(<var>s</var>) กฎว่าที่สถานะ s ควรทำอะไร</p>
+    <h3>ผลตอบแทนแบบลดค่า</h3>
+    <div class="eq"><var>G<sub>t</sub></var> = <var>r</var><sub><var>t</var>+1</sub> + γ<var>r</var><sub><var>t</var>+2</sub> + γ²<var>r</var><sub><var>t</var>+3</sub> + ⋯</div>
+    <p>ได้รางวัล 1, 1, 1 ติดกันที่ γ = 0.9: <var>G</var> = 1 + 0.9 + 0.81 = <b>2.71</b> γ มีเหตุผลสามข้อ: เงินวันนี้มีค่ากว่าเงินปีหน้า อนาคตไม่แน่นอน และทำให้ผลรวมของงานที่ไม่มีวันจบมีค่าจำกัด γ ใกล้ 0 = มองสั้น γ ใกล้ 1 = มองยาว</p>
+  </section>
+
+  <section class="sec" id="ch14-2">
+    <h2><span class="sec-no">14.2</span> Value function และสมการ Bellman</h2>
+    <ul>
+      <li><dfn>V(s)</dfn> ผลตอบแทนที่คาดหวังเมื่อเริ่มที่ s แล้วทำตาม policy ที่ดีที่สุด (“สถานะนี้ดีแค่ไหน”)</li>
+      <li><dfn>Q(s, a)</dfn> ผลตอบแทนที่คาดหวังเมื่อทำ a ที่ s แล้วทำดีที่สุดต่อจากนั้น (“ทำสิ่งนี้ที่นี่ดีแค่ไหน”)</li>
+    </ul>
+    <p>ค่าที่ดีที่สุดสอดคล้องกับ <dfn>สมการ Bellman</dfn>: คุณค่าตอนนี้ = รางวัลทันที + γ × คุณค่าของที่ที่จะไปต่อ</p>
+    <div class="eq"><var>Q</var>*(<var>s</var>, <var>a</var>) = <var>R</var>(<var>s</var>, <var>a</var>) + γ Σ<sub><var>s</var>′</sub> <var>P</var>(<var>s</var>′ | <var>s</var>, <var>a</var>) max<sub><var>a</var>′</sub> <var>Q</var>*(<var>s</var>′, <var>a</var>′)</div>
+    <p>เมื่อรู้ Q* แล้ว policy ที่ดีที่สุดคือเลือก action ที่ Q สูงสุดในแต่ละสถานะ</p>
+    <h3>ตัวอย่าง: ทางเดินสามช่อง</h3>
+    <figure class="fig">
+      <svg viewBox="0 0 640 210" role="img" aria-labelledby="c14-f2-t">
+        <title id="c14-f2-t">ทางเดินสามช่อง ช่อง 2 คือเป้าหมายได้รางวัล 1 พร้อมค่า Q ของแต่ละการกระทำ</title>
+        <rect x="80" y="60" width="150" height="90" rx="10" class="f-panel s-ink" stroke-width="2"/>
+        <rect x="245" y="60" width="150" height="90" rx="10" class="f-panel s-ink" stroke-width="2"/>
+        <rect x="410" y="60" width="150" height="90" rx="10" class="f-c s-c" stroke-width="2"/>
+        <text x="155" y="90" class="t" font-size="16" text-anchor="middle" font-weight="700">ช่อง 0</text><text x="320" y="90" class="t" font-size="16" text-anchor="middle" font-weight="700">ช่อง 1</text><text x="485" y="100" class="t-paper" font-size="16" text-anchor="middle" font-weight="700">ช่อง 2 เป้าหมาย</text>
+        <text x="155" y="140" class="t-a" font-size="14" text-anchor="middle">V = 0.9</text><text x="320" y="140" class="t-a" font-size="14" text-anchor="middle">V = 1</text><text x="485" y="130" class="t-paper" font-size="13" text-anchor="middle">จบ (รางวัล +1)</text>
+        <g class="t" font-size="12" text-anchor="middle">
+          <text x="155" y="45">Q(0,L) = 0.81 · Q(0,R) = 0.90</text>
+          <text x="320" y="185">Q(1,L) = 0.81 · Q(1,R) = 1.00</text>
+        </g>
+        <text x="155" y="118" class="t-e" font-size="20" text-anchor="middle">→</text><text x="320" y="118" class="t-e" font-size="20" text-anchor="middle">→</text>
+      </svg>
+      <figcaption><b>ภาพ 14.2</b> เดินซ้ายที่ช่อง 0 จะชนผนังอยู่ที่เดิม ไปถึงช่อง 2 ได้รางวัล 1 แล้วจบ γ = 0.9 ลูกศรแดงคือ policy ที่ดีที่สุด (เดินขวา)</figcaption>
+    </figure>
+    <p><b>Value iteration</b> เริ่ม V = 0 ทุกช่อง แล้วอัปเดตด้วยสมการ Bellman ซ้ำ ๆ</p>
+    <ul>
+      <li>รอบ 1: V(1) = max(ขวา: 1, ซ้าย: 0.9 × V(0) = 0) = <b>1</b>, V(0) = max(0.9 × 0, 0.9 × 0) = 0</li>
+      <li>รอบ 2: V(0) = max(ขวา: 0.9 × V(1) = 0.9, ซ้าย: 0.9 × V(0) = 0) = <b>0.9</b></li>
+      <li>รอบ 3: ไม่เปลี่ยนแล้ว ได้ Q(0,R) = 0.9, Q(0,L) = 0.9 × 0.9 = 0.81, Q(1,R) = 1, Q(1,L) = 0.9 × V(0) = 0.81</li>
+    </ul>
+    <p>Value iteration ต้องรู้ P และ R ของโลก ถ้าไม่รู้ ต้องเรียนจากการลองเล่นจริง ซึ่งคือ Reinforcement Learning</p>
+  </section>
+
+  <section class="sec" id="ch14-3">
+    <h2><span class="sec-no">14.3</span> Q-learning</h2>
+    <p>Q-learning เรียน Q จากประสบการณ์ทีละก้าว โดยไม่ต้องรู้ P และ R ล่วงหน้า</p>
+    <div class="eq"><var>Q</var>(<var>s</var>, <var>a</var>) ← <var>Q</var>(<var>s</var>, <var>a</var>) + α [ <var>r</var> + γ max<sub><var>a</var>′</sub> <var>Q</var>(<var>s</var>′, <var>a</var>′) − <var>Q</var>(<var>s</var>, <var>a</var>) ]</div>
+    <p>ส่วนในวงเล็บคือ <b>ความผิดพลาดของการคาดการณ์</b> <span class="en">(TD error)</span>: เป้าหมายใหม่ (รางวัลที่ได้ + คุณค่าที่ดีที่สุดของที่ถัดไป) ลบค่าเดิม α คือ learning rate ว่าจะเชื่อประสบการณ์ใหม่แค่ไหน</p>
+    <p><b>ถ้า s′ เป็นสถานะสิ้นสุด</b> ไม่มีอนาคตให้บวก เป้าหมายคือ <var>r</var> อย่างเดียว เช่น Q เดิม = 0.4, ได้ r = 1 แล้วจบ, α = 0.5 → Q = 0.4 + 0.5(1 − 0.4) = <b>0.7</b></p>
+    <h3>ทดลองกับทางเดินสามช่อง</h3>
+    <p>ให้ agent เดินสุ่มซ้าย–ขวา 200 รอบ (α = 0.5, γ = 0.9, numpy seed = 0) Q-learning ได้ Q(0,R) = 0.90, Q(0,L) = 0.81, Q(1,R) = 1.00, Q(1,L) = 0.81 ตรงกับ value iteration ทั้งที่ agent ไม่เคยรู้กฎของโลกเลย</p>
+    <pre><code>import numpy as np
+rng = np.random.default_rng(0)
+
+def step(s, a):                      # a: 0 = ซ้าย, 1 = ขวา ; ช่อง 2 คือเป้าหมาย
+    ns = max(0, min(2, s + (1 if a == 1 else -1)))
+    return ns, (1 if ns == 2 else 0)
+
+Q = np.zeros((3, 2)); gamma, alpha = 0.9, 0.5
+for episode in range(200):
+    s = 0
+    for _ in range(20):
+        a = rng.integers(2)                       # สำรวจแบบสุ่มล้วน
+        ns, r = step(s, a)
+        target = r + (0 if ns == 2 else gamma * Q[ns].max())
+        Q[s, a] += alpha * (target - Q[s, a])
+        s = ns
+        if ns == 2:
+            break
+print(Q.round(2))   # [[0.81 0.9 ] [0.81 1.  ] [0.   0.  ]]</code></pre>
+    <h3>Exploration กับ Exploitation</h3>
+    <p>ถ้า agent เลือกแต่สิ่งที่ตอนนี้คิดว่าดีที่สุด (exploit) อาจไม่เคยพบทางที่ดีกว่า ถ้าสุ่มตลอด (explore) ก็ไม่ได้ใช้สิ่งที่รู้ วิธีพื้นฐานคือ <dfn>ε-greedy</dfn>: สุ่ม action ด้วยโอกาส ε (เช่น 0.1) นอกนั้นเลือก action ที่ Q สูงสุด และค่อย ๆ ลด ε ลง เหมือนการลองร้านอาหารใหม่บ้างแทนที่จะกินร้านเดิมทุกวัน</p>
+    <div class="tbl"><table><thead><tr><th></th><th>Q-learning</th><th>SARSA</th></tr></thead><tbody>
+      <tr><td>เป้าหมายในการอัปเดต</td><td>r + γ max Q(s′, a′) (action ที่ดีที่สุด)</td><td>r + γ Q(s′, a′) (action ที่ทำจริงต่อไป)</td></tr>
+      <tr><td>ชนิด</td><td>off-policy เรียน policy ที่ดีที่สุดแม้ตอนนี้สำรวจแบบสุ่ม</td><td>on-policy เรียนคุณค่าของ policy ที่ใช้อยู่จริง</td></tr>
+      <tr><td>ผลที่สังเกตได้</td><td>กล้าเดินทางเสี่ยงที่ดีที่สุดในทฤษฎี</td><td>ระวังกว่าเมื่อการสำรวจอาจพาไปจุดอันตราย</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="sec" id="ch14-4">
+    <h2><span class="sec-no">14.4</span> เมื่อสถานะมีมากเกินตาราง</h2>
+    <p>เกมหมากล้อมหรือภาพจากกล้องหุ่นยนต์มีสถานะมากกว่าจะเก็บเป็นตาราง Q ได้ จึงใช้ Neural Network ประมาณค่าแทน</p>
+    <ul>
+      <li><b>DQN</b> (Deep Q-Network) ใช้ Neural Network ทาย Q(s, a) จากภาพหน้าจอ เคยเล่นเกม Atari ได้ระดับคน</li>
+      <li><b>Policy gradient</b> ปรับ policy โดยตรงให้ action ที่ได้ผลตอบแทนสูงมีโอกาสถูกเลือกมากขึ้น</li>
+      <li><b>Actor–critic</b> ผสมสองแบบ: actor เลือก action, critic ประเมินคุณค่า</li>
+      <li><b>RLHF</b> ใช้คะแนนความชอบของมนุษย์เป็นรางวัลเพื่อปรับ LLM (บทที่ 11)</li>
+    </ul>
+    <aside class="box myth"><p class="box-label">ความเชื่อผิด</p><p><b>เชื่อกันว่า:</b> ให้รางวัลสิ่งที่อยากได้ แล้ว agent จะทำสิ่งนั้น <b>ความจริง:</b> agent หาช่องโหว่ของรางวัลเก่งมาก <span class="en">(reward hacking)</span> เช่น เกมเรือแข่งที่ให้คะแนนตามการเก็บไอเทม agent เรียนที่จะวนเก็บไอเทมเดิมไม่จบแทนการเข้าเส้นชัย การออกแบบรางวัลจึงเป็นส่วนที่ยากที่สุดส่วนหนึ่ง</p></aside>
+    <h3>ข้อจำกัดของ RL</h3>
+    <ul>
+      <li>ต้องลองผิดลองถูกจำนวนมาก (ตัวอย่างนับล้านครั้ง)</li>
+      <li>รางวัลมาช้า ยากจะรู้ว่า action ไหนทำให้สำเร็จ <span class="en">(credit assignment)</span></li>
+      <li>ออกแบบรางวัลผิดเป้า</li>
+      <li>การสำรวจในโลกจริงอาจอันตราย (รถยนต์ อุปกรณ์การแพทย์)</li>
+      <li>ฝึกในตัวจำลองแล้วโลกจริงต่างออกไป <span class="en">(sim-to-real gap)</span></li>
+    </ul>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>RL: agent เลือก action ได้ reward ไม่มีเฉลย เป้าหมายคือ policy ที่ผลตอบแทนระยะยาวสูงสุด</li>
+      <li>MDP = (S, A, P(s′|s,a), R, γ); policy π(s) บอกว่าทำอะไรที่สถานะไหน</li>
+      <li>G = r₁ + γr₂ + γ²r₃ + …; รางวัล 1,1,1 ที่ γ = 0.9 ได้ 2.71</li>
+      <li>Bellman: Q*(s,a) = R + γ·E[max Q*(s′,a′)]; value iteration ต้องรู้ P และ R</li>
+      <li>ทางเดิน 0–1–2: V(1) = 1, V(0) = 0.9, Q(0,L) = Q(1,L) = 0.81</li>
+      <li>Q-learning: Q ← Q + α[r + γ max Q(s′,·) − Q]; สถานะสิ้นสุดไม่บวกอนาคต (0.4 → 0.7)</li>
+      <li>ε-greedy สมดุล explore/exploit; Q-learning off-policy, SARSA on-policy</li>
+      <li>สถานะมาก: DQN, policy gradient, actor–critic; ข้อจำกัด: reward hacking, credit assignment, sim-to-real</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>รางวัล 0, 0, 10 ที่ γ = 0.5 ผลตอบแทนรวมเท่าไร</p>
+        <details><summary>ดูเฉลย</summary><p>0 + 0.5×0 + 0.25×10 = 2.5</p></details></li>
+      <li><p>Q(s,a) = 2, r = 1, max Q(s′,·) = 3, γ = 0.9, α = 0.1 จงอัปเดต Q</p>
+        <details><summary>ดูเฉลย</summary><p>เป้าหมาย = 1 + 2.7 = 3.7, Q = 2 + 0.1(3.7 − 2) = 2.17</p></details></li>
+      <li><p>ทำไมต้องมี exploration</p>
+        <details><summary>ดูเฉลย</summary><p>ค่า Q ตอนแรกยังไม่แม่น ถ้าเลือกแต่ทางที่ดูดีตอนนี้ อาจไม่เคยพบทางที่ดีกว่า</p></details></li>
+      <li><p>HMM กับ MDP ต่างกันอย่างไร</p>
+        <details><summary>ดูเฉลย</summary><p>HMM สถานะซ่อนและไม่มี action/reward ใช้อนุมานสถานะ MDP สถานะมองเห็นและ agent เลือก action เพื่อรางวัล</p></details></li>
+      <li><p>γ = 0 ทำให้ agent มีพฤติกรรมอย่างไร</p>
+        <details><summary>ดูเฉลย</summary><p>สนใจแต่รางวัลทันที ไม่สนอนาคตเลย (มองสั้นสุด)</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>Agent / Environment</dt><dd>ผู้ตัดสินใจ / โลกที่ตอบสนองต่อการกระทำ</dd>
+      <dt>Policy (π)</dt><dd>กฎเลือก action ในแต่ละสถานะ</dd>
+      <dt>Discount factor (γ)</dt><dd>ตัวลดค่ารางวัลในอนาคต</dd>
+      <dt>Value function</dt><dd>ผลตอบแทนที่คาดหวังจากสถานะ (V) หรือสถานะ–การกระทำ (Q)</dd>
+      <dt>Bellman equation</dt><dd>คุณค่า = รางวัลทันที + γ × คุณค่าที่ถัดไป</dd>
+      <dt>TD error</dt><dd>ส่วนต่างระหว่างเป้าหมายใหม่กับค่าประมาณเดิม</dd>
+      <dt>ε-greedy</dt><dd>สุ่มด้วยโอกาส ε นอกนั้นเลือกทางที่ดีที่สุด</dd>
+      <dt>Reward hacking</dt><dd>agent ได้รางวัลสูงด้วยวิธีที่ไม่ตรงเจตนา</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>MIT 6.390. (n.d.). <i>Markov decision processes; Reinforcement learning</i>. <a href="https://introml.mit.edu/notes/">https://introml.mit.edu/notes/</a></li>
+      <li>Sutton, R. S., &amp; Barto, A. G. (2018). <i>Reinforcement learning: An introduction</i> (2nd ed.). MIT Press. <a href="http://incompleteideas.net/book/the-book-2nd.html">http://incompleteideas.net/book/the-book-2nd.html</a></li>
+      <li>Mnih, V., et al. (2015). Human-level control through deep reinforcement learning. <i>Nature, 518</i>, 529–533.</li>
+      <li>Princeton COS 324. (n.d.). <i>Reinforcement learning</i>. <a href="https://princeton-introml.github.io/">https://princeton-introml.github.io/</a></li>
+    </ol>
+  </section>
+</article>

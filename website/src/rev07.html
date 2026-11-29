@@ -1,0 +1,127 @@
+<section class="rev" id="rev7" data-ch="7" data-title="Decision Tree">
+  <h2>บทที่ 7 Decision Tree</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>โครงสร้าง</b> — root → internal node → branch → leaf อ่านเป็นกฎ if–then</li>
+      <li><b>Entropy</b> — H = −Σp log₂p; สองคลาสสูงสุด 1</li>
+      <li><b>Gini</b> — 1 − Σp²; สองคลาสสูงสุด 0.5</li>
+      <li><b>Information Gain</b> — H ก่อน − H หลังแบ่งแบบถ่วงน้ำหนัก</li>
+      <li><b>Weather</b> — H(9,5) = 0.9403; Gini = 0.4592</li>
+      <li><b>IG</b> — Outlook 0.2467 > Humidity 0.1518 > Windy 0.0481 > Temp 0.0292 → ราก Outlook</li>
+      <li><b>Humidity</b> — High (3/4) H = 0.9852 · Normal (6/1) H = 0.5917 · IG = 0.1518</li>
+      <li><b>ID3 / C4.5 / CART</b> — IG / Gain Ratio (J48) / Gini แบ่งสองทาง (scikit-learn)</li>
+      <li><b>Gain Ratio</b> — IG ÷ split info กัน attribute ค่าเยอะ เช่น ID</li>
+      <li><b>Greedy</b> — เลือกดีสุดเฉพาะหน้า ไม่รับประกันต้นดีที่สุด</li>
+      <li><b>Pruning</b> — max_depth, min_samples_leaf, ccp_alpha; J48 -C 0.25 -M 2</li>
+      <li><b>ข้อดี/ข้อเสีย</b> — อธิบายง่าย ไม่ต้อง scale / variance สูง</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th>Attribute</th><th>IG</th><th>Gain Ratio</th><th>Gini หลังแบ่ง</th></tr></thead><tbody>
+      <tr><td>Outlook</td><td>0.2467</td><td>0.1564</td><td>0.3429</td></tr>
+      <tr><td>Humidity</td><td>0.1518</td><td>0.1518</td><td>0.3673</td></tr>
+      <tr><td>Windy</td><td>0.0481</td><td>0.0489</td><td>0.4286</td></tr>
+      <tr><td>Temp</td><td>0.0292</td><td>0.0188</td><td>0.4405</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>Entropy สูงสุด</b> — 1 เฉพาะสองคลาส; C คลาส = log₂C</li>
+      <li><b>IG สูงกับดี</b> — IG สูงจาก attribute ค่าเยอะ (ID) อาจไร้ประโยชน์</li>
+      <li><b>Gini หลังแบ่งต่ำ</b> — ยิ่งต่ำยิ่งดี (ไม่ใช่ยิ่งสูง)</li>
+      <li><b>J48 กับ CART</b> — J48 = C4.5 (Gain Ratio) CART = Gini แบ่งสองทาง</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>“ID3 = Information, C4.5 = Ratio, CART = Gini”</li>
+      <li>Entropy 0 = บริสุทธิ์ 1 = ปนครึ่งต่อครึ่ง</li>
+      <li>เกม 20 คำถาม: ถามข้อที่ตัดตัวเลือกได้มากที่สุดก่อน</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="2" data-lv="จำ">
+        <p class="q">โหนดล่างสุดของต้นไม้ที่ให้คำทำนายเรียกว่าอะไร</p>
+        <ol class="opts"><li>Root</li><li>Leaf</li><li>Branch</li><li>Internal node</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Leaf” (ดูหัวข้อ 7.1)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">กลุ่มหนึ่งมี Yes 4 No 4 Entropy เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0</li><li>0.5</li><li>1</li><li>2</li></ol>
+        <p class="why">เฉลย: ปนเท่ากัน (ดูหัวข้อ 7.2)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">กลุ่มหนึ่งมี Yes 4 No 4 Gini เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0.5</li><li>1</li><li>0</li><li>0.25</li></ol>
+        <p class="why">เฉลย: 1 − (0.25+0.25) (ดูหัวข้อ 7.2)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">กลุ่มมี Yes 6 No 0 Entropy เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0</li><li>1</li><li>0.5</li><li>0.6</li></ol>
+        <p class="why">เฉลย: บริสุทธิ์ (ดูหัวข้อ 7.2)</p>
+      </li>
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">Entropy ของข้อมูล weather (Yes 9 No 5) ก่อนแบ่งคือเท่าไร</p>
+        <ol class="opts"><li>0.9403</li><li>0.943</li><li>0.4592</li><li>1.0</li></ol>
+        <p class="why">เฉลย: 0.943 ใน transcript คือ 0.9403 ที่ถอดเสียงเพี้ยน (ดูหัวข้อ 7.2)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">Humidity: High (3 Yes, 4 No) H = 0.9852, Normal (6 Yes, 1 No) H = 0.5917 IG(Humidity) เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0.7885</li><li>0.0481</li><li>0.1518</li><li>0.2467</li></ol>
+        <p class="why">เฉลย: 0.9403 − 0.7885 (ดูหัวข้อ 7.3)</p>
+      </li>
+      <li data-ans="2" data-lv="วิเคราะห์">
+        <p class="q">ในข้อมูล weather ครบ 4 attribute ID3 จะเลือก attribute ใดเป็นราก</p>
+        <ol class="opts"><li>Humidity</li><li>Outlook</li><li>Windy</li><li>Temperature</li></ol>
+        <p class="why">เฉลย: IG สูงสุด 0.2467 (ดูหัวข้อ 7.3)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">ถ้าโจทย์ให้เปรียบเทียบเพียง Humidity กับ Windy ควรเลือกตัวใด</p>
+        <ol class="opts"><li>Humidity</li><li>Windy</li><li>เลือกไม่ได้เพราะเท่ากัน</li><li>ต้องเลือก Outlook</li></ol>
+        <p class="why">เฉลย: 0.1518 > 0.0481 (ดูกรอบอัปเดต หัวข้อ 7.3)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">กิ่ง Outlook = overcast ในต้นไม้ weather เป็นอย่างไร</p>
+        <ol class="opts"><li>ต้องแบ่งด้วย Humidity ต่อ</li><li>ต้องแบ่งด้วย Windy ต่อ</li><li>เป็นใบ No</li><li>เป็นใบ Yes ทันทีเพราะบริสุทธิ์ (4/0)</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เป็นใบ Yes ทันทีเพราะบริสุทธิ์ (4/0)” (ดูภาพ 7.1)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">Decision Tree ของ Weka ชื่อ J48 คืออัลกอริทึมใด</p>
+        <ol class="opts"><li>ID3</li><li>CART</li><li>C4.5</li><li>CHAID</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “C4.5” (ดูหัวข้อ 7.4)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">ทำไม C4.5 ใช้ Gain Ratio แทน Information Gain</p>
+        <ol class="opts"><li>เพราะคำนวณเร็วกว่ามาก</li><li>เพราะ IG ใช้กับตัวเลขไม่ได้</li><li>เพื่อลงโทษ attribute ที่มีค่าจำนวนมาก เช่น รหัส</li><li>เพื่อให้ต้นไม้ลึกขึ้น</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เพื่อลงโทษ attribute ที่มีค่าจำนวนมาก เช่น รหัส” (ดูหัวข้อ 7.4)</p>
+      </li>
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">DecisionTreeClassifier ของ scikit-learn ใช้อัลกอริทึมแบบใดเป็นพื้นฐาน</p>
+        <ol class="opts"><li>ID3 แตกกิ่งทุกค่า</li><li>C4.5</li><li>Apriori</li><li>CART แบ่งสองทาง</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “CART แบ่งสองทาง” (ดูหัวข้อ 7.4)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ข้อใดอธิบายการสร้างต้นไม้แบบ greedy ได้ถูกต้อง</p>
+        <ol class="opts"><li>ลองต้นไม้ทุกแบบแล้วเลือกที่ดีที่สุด</li><li>เลือกการแบ่งที่ดีที่สุด ณ ขณะนั้นทีละขั้น ไม่รับประกันต้นที่ดีที่สุดโดยรวม</li><li>สุ่มการแบ่งทุกครั้ง</li><li>แบ่งจนทุกใบมีข้อมูลเท่ากัน</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เลือกการแบ่งที่ดีที่สุด ณ ขณะนั้นทีละขั้น ไม่รับประกันต้นที่ดีที่สุดโดยรวม” (ดูหัวข้อ 7.4)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">ต้นไม้ได้ train 100% test 68% ควรปรับอะไร</p>
+        <ol class="opts"><li>เพิ่ม max_depth</li><li>ลด max_depth หรือเพิ่ม min_samples_leaf</li><li>ลบชุดทดสอบ</li><li>เปลี่ยนเป็น Entropy อย่างเดียวก็พอ</li></ol>
+        <p class="why">เฉลย: pre-pruning ลด variance (ดูหัวข้อ 7.5)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">ข้อใดไม่ใช่ข้อดีของ Decision Tree</p>
+        <ol class="opts"><li>อ่านเป็นกฎได้</li><li>ไม่ต้อง scale ข้อมูล</li><li>รับได้ทั้งตัวเลขและหมวดหมู่</li><li>ผลนิ่งแม้ข้อมูลฝึกเปลี่ยนเล็กน้อย</li></ol>
+        <p class="why">เฉลย: ต้นไม้ variance สูง (ดูหัวข้อ 7.5)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">คำนวณ Information Gain ของ Outlook ในข้อมูล weather และอธิบายว่าทำไมจึงเป็นราก</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>H(S) = 0.9403</li><li>sunny (2,3) H 0.971; overcast (4,0) H 0; rainy (3,2) H 0.971</li><li>ถ่วง = 10/14 × 0.971 = 0.6935</li><li>IG = 0.2467 สูงกว่า Humidity 0.1518, Windy 0.0481, Temp 0.0292</li></ul></details></li>
+      <li><p class="q">อธิบายสาเหตุและวิธีป้องกัน overfitting ใน Decision Tree</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>แบ่งจนใบมีข้อมูลน้อย จำ noise → variance สูง</li><li>pre-pruning: max_depth, min_samples_leaf, min_samples_split</li><li>post-pruning: ccp_alpha, confidence factor ของ J48</li><li>ใช้ CV เลือกค่า หรือใช้ ensemble</li></ul></details></li>
+    </ol>
+  </div>
+</section>

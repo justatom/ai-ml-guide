@@ -1,0 +1,191 @@
+<article class="chapter" id="ch8" data-num="8" data-title="Ensemble: Random Forest และ Boosting" data-desc="รวมต้นไม้หลายต้นให้เก่งกว่าต้นเดียว ทั้งแบบขนาน (Bagging, Random Forest) และแบบต่อเนื่อง (AdaBoost, Gradient Boosting)">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 8</p>
+    <h1>Ensemble: Random Forest และ Boosting</h1>
+    <p class="ch-lede">ต้นไม้ต้นเดียวไม่ค่อยนิ่ง แต่ถ้าให้ต้นไม้หลายร้อยต้นที่ต่างกันช่วยกันโหวต ผลจะนิ่งและแม่นขึ้นมาก กับข้อมูลแบบตาราง ensemble ของต้นไม้ยังเป็นตัวเลือกที่แข็งแรงที่สุดตัวหนึ่งจนถึงปัจจุบัน</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>อธิบายว่าทำไมการเฉลี่ยหลายโมเดลลด variance</li>
+      <li>อธิบาย bootstrap, bagging และ out-of-bag (ราว 37%)</li>
+      <li>บอกความต่างของ bagging กับ random feature subspace ใน Random Forest</li>
+      <li>คำนวณ Gradient Boosting ด้วย residual ทีละรอบ</li>
+      <li>เปรียบเทียบ Random Forest กับ Boosting และเลือกไลบรารีที่เหมาะ</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch8-1">
+    <h2><span class="sec-no">8.1</span> ทำไมหลายหัวดีกว่าหัวเดียว</h2>
+    <p>ถ้าโมเดลหลายตัว <b>พลาดคนละแบบ</b> เวลาโหวตรวมกัน ความผิดพลาดของแต่ละตัวจะหักล้างกัน เงื่อนไขสำคัญคือโมเดลต้อง <b>ต่างกัน</b> ถ้าทุกตัวเหมือนกันเป๊ะ โหวตกี่ตัวก็ได้ผลเดิม</p>
+    <p>ในเชิงสถิติ ค่าเฉลี่ยของ <var>B</var> โมเดลที่ไม่สัมพันธ์กันมี variance เป็น 1/<var>B</var> ของโมเดลเดียว ในความจริงโมเดลสัมพันธ์กันบ้าง จึงลดได้น้อยกว่านั้น Random Forest จึงพยายามทำให้ต้นไม้ “สัมพันธ์กันน้อย” ที่สุด</p>
+  </section>
+
+  <section class="sec" id="ch8-2">
+    <h2><span class="sec-no">8.2</span> Bagging</h2>
+    <p><dfn>Bagging</dfn> ย่อจาก <b>B</b>ootstrap <b>agg</b>regat<b>ing</b></p>
+    <ol class="steps">
+      <li><b>Bootstrap</b> สุ่มแถวจากข้อมูลฝึก <b>แบบใส่คืน</b> ให้ได้ขนาดเท่าเดิม (บางแถวถูกเลือกซ้ำ บางแถวไม่ถูกเลือก)</li>
+      <li><b>ฝึก</b> ต้นไม้หนึ่งต้นต่อชุด bootstrap ทำซ้ำ <var>B</var> ชุด (เช่น 100 ต้น)</li>
+      <li><b>รวมผล</b> Classification ใช้เสียงข้างมาก Regression ใช้ค่าเฉลี่ย</li>
+    </ol>
+    <figure class="fig">
+      <svg viewBox="0 0 640 290" role="img" aria-labelledby="c8-f1-t">
+        <title id="c8-f1-t">ข้อมูลฝึกถูกสุ่มเป็นหลายชุด bootstrap ฝึกต้นไม้แต่ละต้น แล้วโหวตรวม</title>
+        <defs><marker id="c8-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker></defs>
+        <rect x="230" y="10" width="180" height="38" rx="8" class="f-panel s-line"/><text x="320" y="34" class="t" font-size="14" text-anchor="middle">ข้อมูลฝึก 1 2 3 4 5 6</text>
+        <rect x="30" y="90" width="160" height="34" rx="8" class="f-a-soft s-a"/><text x="110" y="112" class="t" font-size="13" text-anchor="middle">1 1 3 4 6 6</text>
+        <rect x="240" y="90" width="160" height="34" rx="8" class="f-a-soft s-a"/><text x="320" y="112" class="t" font-size="13" text-anchor="middle">2 3 3 4 5 5</text>
+        <rect x="450" y="90" width="160" height="34" rx="8" class="f-a-soft s-a"/><text x="530" y="112" class="t" font-size="13" text-anchor="middle">1 2 2 5 6 6</text>
+        <g class="s-ink" stroke-width="1.5" marker-end="url(#c8-arr)"><line x1="290" y1="50" x2="130" y2="86"/><line x1="320" y1="50" x2="320" y2="86"/><line x1="350" y1="50" x2="510" y2="86"/>
+          <line x1="110" y1="126" x2="110" y2="150"/><line x1="320" y1="126" x2="320" y2="150"/><line x1="530" y1="126" x2="530" y2="150"/>
+          <line x1="110" y1="210" x2="290" y2="238"/><line x1="320" y1="210" x2="320" y2="234"/><line x1="530" y1="210" x2="350" y2="238"/></g>
+        <g class="f-c"><polygon points="110,152 80,205 140,205"/><polygon points="320,152 290,205 350,205"/><polygon points="530,152 500,205 560,205"/></g>
+        <text x="110" y="198" class="t-paper" font-size="13" text-anchor="middle">ต้น 1</text><text x="320" y="198" class="t-paper" font-size="13" text-anchor="middle">ต้น 2</text><text x="530" y="198" class="t-paper" font-size="13" text-anchor="middle">ต้น 3</text>
+        <text x="200" y="222" class="t-m" font-size="12" text-anchor="middle">ทาย A</text><text x="335" y="226" class="t-m" font-size="12">ทาย B</text><text x="450" y="222" class="t-m" font-size="12" text-anchor="middle">ทาย A</text>
+        <rect x="220" y="240" width="200" height="40" rx="10" class="f-a s-a"/><text x="320" y="266" class="t-paper" font-size="14" text-anchor="middle" font-weight="700">โหวต 2:1 → A</text>
+        <text x="20" y="150" class="t-m" font-size="11">OOB ของต้น 1:</text><text x="20" y="166" class="t-m" font-size="11">แถว 2, 5</text>
+      </svg>
+      <figcaption><b>ภาพ 8.1</b> แต่ละชุด bootstrap ขาดบางแถวไป (เช่น ชุดแรกไม่มีแถว 2 และ 5) แถวที่ไม่ถูกเลือกเรียก out-of-bag ใช้ทดสอบต้นนั้นได้ฟรี</figcaption>
+    </figure>
+    <p>โอกาสที่แถวหนึ่ง <b>ไม่</b> ถูกเลือกเลยใน <var>n</var> ครั้งคือ (1 − 1/<var>n</var>)<sup><var>n</var></sup> ซึ่งเข้าใกล้ 1/<var>e</var> ≈ <b>0.368</b> เมื่อ <var>n</var> ใหญ่ แต่ละต้นจึงไม่เห็นข้อมูลราว 37% เรียก <dfn>out-of-bag (OOB)</dfn> การทายแถวเหล่านั้นด้วยต้นที่ไม่เคยเห็นมันให้ค่าประมาณ test error โดยไม่ต้องแบ่งข้อมูลเพิ่ม (<code>oob_score=True</code> ใน scikit-learn)</p>
+  </section>
+
+  <section class="sec" id="ch8-3">
+    <h2><span class="sec-no">8.3</span> Random Forest</h2>
+    <p><dfn>Random Forest</dfn> = Bagging ของต้นไม้ + <b>สุ่ม feature</b> ทุกครั้งที่แบ่งโหนด (random feature subspace) แต่ละการแบ่งพิจารณาเฉพาะ feature ที่สุ่มมาราว √<var>p</var> ตัว (Classification) จาก <var>p</var> ตัว</p>
+    <p>ทำไมต้องสุ่ม feature เพิ่ม? ถ้ามี feature ตัวหนึ่งเด่นมาก ต้นไม้ทุกต้นจะเลือกมันเป็นรากเหมือนกันหมด ต้นไม้จึงสัมพันธ์กันสูงและการเฉลี่ยช่วยได้น้อย การสุ่มบังคับให้บางต้นลองใช้ feature อื่น ป่าจึงหลากหลายขึ้น</p>
+    <div class="tbl"><table><thead><tr><th>กลไก</th><th>สุ่มอะไร</th><th>ทำเมื่อไร</th></tr></thead><tbody>
+      <tr><td>Bagging</td><td>แถว (ตัวอย่าง) แบบใส่คืน</td><td>ครั้งเดียวต่อต้น</td></tr>
+      <tr><td>Random feature subspace</td><td>คอลัมน์ (feature) ที่ให้พิจารณา</td><td>ทุกครั้งที่แบ่งโหนด</td></tr>
+    </tbody></table></div>
+    <h3>ตัวอย่างจากคาบ</h3>
+    <p>อาจารย์สาธิตต้นไม้ 3 ต้นโหวตใน Excel ก่อนปรับเกณฑ์ได้ 100% แต่ค่านี้วัดกับข้อมูลชุดเดียวกับที่ใช้ตั้งเกณฑ์ จึงไม่ใช่ผลกับข้อมูลใหม่ เมื่อปรับเกณฑ์และตรวจใหม่ได้ 83.33% (5 จาก 6) บทเรียน: ตัวเลขสวยจากข้อมูลที่ใช้สร้างโมเดลเชื่อไม่ได้</p>
+    <div class="tbl"><table><thead><tr><th></th><th>ต้นไม้ต้นเดียว</th><th>Random Forest</th></tr></thead><tbody>
+      <tr><td>ความนิ่ง</td><td>variance สูง</td><td>นิ่งกว่ามาก</td></tr>
+      <tr><td>การอธิบาย</td><td>อ่านเป็นกฎได้</td><td>ยาก ต้องใช้ feature importance</td></tr>
+      <tr><td>Overfitting</td><td>เกิดง่าย</td><td>เกิดยากกว่า (เพิ่มต้นไม่ทำให้ overfit มากขึ้น)</td></tr>
+      <tr><td>ความเร็ว</td><td>เร็ว</td><td>ช้ากว่า แต่ฝึกขนานได้</td></tr>
+    </tbody></table></div>
+    <aside class="box myth"><p class="box-label">ความเชื่อผิด</p><p><b>เชื่อกันว่า:</b> Feature importance ของ Random Forest บอกว่า feature ไหน “เป็นสาเหตุ” <b>ความจริง:</b> มันบอกแค่ว่าโมเดลใช้ feature ไหนมาก แบบ impurity-based ยังเอนเอียงไปหา feature ที่มีค่าเยอะ (ตัวเลขต่อเนื่อง รหัส) ควรตรวจซ้ำด้วย permutation importance บนชุดทดสอบ</p></aside>
+  </section>
+
+  <section class="sec" id="ch8-4">
+    <h2><span class="sec-no">8.4</span> Boosting: เรียนจากความผิดพลาดทีละรอบ</h2>
+    <p>Boosting สร้างโมเดลอ่อน ๆ (มักเป็นต้นไม้ตื้น) <b>ต่อเนื่องกัน</b> ตัวใหม่แต่ละตัวโฟกัสสิ่งที่ตัวก่อน ๆ ทำพลาด แล้วรวมทั้งหมดเป็นผลบวกถ่วงน้ำหนัก</p>
+    <h3>AdaBoost</h3>
+    <p>เพิ่มน้ำหนักให้แถวที่ทายผิดในรอบก่อน รอบต่อไปจึงพยายามทายแถวยาก ๆ ให้ถูก โมเดลที่แม่นกว่าได้เสียงโหวตมากกว่า ข้อเสีย: ไวต่อ noise และ label ผิด เพราะจะทุ่มน้ำหนักให้แถวที่ผิดอยู่เรื่อย ๆ (Weka: AdaBoostM1)</p>
+    <h3>Gradient Boosting</h3>
+    <div class="eq"><var>F<sub>m</sub></var>(<var>x</var>) = <var>F</var><sub><var>m</var>−1</sub>(<var>x</var>) + η · <var>h<sub>m</sub></var>(<var>x</var>)</div>
+    <p>ต้นใหม่ <var>h<sub>m</sub></var> ถูกฝึกให้ทาย <b>residual</b> (สำหรับ squared loss) หรือ negative gradient ของ loss ทั่วไป η คือ learning rate (shrinkage) ทำให้แต่ละรอบแก้ทีละน้อย</p>
+    <p>ตัวอย่างสั้น: ค่าจริง 100 ทำนาย 80 → residual 20 ต้นใหม่ทาย residual ได้ 15 ที่ η = 0.1 ค่าทำนายใหม่ = 80 + 0.1 × 15 = 81.5</p>
+    <h3>ตัวอย่างคำนวณ 3 รอบ</h3>
+    <p>x = 1…6, y = 1.2, 1.9, 3.2, 3.8, 5.1, 6.2 ใช้ต้นไม้ชั้นเดียว (stump) และ η = 0.5</p>
+    <div class="tbl"><table><thead><tr><th>รอบ</th><th>stump แบ่งที่</th><th>ค่าในใบ (residual เฉลี่ย)</th><th>MSE หลังรอบ</th></tr></thead><tbody>
+      <tr><td>0</td><td>—</td><td>เริ่มด้วยค่าเฉลี่ย 3.567</td><td>2.976</td></tr>
+      <tr><td>1</td><td>x &lt; 4.5</td><td>−1.042 / +2.083</td><td>1.348</td></tr>
+      <tr><td>2</td><td>x &lt; 2.5</td><td>−1.496 / +0.748</td><td>0.509</td></tr>
+      <tr><td>3</td><td>x &lt; 3.5</td><td>−0.572 / +0.572</td><td>0.264</td></tr>
+    </tbody></table></div>
+    <p>รอบ 1: residual = y − 3.567 = −2.367, −1.667, −0.367, 0.233, 1.533, 2.633 stump ที่ดีที่สุดแบ่ง x ≤ 4 กับ x ≥ 5 ค่าในใบคือค่าเฉลี่ย residual ฝั่งละ (−1.042 และ 2.083) คูณ η = 0.5 แล้วบวกเข้าไป ค่าทำนายจึงเป็น 3.046 (x ≤ 4) และ 4.608 (x ≥ 5)</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 270" role="img" aria-labelledby="c8-f2-t">
+        <title id="c8-f2-t">ค่าทำนายแบบขั้นบันไดของ gradient boosting เข้าใกล้จุดข้อมูลมากขึ้นทุกรอบ</title>
+        <line x1="60" y1="240" x2="600" y2="240" class="s-ink"/><line x1="60" y1="240" x2="60" y2="20" class="s-ink"/>
+        <g class="t-m" font-size="12" text-anchor="middle"><text x="110" y="256">1</text><text x="200" y="256">2</text><text x="290" y="256">3</text><text x="380" y="256">4</text><text x="470" y="256">5</text><text x="560" y="256">6</text></g>
+        <g class="t-m" font-size="12" text-anchor="end"><text x="54" y="234">1</text><text x="54" y="134">4</text><text x="54" y="34">7</text></g>
+        <line x1="65" y1="148" x2="600" y2="148" class="s-muted" stroke-width="2" stroke-dasharray="6 4"/>
+        <path d="M65,166 L425,166 L425,114 L600,114" class="f-none s-b" stroke-width="2.5"/>
+        <path d="M65,191 L245,191 L245,153 L425,153 L425,101 L600,101" class="f-none s-d" stroke-width="2.5"/>
+        <path d="M65,200 L245,200 L245,163 L335,163 L335,144 L425,144 L425,92 L600,92" class="f-none s-c" stroke-width="3"/>
+        <g class="f-e"><circle cx="110" cy="227" r="6"/><circle cx="200" cy="204" r="6"/><circle cx="290" cy="161" r="6"/><circle cx="380" cy="141" r="6"/><circle cx="470" cy="97" r="6"/><circle cx="560" cy="61" r="6"/></g>
+        <text x="70" y="142" class="t-m" font-size="12">รอบ 0 (ค่าเฉลี่ย)</text>
+        <text x="70" y="182" class="t-b" font-size="12">รอบ 1</text>
+        <text x="70" y="216" class="t-d" font-size="12">รอบ 2</text>
+        <text x="440" y="84" class="t-c" font-size="12" font-weight="700">รอบ 3</text>
+      </svg>
+      <figcaption><b>ภาพ 8.2</b> จุดแดงคือข้อมูล เส้นแต่ละสีคือค่าทำนายหลังแต่ละรอบ ขั้นบันไดค่อย ๆ ไล่ตามจุดข้อมูล MSE ลดจาก 2.976 เป็น 0.264 ใน 3 รอบ ถ้าทำต่อไปเรื่อย ๆ จะเริ่มจำ noise จึงต้องมี early stopping</figcaption>
+    </figure>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p>Boosting <b>overfit ได้</b> ถ้ารอบมากเกิน ต่างจาก Random Forest ที่เพิ่มต้นแล้วแค่ผลนิ่งขึ้น ต้องจูนจำนวนรอบคู่กับ learning rate (η เล็ก ต้องใช้รอบมากขึ้น) และใช้ early stopping กับ validation set</p></aside>
+  </section>
+
+  <section class="sec" id="ch8-5">
+    <h2><span class="sec-no">8.5</span> เปรียบเทียบและเครื่องมือปัจจุบัน</h2>
+    <div class="tbl"><table><thead><tr><th></th><th>Bagging / Random Forest</th><th>Boosting</th></tr></thead><tbody>
+      <tr><td>การสร้าง</td><td>ขนาน แต่ละต้นอิสระ</td><td>ต่อเนื่อง ตัวใหม่แก้ตัวก่อน</td></tr>
+      <tr><td>เป้าหมายหลัก</td><td>ลด variance</td><td>ลด bias เป็นหลัก (ผลจริงขึ้นกับข้อมูล)</td></tr>
+      <tr><td>โมเดลย่อย</td><td>ต้นไม้ลึก</td><td>ต้นไม้ตื้น</td></tr>
+      <tr><td>จูนยาก</td><td>น้อย ค่าเริ่มต้นมักใช้ได้</td><td>มากกว่า (รอบ, η, ความลึก)</td></tr>
+      <tr><td>ทน noise</td><td>ดี</td><td>AdaBoost ไวต่อ noise</td></tr>
+    </tbody></table></div>
+    <p><b>พารามิเตอร์สำคัญของ Boosting:</b> จำนวนรอบ, learning rate, ความลึกของต้น, จำนวนแถวขั้นต่ำต่อใบ, subsampling (สุ่มแถวต่อรอบ), regularization และ early stopping</p>
+    <p><b>ไลบรารี:</b> scikit-learn มี <code>HistGradientBoostingClassifier/Regressor</code> (แนวคิดจาก LightGBM) ที่แบ่งค่า feature เป็น bin ก่อน จึงเร็วกว่า <code>GradientBoosting</code> แบบเดิมหลายเท่าเมื่อข้อมูลเกินหลักหมื่นแถว และรองรับค่าว่าง (NaN) ในตัว นอกจากนี้มี XGBoost, LightGBM และ CatBoost (เด่นเรื่อง feature หมวดหมู่) ใน Weka ใช้ <code>RandomForest</code>, <code>Bagging</code>, <code>AdaBoostM1</code>, <code>LogitBoost</code></p>
+    <aside class="box good"><p class="box-label">ควรรู้</p><p>งานวิจัยเปรียบเทียบ (เช่น Grinsztajn et al., 2022) พบว่ากับข้อมูลแบบตารางขนาดกลาง ต้นไม้แบบ ensemble (โดยเฉพาะ gradient boosting) มักชนะ Deep Learning ทั้งความแม่นและเวลาฝึก นี่คือเหตุผลที่โปรเจกต์ข้อมูลตารางควรลอง Random Forest และ Boosting เสมอ</p></aside>
+    <pre><code>from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+
+rf = RandomForestClassifier(n_estimators=300, max_features="sqrt",
+                            oob_score=True, random_state=42).fit(X_train, y_train)
+print("OOB accuracy:", rf.oob_score_)
+
+hgb = HistGradientBoostingClassifier(learning_rate=0.1, max_iter=300,
+                                     early_stopping=True, random_state=42)
+hgb.fit(X_train, y_train)</code></pre>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>Ensemble ได้ผลเมื่อโมเดลย่อยพลาดคนละแบบ</li>
+      <li>Bagging: สุ่มแถวแบบใส่คืน ขนาดเท่าเดิม ฝึกหลายต้น แล้วโหวต/เฉลี่ย</li>
+      <li>แต่ละชุด bootstrap ขาดข้อมูลราว 36.8% (1/e) = out-of-bag ใช้ประเมินได้</li>
+      <li>Random Forest = bagging + สุ่ม feature ราว √p ทุกการแบ่ง เพื่อให้ต้นไม้สัมพันธ์กันน้อย</li>
+      <li>ผล 100% บนข้อมูลที่ใช้สร้างโมเดลเชื่อไม่ได้</li>
+      <li>Boosting สร้างต่อเนื่อง: AdaBoost เพิ่มน้ำหนักแถวที่ผิด, Gradient Boosting ฝึกบน residual: F = F + η·h</li>
+      <li>RF ลด variance ใช้ต้นลึก; Boosting ลด bias ใช้ต้นตื้น และ overfit ได้ถ้ารอบมากเกิน</li>
+      <li>HistGradientBoosting เร็วเมื่อข้อมูลเกินหลักหมื่น รองรับ NaN; อื่น ๆ: XGBoost, LightGBM, CatBoost</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>Bagging ต่างจาก random feature subspace อย่างไร</p>
+        <details><summary>ดูเฉลย</summary><p>Bagging สุ่มแถวต่อต้น feature subspace สุ่มคอลัมน์ที่ให้พิจารณาทุกครั้งที่แบ่งโหนด Random Forest ใช้ทั้งสองอย่าง</p></details></li>
+      <li><p>ข้อมูล 1,000 แถว ต้นหนึ่งต้นใน Random Forest จะมีแถว OOB ประมาณกี่แถว</p>
+        <details><summary>ดูเฉลย</summary><p>ราว 368 แถว (1000 × 0.368)</p></details></li>
+      <li><p>Gradient Boosting: ทำนาย 50 ค่าจริง 60 ต้นใหม่ทาย residual ได้ 8 η = 0.5 ค่าทำนายใหม่เท่าไร</p>
+        <details><summary>ดูเฉลย</summary><p>50 + 0.5 × 8 = 54</p></details></li>
+      <li><p>ถ้าข้อมูลมี label ผิดจำนวนมาก ควรเลือก Random Forest หรือ AdaBoost</p>
+        <details><summary>ดูเฉลย</summary><p>Random Forest เพราะ AdaBoost จะเพิ่มน้ำหนักแถวที่ label ผิดซ้ำ ๆ จนโมเดลเพี้ยน</p></details></li>
+      <li><p>เพิ่มจำนวนต้นใน Random Forest จาก 100 เป็น 1,000 จะ overfit มากขึ้นหรือไม่</p>
+        <details><summary>ดูเฉลย</summary><p>ไม่ ผลจะนิ่งขึ้นและหยุดดีขึ้นที่จุดหนึ่ง แค่เสียเวลาคำนวณ ต่างจาก Boosting ที่รอบมากเกินทำให้ overfit</p></details></li>
+      <li><p>ทำไม Boosting ใช้ต้นไม้ตื้น ส่วน Random Forest ใช้ต้นไม้ลึก</p>
+        <details><summary>ดูเฉลย</summary><p>Boosting ต้องการโมเดลอ่อนที่ bias สูง variance ต่ำ แล้วลด bias ทีละรอบ ส่วน RF ต้องการต้นที่ bias ต่ำ (ลึก) แล้วใช้การเฉลี่ยลด variance</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>Ensemble</dt><dd>การรวมหลายโมเดลเป็นโมเดลเดียว</dd>
+      <dt>Bootstrap</dt><dd>สุ่มตัวอย่างแบบใส่คืนขนาดเท่าเดิม</dd>
+      <dt>Out-of-bag (OOB)</dt><dd>แถวที่ไม่ถูกเลือกในชุด bootstrap ของต้นนั้น</dd>
+      <dt>Stump</dt><dd>ต้นไม้ชั้นเดียว แบ่งครั้งเดียว</dd>
+      <dt>Shrinkage / learning rate</dt><dd>ตัวคูณที่ลดผลของแต่ละรอบใน boosting</dd>
+      <dt>Feature importance</dt><dd>ค่าบอกว่าโมเดลพึ่ง feature ไหนมาก</dd>
+      <dt>Permutation importance</dt><dd>วัดความสำคัญโดยสลับค่าของ feature แล้วดูว่าผลแย่ลงเท่าไร</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>Breiman, L. (2001). Random forests. <i>Machine Learning, 45</i>, 5–32.</li>
+      <li>Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. <i>Annals of Statistics, 29</i>(5), 1189–1232.</li>
+      <li>scikit-learn developers. (2026). <i>Ensembles: Gradient boosting, random forests, bagging, voting, stacking</i>. <a href="https://scikit-learn.org/stable/modules/ensemble.html">https://scikit-learn.org/stable/modules/ensemble.html</a></li>
+      <li>Grinsztajn, L., Oyallon, E., &amp; Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? <i>NeurIPS Datasets and Benchmarks</i>.</li>
+      <li>Weinberger, K. (2023). <i>Lectures 18–19: Bagging and Boosting</i>. Cornell CS 4780. <a href="https://www.cs.cornell.edu/courses/cs4780/2023fa/">https://www.cs.cornell.edu/courses/cs4780/2023fa/</a></li>
+    </ol>
+  </section>
+</article>

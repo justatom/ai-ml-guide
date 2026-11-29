@@ -1,0 +1,933 @@
+<title>AI และ Machine Learning ฉบับเข้าใจง่าย</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="ตำราออนไลน์ AI และ Machine Learning ภาษาไทย เรียบเรียงจากหลักสูตร MIT และ Ivy League อ่านง่ายบนมือถือและแท็บเล็ต">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif+Thai:wght@400;500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
+<style>
+/* Layout concept: a single-column e-reader. Sticky slim app bar, one chapter on the page at a time,
+   reading measure controlled by the reader; a small neural-network drawing is the book's mark. */
+:root{
+  /* palette: cool paper light theme */
+  --bg:#F6F7F9; --surface:#FFFFFF; --panel:#EEF1F5; --ink:#1A2130; --muted:#586274; --line:#D9DEE6;
+  --accent:#2B4C8C; --accent-ink:#FFFFFF; --blot:#1F2A44;
+  --c-a:#2F6BD8; --c-b:#D9731D; --c-c:#25905A; --c-d:#7451C4; --c-e:#CC3F68;
+  --mix-base:#FFFFFF;
+  /* type */
+  --font-ui:"Anuphan","Noto Sans Thai","Leelawadee UI","Thonburi",system-ui,sans-serif;
+  --font-body:"Sarabun","Noto Sans Thai Looped","Leelawadee UI","Thonburi",system-ui,sans-serif;
+  --fs:18px; --lh:1.8; --measure:38em; --w-body:400; --w-strong:700;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11141A; --surface:#181C24; --panel:#20252F; --ink:#E3E7ED; --muted:#9BA4B3; --line:#2D3440;
+    --accent:#8DB0F2; --accent-ink:#0E1420; --blot:#AFC4EE;
+    --c-a:#6FA1F5; --c-b:#F0A060; --c-c:#5DC58D; --c-d:#A98BF0; --c-e:#F07BA0;
+    --mix-base:#181C24; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11141A; --surface:#181C24; --panel:#20252F; --ink:#E3E7ED; --muted:#9BA4B3; --line:#2D3440;
+  --accent:#8DB0F2; --accent-ink:#0E1420; --blot:#AFC4EE;
+  --c-a:#6FA1F5; --c-b:#F0A060; --c-c:#5DC58D; --c-d:#A98BF0; --c-e:#F07BA0;
+  --mix-base:#181C24; color-scheme:dark;
+}
+/* reader-chosen themes override the host theme */
+:root[data-reader="light"]{
+  --bg:#F6F7F9; --surface:#FFFFFF; --panel:#EEF1F5; --ink:#1A2130; --muted:#586274; --line:#D9DEE6;
+  --accent:#2B4C8C; --accent-ink:#FFFFFF; --blot:#1F2A44;
+  --c-a:#2F6BD8; --c-b:#D9731D; --c-c:#25905A; --c-d:#7451C4; --c-e:#CC3F68;
+  --mix-base:#FFFFFF; color-scheme:light;
+}
+:root[data-reader="sepia"]{
+  --bg:#F1E7D3; --surface:#F8F0E0; --panel:#EADDC4; --ink:#3A2D20; --muted:#6D5C48; --line:#D9C8AA;
+  --accent:#8A4A1C; --accent-ink:#FFF8EC; --blot:#3A2D20;
+  --c-a:#2F5A9A; --c-b:#B05E19; --c-c:#3C7A45; --c-d:#6A4A98; --c-e:#A33C5B;
+  --mix-base:#F8F0E0; color-scheme:light;
+}
+:root[data-reader="dark"]{
+  --bg:#11141A; --surface:#181C24; --panel:#20252F; --ink:#E3E7ED; --muted:#9BA4B3; --line:#2D3440;
+  --accent:#8DB0F2; --accent-ink:#0E1420; --blot:#AFC4EE;
+  --c-a:#6FA1F5; --c-b:#F0A060; --c-c:#5DC58D; --c-d:#A98BF0; --c-e:#F07BA0;
+  --mix-base:#181C24; color-scheme:dark;
+}
+:root[data-reader="contrast"]{
+  --bg:#000000; --surface:#000000; --panel:#141414; --ink:#FFFFFF; --muted:#F0F0F0; --line:#FFFFFF;
+  --accent:#FFD60A; --accent-ink:#000000; --blot:#FFFFFF;
+  --c-a:#5CB8FF; --c-b:#FFB020; --c-c:#4DF08A; --c-d:#D3A2FF; --c-e:#FF70A6;
+  --mix-base:#000000; color-scheme:dark;
+}
+:root[data-font="looped"]{--font-body:"Noto Sans Thai Looped","Sarabun","Leelawadee UI",system-ui,sans-serif}
+:root[data-font="serif"]{--font-body:"Noto Serif Thai","Sarabun","Leelawadee UI",serif}
+:root[data-font="modern"]{--font-body:"Anuphan","Noto Sans Thai","Leelawadee UI",system-ui,sans-serif}
+:root[data-bold="1"]{--w-body:500; --w-strong:800}
+
+/* derived tints */
+:root{
+  --soft-a:color-mix(in srgb, var(--c-a) 14%, var(--mix-base));
+  --soft-b:color-mix(in srgb, var(--c-b) 16%, var(--mix-base));
+  --soft-c:color-mix(in srgb, var(--c-c) 14%, var(--mix-base));
+  --soft-d:color-mix(in srgb, var(--c-d) 14%, var(--mix-base));
+  --soft-e:color-mix(in srgb, var(--c-e) 14%, var(--mix-base));
+  --hl:color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--surface)}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.icon{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- app bar ---------- */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:6px;height:56px;padding-left:max(8px, env(safe-area-inset-left,0px));padding-right:max(8px, env(safe-area-inset-right,0px));max-width:1100px;margin:0 auto}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;cursor:pointer;color:var(--ink)}
+.ibtn:hover{background:var(--panel)}
+.ibtn .lbl{font-size:.95rem;font-weight:500}
+.bar-title{flex:1;min-width:0;text-align:center;font-weight:600;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;cursor:pointer;padding:6px}
+.bar-title small{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
+.aa{font-family:var(--font-ui);font-weight:700;font-size:1.05rem;letter-spacing:.02em}
+.aa span{font-size:.75em}
+.prog{height:3px;background:transparent}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+@media (max-width:520px){.ibtn .lbl{display:none}}
+
+/* ---------- views ---------- */
+.wrap{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+.view{padding-block:24px 64px}
+
+/* ---------- home ---------- */
+.home{max-width:46rem;margin:0 auto;display:grid;gap:28px}
+.cover{display:grid;gap:14px;justify-items:start;padding-block:8px 4px}
+.cover canvas{width:min(100%,360px);height:auto;aspect-ratio:2/1;display:block}
+.cover .eyebrow{margin:0;color:var(--accent);font-weight:600;font-size:.9rem;letter-spacing:.04em}
+.cover h1{margin:0;font-size:clamp(2rem,7vw,3.1rem);line-height:1.18;font-weight:700;text-wrap:balance}
+.cover p.sub{margin:0;color:var(--muted);font-size:1.05rem;max-width:34rem}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:1rem;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn small{font-weight:400;opacity:.85}
+.toc-h{margin:0 0 6px;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.05em}
+.chlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.chlist li{border-bottom:1px solid var(--line)}
+.chlist a{display:grid;grid-template-columns:3.2rem 1fr;gap:4px 12px;padding:16px 4px;text-decoration:none;color:var(--ink)}
+.chlist a:hover .t{color:var(--accent)}
+.chlist .n{grid-row:span 3;font-size:1.9rem;font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;padding-top:2px}
+.chlist .t{font-weight:600;font-size:1.08rem;line-height:1.35}
+.chlist .d{color:var(--muted);font-size:.93rem;line-height:1.5}
+.chlist .m{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+.chlist .m .bar2{flex:0 0 72px;height:4px;border-radius:2px;background:var(--panel);overflow:hidden}
+.chlist .m .bar2 i{display:block;height:100%;background:var(--c-c)}
+.chlist .new{font-size:.72rem;font-weight:600;color:var(--c-b);border:1px solid currentColor;border-radius:999px;padding:0 7px}
+.extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:12px}
+.extra{display:block;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-decoration:none;color:var(--ink)}
+.extra b{display:block;margin-bottom:4px;font-size:1rem}
+.extra span{color:var(--muted);font-size:.9rem}
+.note{color:var(--muted);font-size:.85rem;line-height:1.6;margin:0}
+
+/* ---------- chapter typography ---------- */
+.chapter{max-width:var(--measure);margin:0 auto;font-family:var(--font-body);font-size:var(--fs);line-height:var(--lh);font-weight:var(--w-body);overflow-wrap:break-word}
+.chapter b,.chapter strong{font-weight:var(--w-strong)}
+.chapter h1,.chapter h2,.chapter h3,.chapter h4{font-family:var(--font-ui);line-height:1.35;text-wrap:balance;color:var(--ink)}
+.chapter h2{font-size:1.36em;margin:0 0 .6em;font-weight:700}
+.chapter h3{font-size:1.13em;margin:1.6em 0 .5em;font-weight:700}
+.chapter h4{font-size:1em;margin:0 0 .35em;font-weight:700}
+.chapter p{margin:0 0 .95em}
+.chapter ul,.chapter ol{padding-left:1.35em;margin:0 0 1em}
+.chapter li{margin:.25em 0}
+.chapter li::marker{color:var(--accent)}
+.chapter .en{color:var(--muted);font-size:.9em;font-weight:400}
+.chapter dfn{font-style:normal;font-weight:var(--w-strong);background:linear-gradient(transparent 62%, var(--hl) 62%)}
+.ch-head{padding-block:4px 10px;margin-bottom:1.4em;border-bottom:1px solid var(--line)}
+.ch-head .blot{width:150px;height:75px;display:block;margin-bottom:6px}
+.ch-kicker{font-family:var(--font-ui);color:var(--accent);font-weight:600;font-size:.82em;letter-spacing:.06em;margin:0 0 .2em}
+.ch-head h1{font-size:1.85em;margin:0 0 .45em;font-weight:700}
+.ch-lede{font-size:1.06em;color:var(--muted)}
+.ch-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--font-ui);font-size:.78em;color:var(--muted);margin:0 0 1em}
+.sec{margin-top:2.4em}
+.sec-no{color:var(--accent);margin-right:.35em;font-variant-numeric:tabular-nums}
+.goals,.summary{background:var(--panel);border-radius:14px;padding:1em 1.1em .4em;margin:1.2em 0}
+.goals h2,.summary h2{font-size:1.08em;margin-bottom:.5em}
+.summary{margin-top:2.6em}
+.goals ul,.summary ul{padding-left:1.2em}
+
+/* boxes */
+.box{--bc:var(--c-a);--bs:var(--soft-a);margin:1.3em 0;padding:.85em 1em .2em;border-radius:12px;background:var(--bs);border:1px solid color-mix(in srgb, var(--bc) 32%, transparent)}
+.box.must{--bc:var(--c-a);--bs:var(--soft-a)}
+.box.good{--bc:var(--c-c);--bs:var(--soft-c)}
+.box.update{--bc:var(--c-b);--bs:var(--soft-b)}
+.box.life{--bc:var(--c-d);--bs:var(--soft-d)}
+.box.myth{--bc:var(--c-e);--bs:var(--soft-e)}
+.box-label{display:flex;align-items:center;gap:.45em;font-family:var(--font-ui);font-weight:700;font-size:.8em;letter-spacing:.03em;color:var(--bc);margin:0 0 .35em!important}
+.box-label::before{content:"";width:.7em;height:.7em;border-radius:3px;background:var(--bc);flex:none}
+.box.update .box-label::before{border-radius:50%}
+.box.myth .box-label::before{transform:rotate(45deg);border-radius:1px}
+.box p{margin-bottom:.7em}
+:root[data-reader="contrast"] .box{background:transparent;border:2px solid var(--bc)}
+
+/* tables, cards, timeline, steps */
+.tbl{overflow-x:auto;margin:1.2em 0;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.tbl table{border-collapse:collapse;width:100%;font-size:.9em;line-height:1.55}
+.tbl th,.tbl td{padding:.55em .7em;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--panel);font-family:var(--font-ui);font-weight:700;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td{min-width:7em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:.7em;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:.8em .9em .2em;background:var(--surface);min-width:0}
+.card p{font-size:.95em}
+.timeline{list-style:none;padding:0!important;margin:1.2em 0}
+.timeline li{display:grid;grid-template-columns:4.6em 1fr;gap:.8em;margin:0;padding:.45em 0}
+.timeline li>div{border-left:2px solid var(--line);padding-left:.9em;min-width:0}
+.tl-year{font-family:var(--font-ui);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;text-align:right}
+.steps{list-style:none;padding:0!important;counter-reset:st}
+.steps li{counter-increment:st;position:relative;padding-left:2.4em;margin:.6em 0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:.05em;width:1.7em;height:1.7em;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--font-ui);font-weight:700;font-size:.85em;display:grid;place-items:center;line-height:1}
+
+/* figures */
+.fig{position:relative;margin:1.6em 0;padding:.8em .8em .6em;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.fig svg{display:block;width:100%;height:auto;max-width:100%}
+.fig figcaption{font-size:.86em;line-height:1.6;color:var(--muted);margin-top:.6em}
+.fig figcaption b{color:var(--ink)}
+.fig-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:.8em;margin:1.6em 0}
+.fig-row .fig{margin:0}
+.zoom{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:zoom-in;opacity:.85}
+.zoom .icon{width:18px;height:18px}
+.fig svg text{font-family:var(--font-ui)}
+.f-ink{fill:var(--ink)} .f-muted{fill:var(--muted)} .f-paper{fill:var(--surface)} .f-panel{fill:var(--panel)} .f-none{fill:none}
+.f-a{fill:var(--c-a)} .f-b{fill:var(--c-b)} .f-c{fill:var(--c-c)} .f-d{fill:var(--c-d)} .f-e{fill:var(--c-e)}
+.f-a-soft{fill:var(--soft-a)} .f-b-soft{fill:var(--soft-b)} .f-c-soft{fill:var(--soft-c)} .f-d-soft{fill:var(--soft-d)} .f-e-soft{fill:var(--soft-e)}
+.s-ink{stroke:var(--ink)} .s-muted{stroke:var(--muted)} .s-line{stroke:var(--line)}
+.s-a{stroke:var(--c-a)} .s-b{stroke:var(--c-b)} .s-c{stroke:var(--c-c)} .s-d{stroke:var(--c-d)} .s-e{stroke:var(--c-e)}
+.fig text{fill:var(--ink)}
+.fig text.t{fill:var(--ink)} .fig text.t-m{fill:var(--muted)} .fig text.t-paper{fill:var(--surface)}
+.fig text.t-a{fill:var(--c-a)} .fig text.t-b{fill:var(--c-b)} .fig text.t-c{fill:var(--c-c)} .fig text.t-d{fill:var(--c-d)} .fig text.t-e{fill:var(--c-e)}
+
+/* quiz, glossary, refs */
+.quiz,.glossary,.refs{margin-top:2.4em}
+.quiz ol{padding-left:1.4em}
+.quiz li{margin:0 0 1.1em}
+.quiz li>p{margin-bottom:.4em}
+.quiz details{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.quiz summary{cursor:pointer;padding:.45em .8em;font-family:var(--font-ui);font-weight:600;font-size:.88em;color:var(--accent);list-style:none}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary::before{content:"+";display:inline-block;width:1em;font-weight:700}
+.quiz details[open] summary::before{content:"−"}
+.quiz details>*:not(summary){padding:0 .9em;margin:.2em 0 .7em}
+.glossary dl{margin:0;display:grid;gap:.1em}
+.glossary dt{font-weight:var(--w-strong);margin-top:.7em}
+.glossary dd{margin:0;color:var(--ink)}
+.refs ol{font-size:.84em;line-height:1.6;overflow-wrap:anywhere}
+.refs li{margin:.45em 0}
+
+/* chapter end nav */
+.ch-nav{max-width:var(--measure);margin:3em auto 0;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:min(var(--fs),20px)}
+.ch-nav a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);background:var(--surface);min-width:0}
+.ch-nav a small{display:block;color:var(--muted);font-size:.78em}
+.ch-nav a span{font-weight:600;font-size:.95em;display:block;overflow:hidden;text-overflow:ellipsis}
+.ch-nav .next{text-align:right;grid-column:2}
+.ch-nav a[hidden]{display:none}
+
+/* changes view */
+.changes{max-width:44rem;margin:0 auto}
+.changes h1{font-size:1.8rem;margin:0 0 .3em}
+.changes .intro{color:var(--muted);margin:0 0 1.2em;line-height:1.7}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 1.4em}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.82rem;font-weight:600;border:1px solid currentColor}
+.tag.fix{color:var(--c-e)} .tag.upd{color:var(--c-b)} .tag.add{color:var(--c-c)}
+.chg{border-top:1px solid var(--line);padding-block:14px 4px}
+.chg h3{margin:0 0 .5em;font-size:1.08rem}
+.chg ul{margin:0 0 .8em;padding-left:1.2em;font-family:var(--font-body);line-height:1.75}
+.chg li{margin:.3em 0}
+.chg li.fix::marker{color:var(--c-e)} .chg li.upd::marker{color:var(--c-b)} .chg li.add::marker{color:var(--c-c)}
+
+/* ---------- drawer & sheet ---------- */
+.scrim{position:fixed;inset:0;background:color-mix(in srgb, #000 42%, transparent);z-index:50}
+.drawer{position:fixed;z-index:60;top:0;bottom:0;left:0;width:min(88vw,380px);background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px)}
+.dr-head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+.dr-head b{flex:1;font-size:1.02rem}
+.search{margin:12px 16px 4px;position:relative}
+.search input{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px 0 38px;font:inherit;font-size:.98rem}
+.search .icon{position:absolute;left:11px;top:11px;width:20px;height:20px;color:var(--muted)}
+.dr-body{overflow:auto;padding:8px 8px 24px;flex:1;overscroll-behavior:contain}
+.dr-sec{margin:10px 8px 4px;font-size:.78rem;font-weight:600;color:var(--muted);letter-spacing:.05em}
+.dr-list{list-style:none;margin:0;padding:0}
+.dr-list a{display:flex;gap:10px;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--ink);line-height:1.4;font-size:.95rem}
+.dr-list a:hover{background:var(--panel)}
+.dr-list a.on{background:var(--panel);font-weight:600}
+.dr-list .num{flex:0 0 1.6em;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+.dr-list.sub a{font-size:.9rem;padding:7px 10px}
+.dr-list.sub .num{flex-basis:2.4em;font-weight:600}
+.results a{display:block}
+.results small{display:block;color:var(--muted);font-size:.8rem}
+.results mark{background:var(--hl);color:inherit;border-radius:3px}
+.empty{color:var(--muted);font-size:.9rem;padding:8px 10px}
+
+.sheet{position:fixed;z-index:60;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:var(--surface);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:6px max(18px, env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px, env(safe-area-inset-left,0px));box-shadow:0 -10px 30px color-mix(in srgb, #000 18%, transparent)}
+@media (min-width:760px){
+  .sheet{left:auto;right:max(16px, env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));bottom:auto;width:380px;border:1px solid var(--line);border-radius:16px;padding:6px 18px 18px}
+}
+.sheet-grip{width:40px;height:4px;border-radius:2px;background:var(--line);margin:6px auto 4px}
+@media (min-width:760px){.sheet-grip{display:none}}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;margin:4px 0 6px}
+.sheet-h b{font-size:1.05rem}
+.set{padding:12px 0;border-bottom:1px solid var(--line)}
+.set:last-of-type{border-bottom:0}
+.set-l{display:flex;justify-content:space-between;align-items:baseline;font-size:.86rem;color:var(--muted);font-weight:600;margin-bottom:8px}
+.set-l output{color:var(--ink);font-variant-numeric:tabular-nums}
+.stepper{display:grid;grid-template-columns:48px 1fr 48px;gap:10px;align-items:center}
+.stepper button{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-family:var(--font-ui);font-weight:700}
+.stepper button.sm{font-size:.85rem} .stepper button.lg{font-size:1.25rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:.9rem;padding:4px 6px;line-height:1.25}
+.seg button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700;color:var(--ink)}
+.fonts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fonts button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-align:left;padding:6px 10px;line-height:1.3}
+.fonts button span{display:block;font-size:1.1rem}
+.fonts button small{color:var(--muted);font-size:.72rem;font-family:var(--font-ui)}
+.fonts button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.themes button{display:grid;justify-items:center;gap:4px;padding:6px 2px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer;font-size:.72rem;color:var(--muted)}
+.themes button i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.95rem;border:1px solid var(--line)}
+.themes button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);font-weight:600}
+.sw-auto{background:linear-gradient(135deg,#FFFFFF 50%,#181C24 50%);color:#586274}
+.sw-light{background:#FFFFFF;color:#1A2130}
+.sw-sepia{background:#F1E7D3;color:#3A2D20}
+.sw-dark{background:#181C24;color:#E3E7ED}
+.sw-contrast{background:#000000;color:#FFD60A}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.95rem}
+.toggle input{width:22px;height:22px;accent-color:var(--accent)}
+.reset{margin-top:12px;width:100%}
+.preview{font-family:var(--font-body);font-size:var(--fs);line-height:var(--lh);font-weight:var(--w-body);background:var(--bg);border-radius:12px;padding:10px 12px;margin:4px 0 2px;max-height:9em;overflow:hidden}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.lb-bar{display:flex;align-items:center;gap:6px;padding:6px max(8px, env(safe-area-inset-right,0px)) 6px max(12px, env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--surface)}
+.lb-bar b{flex:1;font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-body{flex:1;overflow:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.lb-body .fig{margin:0 auto;border:0;background:var(--surface)}
+.lb-body .fig .zoom{display:none}
+
+/* ---------- exam review ---------- */
+.rv-index{max-width:46rem;margin:0 auto;display:grid;gap:22px}
+.rv-index h1{margin:0;font-size:clamp(1.7rem,5.5vw,2.3rem);line-height:1.25}
+.rv-index .intro{margin:0;color:var(--muted);line-height:1.7}
+.mock-card{display:grid;gap:10px;padding:18px;border-radius:16px;background:var(--panel)}
+.mock-card b{font-size:1.1rem}
+.mock-card span{color:var(--muted);font-size:.93rem;line-height:1.6}
+.mock-card .row{display:flex;flex-wrap:wrap;gap:8px}
+.rvlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rvlist li{border-bottom:1px solid var(--line)}
+.rvlist a{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:center;gap:12px;padding:14px 4px;text-decoration:none;color:var(--ink)}
+.rvlist .n{font-size:1.5rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.rvlist .t{font-weight:600;line-height:1.35}
+.rvlist .s{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.rvlist .s b{color:var(--c-c)}
+.rev{display:block}
+.rev>h2{font-size:1.6em;margin:0 0 .4em}
+.rev h3{font-size:1.15em;margin:1.8em 0 .6em}
+.cheat{background:var(--panel);border-radius:16px;padding:.4em 1.1em 1em;margin:1em 0 2em}
+.cheat h3:first-child{margin-top:.8em}
+.cheat .tbl{background:var(--surface)}
+.cheat ul{padding-left:1.2em}
+.cheat .key li{margin:.4em 0}
+.cheat .confuse li::marker{color:var(--c-e)}
+.cheat .mnemo li::marker{color:var(--c-d)}
+.exam-tools{position:sticky;top:calc(59px + env(safe-area-inset-top,0px));z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:.55em .8em;margin:1em 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-family:var(--font-ui);font-size:min(.85em,15px)}
+.exam-tools .sc{flex:1;min-width:10em;font-variant-numeric:tabular-nums}
+.exam-tools .sc b{color:var(--c-c)}
+.exam-tools button{min-height:38px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:inherit}
+.mcq{padding-left:0!important;list-style:none;counter-reset:q}
+.mcq>li{counter-increment:q;margin:0 0 1.4em!important;padding:.9em 1em .4em;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.mcq .q{margin:0 0 .6em;font-weight:var(--w-strong)}
+.mcq .q::before{content:counter(q) ". ";color:var(--accent);font-family:var(--font-ui)}
+.mcq .meta{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-ui);font-size:.72em;color:var(--muted);margin:-.2em 0 .5em}
+.mcq .meta span{border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.opts{list-style:none;padding:0!important;margin:0 0 .6em!important;display:grid;gap:.45em}
+.opts li{margin:0!important}
+.opt{display:flex;gap:.6em;align-items:flex-start;width:100%;text-align:left;padding:.55em .75em;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:inherit;line-height:1.55;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;font-family:var(--font-ui);font-weight:700;font-size:.8em;border:1px solid var(--line);margin-top:.1em}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--c-c);background:var(--soft-c)}
+.opt.right .k{background:var(--c-c);border-color:var(--c-c);color:var(--surface)}
+.opt.wrong{border-color:var(--c-e);background:var(--soft-e)}
+.opt.wrong .k{background:var(--c-e);border-color:var(--c-e);color:var(--surface)}
+.opt .res{margin-left:auto;font-family:var(--font-ui);font-size:.78em;font-weight:700;white-space:nowrap}
+.opt.right .res{color:var(--c-c)} .opt.wrong .res{color:var(--c-e)}
+.mcq .why{margin:.2em 0 .7em;padding:.6em .8em;border-radius:10px;background:var(--panel);font-size:.95em}
+.essay li{margin-bottom:1.2em}
+.essay details{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-top:.4em}
+.essay summary{cursor:pointer;padding:.45em .8em;font-family:var(--font-ui);font-weight:600;font-size:.88em;color:var(--accent)}
+.essay details ul{margin:.2em 0 .8em}
+.rv-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 1.2em;font-family:var(--font-ui)}
+.rv-nav a{min-width:40px;height:40px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:.9rem;padding:0 8px}
+.rv-nav a.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.result{padding:1em 1.1em;border-radius:14px;background:var(--panel);margin:1em 0;font-family:var(--font-ui)}
+.result .big{font-size:2em;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.result ul{list-style:none;padding:0!important;margin:.6em 0 0;display:grid;gap:4px;font-size:.88em}
+.to-review{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--measure);margin:2.4em auto 0;padding:16px 18px;border-radius:14px;background:var(--panel);text-decoration:none;color:var(--ink);font-size:min(var(--fs),19px)}
+.to-review b{display:block}
+.to-review small{color:var(--muted)}
+
+@media (prefers-reduced-motion:no-preference){
+  .drawer{transition:transform .22s ease}
+  .ibtn,.btn{transition:background-color .15s}
+}
+.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{background:var(--hl)}100%{background:transparent}}
+.eq{white-space:nowrap;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.06em;text-align:center;margin:1em auto;padding:.7em .9em;background:var(--panel);border-radius:12px;overflow-x:auto;line-height:1.9}
+.eq var,.m var{font-style:italic}
+.m{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.92em;margin:0 .15em}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.frac>span:last-child{padding:0 .2em}
+.fig svg .mono text{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Courier New",monospace;white-space:pre}
+.chapter pre{background:var(--panel);border-radius:12px;padding:.8em 1em;overflow-x:auto;font-size:.8em;line-height:1.55;margin:1em 0}
+.chapter code{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:.9em}
+.chapter pre code{font-size:1em;white-space:pre}
+.chapter :not(pre)>code{background:var(--panel);padding:.05em .35em;border-radius:5px}
+</style>
+
+<div id="app">
+  <header class="bar">
+    <div class="bar-in">
+      <button class="ibtn" id="btnToc" aria-label="เปิดสารบัญ" aria-controls="drawer" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl">สารบัญ</span>
+      </button>
+      <button class="bar-title" id="barTitle" type="button" aria-label="ไปหน้าแรก">AI และ Machine Learning<small id="barSub">ฉบับเข้าใจง่าย</small></button>
+      <button class="ibtn" id="btnSet" aria-label="ตั้งค่าการอ่าน" aria-controls="sheet" aria-expanded="false">
+        <span class="aa">A<span>a</span></span><span class="lbl">การอ่าน</span>
+      </button>
+    </div>
+    <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+  </header>
+
+  <main id="main">
+    <section id="view-home" class="view wrap" aria-label="หน้าแรก">
+      <div class="home">
+        <div class="cover">
+          <canvas id="coverBlot" width="720" height="360" aria-hidden="true"></canvas>
+          <p class="eyebrow">คู่มือประกอบรายวิชา · ฉบับปรับปรุง พ.ศ. 2569</p>
+          <h1>AI และ<wbr> Machine Learning</h1>
+          <p class="sub">ตั้งแต่สถิติพื้นฐาน Linear Regression ต้นไม้ตัดสินใจ ไปจนถึง Neural Network, Transformer และ Reinforcement Learning เรียบเรียงตามหลักสูตร MIT และ Ivy League อธิบายด้วยภาษาง่าย ตัวอย่างคำนวณทุกข้อตรวจด้วยโปรแกรมแล้ว</p>
+          <div class="cta">
+            <a class="btn primary" id="btnStart" href="#ch1">เริ่มอ่านบทที่ 1</a>
+            <a class="btn" id="btnResume" href="#ch1" hidden>อ่านต่อ <small id="resumeInfo"></small></a>
+          </div>
+        </div>
+        <div>
+          <p class="toc-h">สารบัญ</p>
+          <ol class="chlist" id="homeList"></ol>
+        </div>
+        <div class="extras">
+          <a class="extra" href="#review"><b>ทบทวนก่อนสอบ</b><span>สรุปสั้นทุกบท เก็งข้อสอบปรนัยพร้อมเฉลย ข้อสอบอัตนัย และข้อสอบจำลองแบบสุ่ม</span></a>
+          <a class="extra" href="#changes"><b>สิ่งที่ปรับปรุงจากเอกสารสรุปเดิม</b><span>รายการแก้ไข อัปเดต และหัวข้อที่เพิ่มเข้ามาในแต่ละบท</span></a>
+          <div class="extra"><b>วิธีใช้</b><span>แตะ <b style="display:inline">Aa</b> เพื่อปรับขนาดตัวอักษร ระยะบรรทัด แบบอักษร และสี แตะ ☰ เพื่อดูสารบัญหรือค้นหา ระบบจำตำแหน่งที่อ่านค้างไว้ในเครื่องนี้</span></div>
+        </div>
+        <p class="note">เรียบเรียงใหม่จากเอกสารสรุปเดิมและเนื้อหาคาบเรียน เทียบกับเอกสารประกอบวิชา MIT 6.390, Cornell CS 4780, Harvard CS 181, Columbia COMS 4771 และ Princeton COS 324 ภาพประกอบทุกภาพวาดขึ้นใหม่เป็นแผนภาพเพื่อการเรียน แหล่งอ้างอิงอยู่ท้ายแต่ละบท</p>
+        <p class="note">© 2569 <a href="https://github.com/justatom">justatom</a> · เผยแพร่ภายใต้สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by/4.0/deed.th">ครีเอทีฟคอมมอนส์แบบแสดงที่มา 4.0 (CC BY 4.0)</a> นำไปใช้ ทำซ้ำ ดัดแปลง และเผยแพร่ต่อได้ รวมถึงเพื่อการค้า โดยต้องให้เครดิต “justatom” พร้อมลิงก์ต้นฉบับ และระบุว่ามีการแก้ไขหรือไม่</p>
+      </div>
+    </section>
+
+    <div id="view-book" class="view wrap" hidden>
+<!--CHAPTERS-->
+      <a class="to-review" id="toReview" href="#review"><span><b>ทบทวนบทนี้ก่อนสอบ</b><small>สรุปสั้น · เก็งข้อสอบ 15 ข้อพร้อมเฉลย</small></span><span aria-hidden="true">›</span></a>
+      <nav class="ch-nav" aria-label="บทก่อนหน้าและบทถัดไป">
+        <a class="prev" id="navPrev" href="#"><small>‹ บทก่อนหน้า</small><span></span></a>
+        <a class="next" id="navNext" href="#"><small>บทถัดไป ›</small><span></span></a>
+      </nav>
+    </div>
+
+    <section id="view-review" class="view wrap" hidden aria-label="ทบทวนก่อนสอบ">
+      <div class="rv-index" id="rvIndex">
+        <h1>ทบทวนก่อนสอบ</h1>
+        <p class="intro">แต่ละบทมีสรุปสั้น ตารางจำ จุดที่มักสับสน ทริคช่วยจำ เก็งข้อสอบปรนัย 15 ข้อ (แตะตัวเลือกเพื่อดูเฉลยทันที) และข้อสอบอัตนัยพร้อมแนวคำตอบ ข้อสอบทุกข้ออิงจากเนื้อหาในเล่มนี้</p>
+        <div class="mock-card">
+          <b>ข้อสอบจำลอง</b>
+          <span>สุ่มข้อสอบปรนัยจากทุกบท เฉลยหลังตอบแต่ละข้อ สรุปคะแนนแยกรายบทเมื่อทำครบ</span>
+          <div class="row"><a class="btn primary" href="#mock-40">สุ่ม 40 ข้อ</a><a class="btn" href="#mock-80">สุ่ม 80 ข้อ</a></div>
+        </div>
+        <div><p class="toc-h">เลือกบท</p><ol class="rvlist" id="rvList"></ol></div>
+      </div>
+      <div class="chapter review" id="rvBody" hidden>
+        <nav class="rv-nav" id="rvNav" aria-label="เลือกบท"></nav>
+<!--REVIEWS-->
+        <section class="rev" id="mockSec" hidden>
+          <h2>ข้อสอบจำลอง</h2>
+          <p id="mockInfo"></p>
+          <div class="exam"><ol class="mcq" id="mockList"></ol></div>
+          <div class="result" id="mockResult" hidden></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-changes" class="view wrap" hidden aria-label="สิ่งที่ปรับปรุง">
+      <div class="changes">
+        <h1>สิ่งที่ปรับปรุงจากเอกสารสรุปเดิม</h1>
+        <p class="intro">เอกสารสรุปเดิม (AI_ML_complete_guide.md) มี 25 หัวข้อและภาคผนวก เขียนแบบย่อมาก ฉบับนี้จัดใหม่เป็น 16 บทตามลำดับการเรียน อธิบายทุกแนวคิดด้วยภาษาง่ายและตัวอย่าง ตรวจตัวเลขทุกตัวอย่างด้วยโปรแกรม อัปเดตข้อมูลเครื่องมือและกฎหมายถึงเดือนพฤศจิกายน 2569 และแก้จุดที่คลาดเคลื่อน จุดที่แก้ในเนื้อหาอยู่ในกรอบ “อัปเดตจากเอกสารเดิม”</p>
+        <div class="legend"><span class="tag fix">แก้ข้อผิดพลาด <b id="nFix"></b></span><span class="tag upd">อัปเดตข้อมูล <b id="nUpd"></b></span><span class="tag add">เพิ่มเนื้อหา <b id="nAdd"></b></span></div>
+<!--CHANGES-->
+      </div>
+    </section>
+  </main>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <nav class="drawer" id="drawer" hidden aria-label="สารบัญ">
+    <div class="dr-head">
+      <b>สารบัญ</b>
+      <button class="ibtn" id="drClose" aria-label="ปิดสารบัญ"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="search">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <label class="sr" for="q">ค้นหาในหนังสือ</label>
+      <input id="q" type="search" placeholder="ค้นหา เช่น Entropy, overfitting" autocomplete="off">
+    </div>
+    <div class="dr-body" id="drBody">
+      <div id="results" class="results" hidden></div>
+      <div id="tocWrap">
+        <p class="dr-sec" id="secHead" hidden>ในบทนี้</p>
+        <ul class="dr-list sub" id="secList"></ul>
+        <p class="dr-sec">ทุกบท</p>
+        <ul class="dr-list" id="chList"></ul>
+        <ul class="dr-list"><li><a href="#home"><span class="num">⌂</span>หน้าแรก</a></li><li><a href="#review"><span class="num">✎</span>ทบทวนก่อนสอบ</a></li><li><a href="#changes"><span class="num">✓</span>สิ่งที่ปรับปรุงจากเอกสารสรุปเดิม</a></li></ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sheet" id="sheet" hidden role="dialog" aria-modal="false" aria-labelledby="sheetTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-h"><b id="sheetTitle">ตั้งค่าการอ่าน</b>
+      <button class="ibtn" id="setClose" aria-label="ปิดการตั้งค่า"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="preview" id="preview">Machine Learning คือการให้คอมพิวเตอร์เรียนรู้กฎจากข้อมูล แทนการเขียนกฎเอง (machine learning)</div>
+    <div class="set">
+      <div class="set-l"><span>ขนาดตัวอักษร</span><output id="fsOut">18</output></div>
+      <div class="stepper">
+        <button class="sm" id="fsDown" aria-label="ลดขนาดตัวอักษร">ก−</button>
+        <input type="range" id="fs" min="14" max="32" step="1" value="18" aria-label="ขนาดตัวอักษร">
+        <button class="lg" id="fsUp" aria-label="เพิ่มขนาดตัวอักษร">ก+</button>
+      </div>
+    </div>
+    <div class="set">
+      <div class="set-l"><span>ธีมสีและคอนทราสต์</span></div>
+      <div class="themes" id="themes">
+        <button data-v="auto" aria-pressed="false"><i class="sw-auto">ก</i>อัตโนมัติ</button>
+        <button data-v="light" aria-pressed="false"><i class="sw-light">ก</i>สว่าง</button>
+        <button data-v="sepia" aria-pressed="false"><i class="sw-sepia">ก</i>ซีเปีย</button>
+        <button data-v="dark" aria-pressed="false"><i class="sw-dark">ก</i>กลางคืน</button>
+        <button data-v="contrast" aria-pressed="false"><i class="sw-contrast">ก</i>คอนทราสต์สูง</button>
+      </div>
+    </div>
+    <div class="set">
+      <div class="set-l"><span>แบบอักษร</span></div>
+      <div class="fonts" id="fonts">
+        <button data-v="sarabun" aria-pressed="false"><span style="font-family:'Sarabun',sans-serif">สารบรรณ</span><small>มีหัว อ่านสบาย</small></button>
+        <button data-v="looped" aria-pressed="false"><span style="font-family:'Noto Sans Thai Looped',sans-serif">โนโต้ ลูป</span><small>มีหัว ตัวกลม</small></button>
+        <button data-v="serif" aria-pressed="false"><span style="font-family:'Noto Serif Thai',serif">โนโต้ เซริฟ</span><small>แบบหนังสือ</small></button>
+        <button data-v="modern" aria-pressed="false"><span style="font-family:'Anuphan',sans-serif">อนุพันธ์</span><small>ไม่มีหัว ทันสมัย</small></button>
+      </div>
+    </div>
+    <div class="set">
+      <div class="set-l"><span>ระยะห่างบรรทัด</span></div>
+      <div class="seg" id="lhSeg">
+        <button data-v="1.6" aria-pressed="false">ชิด</button>
+        <button data-v="1.8" aria-pressed="false">ปกติ</button>
+        <button data-v="2.05" aria-pressed="false">ห่าง</button>
+      </div>
+    </div>
+    <div class="set">
+      <div class="set-l"><span>ความกว้างของบรรทัด</span></div>
+      <div class="seg" id="mSeg">
+        <button data-v="s" aria-pressed="false">แคบ</button>
+        <button data-v="m" aria-pressed="false">กลาง</button>
+        <button data-v="l" aria-pressed="false">กว้าง</button>
+      </div>
+    </div>
+    <div class="set">
+      <label class="toggle" for="bold"><span>ตัวอักษรหนาขึ้น (อ่านชัดขึ้น)</span><input type="checkbox" id="bold"></label>
+    </div>
+    <button class="btn reset" id="reset">คืนค่าเริ่มต้น</button>
+  </div>
+
+  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="ภาพขยาย">
+    <div class="lb-bar">
+      <b id="lbTitle">ภาพ</b>
+      <button class="ibtn" id="lbOut" aria-label="ย่อภาพ"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
+      <button class="ibtn" id="lbIn" aria-label="ขยายภาพ"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
+      <button class="ibtn" id="lbClose" aria-label="ปิดภาพขยาย"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="lb-body" id="lbBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var root = document.documentElement;
+  root.lang = "th";
+  var $ = function(s, el){ return (el||document).querySelector(s); };
+  var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
+  function load(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+  function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+  /* ---------- settings ---------- */
+  var DEF = {fs:18, lh:"1.8", m:"m", font:"sarabun", theme:"auto", bold:false};
+  var S = Object.assign({}, DEF, load("aiml-settings", {}));
+  var MEASURE = {s:"31em", m:"38em", l:"48em"};
+  function applySettings(){
+    S.fs = Math.max(14, Math.min(32, +S.fs || 18));
+    root.style.setProperty("--fs", S.fs + "px");
+    root.style.setProperty("--lh", S.lh);
+    root.style.setProperty("--measure", MEASURE[S.m] || MEASURE.m);
+    if (S.font === "sarabun") root.removeAttribute("data-font"); else root.setAttribute("data-font", S.font);
+    if (S.theme === "auto") root.removeAttribute("data-reader"); else root.setAttribute("data-reader", S.theme);
+    if (S.bold) root.setAttribute("data-bold", "1"); else root.removeAttribute("data-bold");
+    $("#fs").value = S.fs; $("#fsOut").textContent = S.fs + " px";
+    $("#bold").checked = !!S.bold;
+    [["#themes", S.theme], ["#fonts", S.font], ["#lhSeg", S.lh], ["#mSeg", S.m]].forEach(function(p){
+      $$("button", $(p[0])).forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.v === String(p[1]))); });
+    });
+    save("aiml-settings", S);
+    drawAllBlots();
+  }
+  function setS(k, v){ var r = keepRatio(); S[k] = v; applySettings(); restoreRatio(r); }
+  $("#fs").addEventListener("input", function(e){ setS("fs", +e.target.value); });
+  $("#fsDown").addEventListener("click", function(){ setS("fs", S.fs - 1); });
+  $("#fsUp").addEventListener("click", function(){ setS("fs", S.fs + 1); });
+  $("#bold").addEventListener("change", function(e){ setS("bold", e.target.checked); });
+  [["#themes","theme"],["#fonts","font"],["#lhSeg","lh"],["#mSeg","m"]].forEach(function(p){
+    $(p[0]).addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) setS(p[1], b.dataset.v); });
+  });
+  $("#reset").addEventListener("click", function(){ var r = keepRatio(); S = Object.assign({}, DEF); applySettings(); restoreRatio(r); });
+
+  /* keep reading position stable when text reflows */
+  function docMax(){ return Math.max(1, document.documentElement.scrollHeight - window.innerHeight); }
+  function keepRatio(){ return window.scrollY / docMax(); }
+  function restoreRatio(r){ if (current) requestAnimationFrame(function(){ window.scrollTo(0, r * docMax()); }); }
+
+  /* ---------- ink blots (the book's mark) ---------- */
+  function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function blob(ctx, x, y, r, R){
+    var n = 14, pts = [], stretch = 0.6 + R() * 0.9, rot = R() * Math.PI;
+    for (var i = 0; i < n; i++){
+      var a = i / n * Math.PI * 2, rr = r * (0.45 + R() * 0.85) * (R() < 0.15 ? 1.5 : 1);
+      var px = Math.cos(a) * rr * stretch, py = Math.sin(a) * rr;
+      pts.push([x + px * Math.cos(rot) - py * Math.sin(rot), y + px * Math.sin(rot) + py * Math.cos(rot)]);
+    }
+    ctx.beginPath();
+    for (var j = 0; j <= n; j++){
+      var p0 = pts[j % n], p1 = pts[(j + 1) % n], mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
+      if (j === 0) ctx.moveTo(mx, my); else ctx.quadraticCurveTo(p0[0], p0[1], mx, my);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  function drawBlot(cv, seed){
+    var ctx = cv.getContext("2d"); if (!ctx) return;
+    var W = cv.width, H = cv.height, R = rng(seed * 9973 + 17);
+    var col = getComputedStyle(root).getPropertyValue("--blot").trim() || "#1F2A44";
+    var acc = getComputedStyle(root).getPropertyValue("--accent").trim() || col;
+    ctx.clearRect(0, 0, W, H);
+    var L = 4 + Math.floor(R() * 2), layers = [];
+    for (var l = 0; l < L; l++){
+      var n = l === 0 || l === L - 1 ? 2 + Math.floor(R() * 2) : 3 + Math.floor(R() * 3), xs = W * (0.12 + 0.76 * l / (L - 1)), col1 = [];
+      for (var i = 0; i < n; i++) col1.push([xs, H * (0.5 + (i - (n - 1) / 2) * Math.min(0.2, 0.8 / n))]);
+      layers.push(col1);
+    }
+    var r = Math.max(3, H * 0.045);
+    for (var a = 0; a < L - 1; a++) layers[a].forEach(function(p){ layers[a + 1].forEach(function(q){
+      var w = R(); ctx.strokeStyle = w > 0.72 ? acc : col; ctx.globalAlpha = 0.18 + w * 0.6; ctx.lineWidth = Math.max(1, H * 0.006) * (0.6 + w * 1.6);
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }); });
+    ctx.globalAlpha = 1;
+    layers.forEach(function(c1, li){ c1.forEach(function(p){
+      ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fillStyle = (li === L - 1) ? acc : col; ctx.fill(); }); });
+  }
+  function drawAllBlots(){
+    var c = $("#coverBlot"); if (c) drawBlot(c, 11);
+    $$("canvas.blot").forEach(function(cv){ drawBlot(cv, +cv.dataset.seed); });
+  }
+
+  /* ---------- book data ---------- */
+  var chapters = $$("article.chapter").map(function(a){
+    return {el:a, n:+a.dataset.num, id:a.id, title:a.dataset.title || $("h1", a).textContent, desc:a.dataset.desc || "", min:+a.dataset.min || 0, figs:+a.dataset.figs || 0, isNew:a.dataset.new === "1"};
+  }).sort(function(a, b){ return a.n - b.n; });
+  chapters.forEach(function(c){
+    var head = $(".ch-head", c.el);
+    if (head){
+      var cv = document.createElement("canvas"); cv.className = "blot"; cv.width = 300; cv.height = 150; cv.dataset.seed = c.n; cv.setAttribute("aria-hidden", "true");
+      head.insertBefore(cv, head.firstChild);
+      var meta = document.createElement("p"); meta.className = "ch-meta";
+      meta.innerHTML = "<span>เวลาอ่านราว " + c.min + " นาที</span><span>ภาพประกอบ " + c.figs + " ภาพ</span>";
+      head.appendChild(meta);
+    }
+    ["summary","quiz","glossary","refs"].forEach(function(k){ var s = $("section." + k, c.el); if (s && !s.id) s.id = c.id + "-" + k; });
+    $$(".fig", c.el).forEach(function(f){
+      var b = document.createElement("button"); b.className = "zoom"; b.type = "button"; b.setAttribute("aria-label", "ขยายภาพ");
+      b.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+      f.appendChild(b);
+    });
+  });
+  var pos = load("aiml-pos", {});
+
+  function homeList(){
+    $("#homeList").innerHTML = chapters.map(function(c){
+      var p = Math.round((pos[c.n] || 0) * 100);
+      return '<li><a href="#' + c.id + '"><span class="n">' + c.n + '</span><span class="t">' + c.title + '</span>' +
+        '<span class="d">' + c.desc + '</span><span class="m"><span>' + c.min + ' นาที · ' + c.figs + ' ภาพ</span>' +
+        (p > 0 ? '<span class="bar2"><i style="width:' + p + '%"></i></span><span>' + p + '%</span>' : '') +
+        (c.isNew ? '<span class="new">บทใหม่</span>' : '') + '</span></a></li>';
+    }).join("");
+    $("#chList").innerHTML = chapters.map(function(c){ return '<li><a href="#' + c.id + '" data-ch="' + c.n + '"><span class="num">' + c.n + '</span><span>' + c.title + '</span></a></li>'; }).join("");
+    var last = load("aiml-last", 0), lc = chapters.filter(function(c){ return c.n === last; })[0];
+    if (lc){ $("#btnResume").hidden = false; $("#btnResume").href = "#" + lc.id; $("#resumeInfo").textContent = "บทที่ " + lc.n + " · " + Math.round((pos[lc.n] || 0) * 100) + "%"; }
+  }
+
+  /* ---------- routing ---------- */
+  var current = null, restoring = false;
+  function show(view){
+    $("#view-home").hidden = view !== "home"; $("#view-book").hidden = view !== "book"; $("#view-changes").hidden = view !== "changes"; $("#view-review").hidden = view !== "review";
+  }
+  function route(){
+    var h = decodeURIComponent(location.hash.slice(1));
+    var m = h.match(/^ch(\d+)(-[a-z0-9-]+)?$/);
+    var rm = h.match(/^rev(\d+)$/), mm = h.match(/^mock-(\d+)$/);
+    if (m){ openChapter(+m[1], m[2] ? h : null); }
+    else if (h === "review" || rm || mm){ current = null; show("review"); openReview(rm ? +rm[1] : null, mm ? +mm[1] : null); window.scrollTo(0, 0); updateProg(); }
+    else if (h === "changes"){ current = null; show("changes"); setBar("สิ่งที่ปรับปรุงจากเอกสารสรุปเดิม", "AI และ Machine Learning"); window.scrollTo(0, 0); updateProg(); }
+    else { current = null; show("home"); homeList(); setBar("AI และ Machine Learning", "ฉบับเข้าใจง่าย พ.ศ. 2569"); window.scrollTo(0, 0); updateProg(); }
+    closeAll();
+  }
+  function setBar(t, s){ $("#barTitle").firstChild.nodeValue = t; $("#barSub").textContent = s; }
+  function openChapter(n, anchor){
+    var idx = -1; chapters.forEach(function(c, i){ if (c.n === n) idx = i; });
+    if (idx < 0){ location.hash = "home"; return; }
+    var c = chapters[idx], changed = current !== c;
+    current = c; show("book");
+    chapters.forEach(function(x){ x.el.hidden = x !== c; });
+    setBar(c.title, "บทที่ " + c.n + " จาก " + chapters.length);
+    var pv = chapters[idx - 1], nx = chapters[idx + 1];
+    $("#navPrev").hidden = !pv; $("#navNext").hidden = !nx;
+    if (pv){ $("#navPrev").href = "#" + pv.id; $("span", $("#navPrev")).textContent = pv.n + ". " + pv.title; }
+    if (nx){ $("#navNext").href = "#" + nx.id; $("span", $("#navNext")).textContent = nx.n + ". " + nx.title; }
+    buildSecList(c);
+    var hasRev = !!document.getElementById("rev" + c.n);
+    $("#toReview").hidden = !hasRev; $("#toReview").href = "#rev" + c.n;
+    save("aiml-last", c.n);
+    restoring = true;
+    requestAnimationFrame(function(){
+      var target = anchor ? document.getElementById(anchor) : null;
+      if (target){ target.scrollIntoView(); flash(target); }
+      else if (changed){ window.scrollTo(0, (pos[c.n] || 0) * docMax()); }
+      setTimeout(function(){ restoring = false; updateProg(); }, 120);
+    });
+  }
+  function flash(el){ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  function buildSecList(c){
+    var items = $$("section.sec > h2, section.summary > h2, section.quiz > h2", c.el).map(function(h){
+      var s = h.parentElement, no = $(".sec-no", h), txt = h.textContent.replace(no ? no.textContent : "", "").trim();
+      return '<li><a href="#' + s.id + '"><span class="num">' + (no ? no.textContent : "•") + '</span><span>' + txt + '</span></a></li>';
+    });
+    $("#secList").innerHTML = items.join(""); $("#secHead").hidden = !items.length;
+    $$("#chList a").forEach(function(a){ a.classList.toggle("on", +a.dataset.ch === c.n); });
+  }
+
+  /* ---------- progress ---------- */
+  var ticking = false, saveT = null;
+  function updateProg(){
+    var r = current ? Math.min(1, window.scrollY / docMax()) : 0;
+    $("#prog").style.width = (r * 100).toFixed(1) + "%";
+    if (current && !restoring){
+      clearTimeout(saveT);
+      saveT = setTimeout(function(){ pos[current.n] = r > 0.985 ? 1 : r; save("aiml-pos", pos); }, 250);
+    }
+  }
+  window.addEventListener("scroll", function(){ if (!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; updateProg(); }); } }, {passive:true});
+
+  /* ---------- panels ---------- */
+  function openDrawer(){ closeAll(); $("#drawer").hidden = false; $("#scrim").hidden = false; $("#btnToc").setAttribute("aria-expanded", "true");
+    var on = $("#secList a") ? null : $("#chList a.on"); if (on) on.scrollIntoView({block:"center"}); }
+  function openSheet(){ closeAll(); $("#sheet").hidden = false; $("#scrim").hidden = false; $("#btnSet").setAttribute("aria-expanded", "true"); }
+  function closeAll(){ $("#drawer").hidden = true; $("#sheet").hidden = true; $("#scrim").hidden = true; $("#btnToc").setAttribute("aria-expanded", "false"); $("#btnSet").setAttribute("aria-expanded", "false"); }
+  $("#btnToc").addEventListener("click", function(){ $("#drawer").hidden ? openDrawer() : closeAll(); });
+  $("#btnSet").addEventListener("click", function(){ $("#sheet").hidden ? openSheet() : closeAll(); });
+  $("#drClose").addEventListener("click", closeAll);
+  $("#setClose").addEventListener("click", closeAll);
+  $("#scrim").addEventListener("click", closeAll);
+  $("#barTitle").addEventListener("click", function(){ if (current) window.scrollTo({top:0, behavior:"smooth"}); else location.hash = "home"; });
+  $("#drawer").addEventListener("click", function(e){ var a = e.target.closest("a"); if (a && a.getAttribute("href") === location.hash){ route(); } });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ if (!$("#lb").hidden) closeLb(); else closeAll(); }
+    if (e.target.matches("input,textarea") || !current || !$("#lb").hidden) return;
+    if (e.key === "ArrowRight" && !$("#navNext").hidden) location.hash = $("#navNext").getAttribute("href");
+    if (e.key === "ArrowLeft" && !$("#navPrev").hidden) location.hash = $("#navPrev").getAttribute("href");
+  });
+
+  /* ---------- search ---------- */
+  var index = null;
+  function buildIndex(){
+    index = [];
+    chapters.forEach(function(c){
+      var k = 0;
+      $$("h2, h3, p, li, dd, dt, figcaption, td", c.el).forEach(function(el){
+        if (el.closest("details") && el.tagName !== "P") return;
+        var t = el.textContent.replace(/\s+/g, " ").trim(); if (t.length < 2) return;
+        if (!el.id) el.id = c.id + "-x" + (k++);
+        index.push({c:c, el:el, t:t, lt:t.toLowerCase(), h:/^H/.test(el.tagName)});
+      });
+    });
+  }
+  function esc(s){ return s.replace(/[&<>"]/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]; }); }
+  $("#q").addEventListener("input", function(e){
+    var q = e.target.value.trim().toLowerCase(), box = $("#results");
+    if (q.length < 2){ box.hidden = true; $("#tocWrap").hidden = false; return; }
+    if (!index) buildIndex();
+    var hits = index.filter(function(x){ return x.lt.indexOf(q) > -1; });
+    hits.sort(function(a, b){ return (b.h - a.h); });
+    var html = hits.slice(0, 60).map(function(x){
+      var i = x.lt.indexOf(q), s = Math.max(0, i - 40), snip = (s ? "…" : "") + esc(x.t.slice(s, i)) + "<mark>" + esc(x.t.slice(i, i + q.length)) + "</mark>" + esc(x.t.slice(i + q.length, i + q.length + 70)) + "…";
+      return '<li><a href="#' + x.el.id + '"><small>บทที่ ' + x.c.n + " · " + esc(x.c.title) + "</small>" + snip + "</a></li>";
+    }).join("");
+    box.innerHTML = hits.length ? '<p class="dr-sec">พบ ' + hits.length + ' ตำแหน่ง</p><ul class="dr-list">' + html + "</ul>" : '<p class="empty">ไม่พบคำนี้ ลองคำที่สั้นลง หรือสะกดแบบอื่น</p>';
+    box.hidden = false; $("#tocWrap").hidden = true;
+  });
+
+  /* ---------- figure lightbox ---------- */
+  var lbScale = 1;
+  function openLb(fig){
+    var clone = fig.cloneNode(true);
+    $$("[id]", clone).forEach(function(n){ if (n.tagName.toLowerCase() === "title") n.removeAttribute("id"); });
+    $("#lbBody").innerHTML = ""; $("#lbBody").appendChild(clone);
+    var cap = $("figcaption b", fig); $("#lbTitle").textContent = cap ? cap.textContent : "ภาพประกอบ";
+    lbScale = window.innerWidth < 700 ? 1.6 : 1; applyLb();
+    $("#lb").hidden = false; $("#lbClose").focus();
+  }
+  function applyLb(){ var f = $("#lbBody .fig"); if (f) f.style.width = Math.round(Math.min(1100, window.innerWidth - 32) * lbScale) + "px"; }
+  function closeLb(){ $("#lb").hidden = true; $("#lbBody").innerHTML = ""; }
+  $("#lbIn").addEventListener("click", function(){ lbScale = Math.min(4, lbScale * 1.35); applyLb(); });
+  $("#lbOut").addEventListener("click", function(){ lbScale = Math.max(1, lbScale / 1.35); applyLb(); });
+  $("#lbClose").addEventListener("click", closeLb);
+  document.addEventListener("click", function(e){ var z = e.target.closest(".zoom"); if (z) openLb(z.closest(".fig")); });
+
+  /* ---------- exam review ---------- */
+  var KEYS = ["ก", "ข", "ค", "ง", "จ"];
+  var revs = $$("section.rev[data-ch]").sort(function(a, b){ return a.dataset.ch - b.dataset.ch; });
+  var rawQs = [], revScore = load("aiml-rev", {});
+  revs.forEach(function(r){
+    var ch = +r.dataset.ch, items = $$(".mcq > li", r).map(function(li){ return {ch:ch, node:li.cloneNode(true)}; });
+    r._items = items; rawQs = rawQs.concat(items);
+    var ol = $(".mcq", r); if (!ol) return;
+    var tools = document.createElement("div"); tools.className = "exam-tools";
+    tools.innerHTML = '<span class="sc"></span><button type="button">เริ่มใหม่</button>';
+    ol.parentNode.insertBefore(tools, ol);
+    tools.querySelector("button").addEventListener("click", function(){ renderQs(ol, items, false); });
+    renderQs(ol, items, false);
+  });
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function renderQs(ol, items, mock){
+    ol.innerHTML = "";
+    items.forEach(function(it){
+      var li = it.node.cloneNode(true), opts = $$(".opts > li", li), ans = +li.dataset.ans;
+      if (mock){
+        var order = shuffle(opts.map(function(_, i){ return i; }));
+        var box = $(".opts", li); order.forEach(function(i){ box.appendChild(opts[i]); });
+        ans = order.indexOf(ans - 1) + 1; opts = $$(".opts > li", li);
+      }
+      li.dataset.key = ans;
+      var meta = document.createElement("p"); meta.className = "meta";
+      meta.innerHTML = (mock ? "<span>บทที่ " + it.ch + "</span>" : "") + (li.dataset.lv ? "<span>" + li.dataset.lv + "</span>" : "");
+      if (meta.innerHTML) li.insertBefore(meta, $(".q", li).nextSibling);
+      var why = $(".why", li); if (why) why.hidden = true;
+      opts.forEach(function(o, i){
+        var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.dataset.i = i + 1;
+        b.innerHTML = '<span class="k">' + KEYS[i] + '</span><span>' + o.innerHTML + '</span>';
+        o.innerHTML = ""; o.appendChild(b);
+      });
+      li._ch = it.ch;
+      ol.appendChild(li);
+    });
+    scoreOf(ol);
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("button.opt"); if (!b) return;
+    var li = b.closest("li[data-key]"); if (!li || li.dataset.done) return;
+    var key = +li.dataset.key, pick = +b.dataset.i;
+    li.dataset.done = "1"; li.dataset.ok = pick === key ? "1" : "0";
+    $$("button.opt", li).forEach(function(x){
+      x.disabled = true; var i = +x.dataset.i;
+      if (i === key){ x.classList.add("right"); x.insertAdjacentHTML("beforeend", '<span class="res">' + (pick === key ? "ถูก" : "คำตอบที่ถูก") + "</span>"); }
+      else if (i === pick){ x.classList.add("wrong"); x.insertAdjacentHTML("beforeend", '<span class="res">ผิด</span>'); }
+    });
+    var why = $(".why", li); if (why) why.hidden = false;
+    scoreOf(li.parentNode);
+  });
+  function scoreOf(ol){
+    var qs = $$(":scope > li", ol), done = qs.filter(function(q){ return q.dataset.done; }), ok = done.filter(function(q){ return q.dataset.ok === "1"; });
+    var r = ol.closest("section.rev"), sc = r && $(".sc", r);
+    var txt = "ตอบแล้ว " + done.length + "/" + qs.length + " · ถูก <b>" + ok.length + "</b>" + (done.length ? " (" + Math.round(ok.length / done.length * 100) + "%)" : "");
+    if (sc) sc.innerHTML = txt;
+    if (ol.id === "mockList"){
+      $("#mockInfo").innerHTML = txt;
+      if (qs.length && done.length === qs.length) showMockResult(qs, ok.length);
+    } else if (r && r.dataset.ch && done.length){
+      revScore[r.dataset.ch] = {d:done.length, o:ok.length, n:qs.length}; save("aiml-rev", revScore);
+    }
+  }
+  function showMockResult(qs, ok){
+    var by = {};
+    qs.forEach(function(q){ var c = by[q._ch] = by[q._ch] || {n:0, o:0}; c.n++; if (q.dataset.ok === "1") c.o++; });
+    var weak = Object.keys(by).filter(function(c){ return by[c].o / by[c].n < 0.6; });
+    var res = $("#mockResult");
+    res.innerHTML = '<div class="big">' + ok + " / " + qs.length + '</div><div>คะแนน ' + Math.round(ok / qs.length * 100) + "%" +
+      (weak.length ? " · ควรทบทวนบทที่ " + weak.join(", ") : " · ดีมาก ทุกบทผ่านเกณฑ์ 60%") + "</div><ul>" +
+      Object.keys(by).map(function(c){ var t = revs.filter(function(r){ return r.dataset.ch === c; })[0]; return '<li><a href="#rev' + c + '">บทที่ ' + c + " " + (t ? t.dataset.title : "") + "</a> — " + by[c].o + "/" + by[c].n + "</li>"; }).join("") +
+      '</ul><p style="margin:.8em 0 0"><button class="btn primary" type="button" id="mockAgain">สุ่มชุดใหม่</button></p>';
+    res.hidden = false;
+    $("#mockAgain").addEventListener("click", function(){ startMock(qs.length); window.scrollTo(0, 0); });
+  }
+  function startMock(n){
+    var pick = shuffle(rawQs.slice()).slice(0, Math.min(n, rawQs.length));
+    $("#mockResult").hidden = true;
+    renderQs($("#mockList"), pick, true);
+  }
+  function openReview(n, mockN){
+    var idx = !n && !mockN;
+    $("#rvIndex").hidden = !idx; $("#rvBody").hidden = idx;
+    if (idx){
+      $("#rvList").innerHTML = revs.map(function(r){
+        var s = revScore[r.dataset.ch];
+        return '<li><a href="#rev' + r.dataset.ch + '"><span class="n">' + r.dataset.ch + '</span><span class="t">' + r.dataset.title + '</span><span class="s">' +
+          (s ? "ถูก <b>" + s.o + "</b>/" + s.d + "<br>ทำแล้ว " + s.d + "/" + s.n : "ยังไม่ได้ทำ") + "</span></a></li>";
+      }).join("");
+      setBar("ทบทวนก่อนสอบ", "สรุปสั้น · เก็งข้อสอบ");
+      return;
+    }
+    revs.forEach(function(r){ r.hidden = +r.dataset.ch !== n; });
+    $("#mockSec").hidden = !mockN;
+    $("#rvNav").innerHTML = '<a href="#review">ทั้งหมด</a>' + revs.map(function(r){ return '<a href="#rev' + r.dataset.ch + '"' + (+r.dataset.ch === n ? ' class="on"' : "") + ">" + r.dataset.ch + "</a>"; }).join("") +
+      '<a href="#mock-40"' + (mockN ? ' class="on"' : "") + ">สุ่ม</a>";
+    if (mockN){ startMock(mockN); setBar("ข้อสอบจำลอง " + Math.min(mockN, rawQs.length) + " ข้อ", "สุ่มจากทุกบท"); }
+    else { var r = revs.filter(function(x){ return +x.dataset.ch === n; })[0]; setBar(r ? "ทบทวน: " + r.dataset.title : "ทบทวนก่อนสอบ", "บทที่ " + n); if (!r) location.hash = "review"; }
+  }
+
+  /* ---------- changes counts ---------- */
+  $("#nFix").textContent = $$("#view-changes li.fix").length;
+  $("#nUpd").textContent = $$("#view-changes li.upd").length;
+  $("#nAdd").textContent = $$("#view-changes li.add").length;
+
+  /* ---------- theme changes from the host ---------- */
+  try{
+    new MutationObserver(function(){ drawAllBlots(); }).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAllBlots);
+  }catch(e){}
+
+  applySettings();
+  homeList();
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>

@@ -1,0 +1,130 @@
+<section class="rev" id="rev9" data-ch="9" data-title="k-Nearest Neighbors และคำสาปของมิติ">
+  <h2>บทที่ 9 k-Nearest Neighbors และคำสาปของมิติ</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>k-NN</b> — หา k จุดใกล้สุด แล้วโหวต (Classification) หรือเฉลี่ย (Regression)</li>
+      <li><b>Lazy learner</b> — ไม่มีขั้นฝึกจริง คำนวณตอนทำนาย non-parametric</li>
+      <li><b>ตัวอย่าง (4.2, 3.5)</b> — k = 1, 3, 5 ทาย 1 · k = 7 ทาย 0 (3:4)</li>
+      <li><b>ระยะ</b> — Euclidean (เส้นตรง) · Manhattan (บล็อก) · cosine (ทิศ)</li>
+      <li><b>Scale</b> — ต้อง scale เสมอ ด้วยค่าจากชุดฝึกเท่านั้น</li>
+      <li><b>k เล็ก</b> — variance สูง ไวต่อ noise; k = 1 ได้ train 100% เสมอ</li>
+      <li><b>k ใหญ่</b> — เรียบ bias สูงขึ้น; เลือก k ด้วย CV ใช้เลขคี่ในสองคลาส</li>
+      <li><b>Weighted k-NN</b> — เพื่อนบ้านใกล้กว่ามีเสียงมากกว่า ช่วยข้อมูลไม่สมดุล</li>
+      <li><b>ความเร็ว</b> — ทำนายช้า → KD-tree, ball tree, approximate NN</li>
+      <li><b>Curse of dimensionality</b> — มิติมาก ระยะทุกคู่ใกล้เคียงกัน</li>
+      <li><b>ทดลอง</b> — ใกล้/ไกล: 0.024 (2D), 0.177 (10), 0.737 (100), 0.904 (1,000)</li>
+      <li><b>Weka / sklearn</b> — IBk / KNeighborsClassifier</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th>ลำดับ</th><th>จุด</th><th>คลาส</th><th>ระยะ</th></tr></thead><tbody>
+      <tr><td>1</td><td>(6,5)</td><td>1</td><td>2.343</td></tr>
+      <tr><td>2</td><td>(5,6)</td><td>1</td><td>2.625</td></tr>
+      <tr><td>3</td><td>(2,2)</td><td>0</td><td>2.663</td></tr>
+      <tr><td>4</td><td>(6,6)</td><td>1</td><td>3.081</td></tr>
+      <tr><td>5</td><td>(2,1)</td><td>0</td><td>3.330</td></tr>
+      <tr><td>6</td><td>(1,2)</td><td>0</td><td>3.534</td></tr>
+      <tr><td>7</td><td>(1,1)</td><td>0</td><td>4.061</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>k เล็ก กับ k ใหญ่</b> — k เล็ก overfit / k ใหญ่ underfit</li>
+      <li><b>Euclidean กับ Manhattan</b> — (1,2)–(4,6): 5 กับ 7</li>
+      <li><b>Standardization กับ min–max</b> — mean 0 SD 1 / ช่วง 0–1</li>
+      <li><b>Curse of dimensionality กับ overfitting</b> — มิติมากทำให้ระยะไร้ความหมาย ไม่ใช่แค่โมเดลซับซ้อน</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>“บอกมาว่าเพื่อนเป็นใคร แล้วจะบอกว่าคุณเป็นใคร”</li>
+      <li>k = 1 = เชื่อเพื่อนคนเดียว (ไวต่อข่าวลือ)</li>
+      <li>มิติเยอะ = ทุกคนอยู่ไกลกันพอ ๆ กัน</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">ข้อใดอธิบาย k-NN ได้ถูกต้อง</p>
+        <ol class="opts"><li>สร้างต้นไม้จากข้อมูลฝึก</li><li>หาเส้นแบ่งที่ margin กว้างสุด</li><li>เก็บข้อมูลฝึกไว้ แล้วทายจากเพื่อนบ้านใกล้สุดตอนทำนาย</li><li>คำนวณสูตรปิดของน้ำหนัก</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เก็บข้อมูลฝึกไว้ แล้วทายจากเพื่อนบ้านใกล้สุดตอนทำนาย” (ดูหัวข้อ 9.1)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">จากตัวอย่าง จุด (4.2, 3.5) ที่ k = 3 ทายคลาสใด</p>
+        <ol class="opts"><li>คลาส 0 (1:2)</li><li>เสมอ ทายไม่ได้</li><li>คลาส 1 (2:1)</li><li>คลาส 0 (0:3)</li></ol>
+        <p class="why">เฉลย: เพื่อนบ้าน 3 ตัวแรกเป็นคลาส 1, 1, 0 (ดูหัวข้อ 9.1)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">จากตัวอย่างเดียวกัน ที่ k = 7 ทายคลาสใด</p>
+        <ol class="opts"><li>คลาส 1 (4:3)</li><li>คลาส 0 (3:4)</li><li>คลาส 1 (5:2)</li><li>เสมอ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “คลาส 0 (3:4)” (ดูหัวข้อ 9.1)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">ระยะ Manhattan ระหว่าง (1, 2) และ (4, 6) เท่ากับเท่าไร</p>
+        <ol class="opts"><li>5</li><li>7</li><li>25</li><li>3.5</li></ol>
+        <p class="why">เฉลย: |3| + |4| (ดูหัวข้อ 9.2)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">ระยะ Euclidean ระหว่าง (1, 2) และ (4, 6) เท่ากับเท่าไร</p>
+        <ol class="opts"><li>7</li><li>25</li><li>5</li><li>12</li></ol>
+        <p class="why">เฉลย: √(9+16) (ดูหัวข้อ 9.2)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">ระยะแบบใดเหมาะกับ embedding ของข้อความที่สนใจทิศทางมากกว่าขนาด</p>
+        <ol class="opts"><li>Manhattan</li><li>Hamming</li><li>ระยะตามเวลา</li><li>Cosine</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Cosine” (ดูหัวข้อ 9.2)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">feature คือ “รายได้ (บาท)” กับ “อายุ (ปี)” ถ้าไม่ scale จะเกิดอะไร</p>
+        <ol class="opts"><li>อายุครอบงำรายได้</li><li>ไม่มีผลใด ๆ</li><li>ระยะทางถูกรายได้ครอบงำ อายุแทบไม่มีผล</li><li>k-NN จะทำงานเร็วขึ้น</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ระยะทางถูกรายได้ครอบงำ อายุแทบไม่มีผล” (ดูหัวข้อ 9.2)</p>
+      </li>
+      <li data-ans="2" data-lv="วิเคราะห์">
+        <p class="q">ค่า mean และ SD ที่ใช้ scale ข้อมูลทดสอบควรมาจากไหน</p>
+        <ol class="opts"><li>ชุดทดสอบเท่านั้น</li><li>ชุดฝึกเท่านั้น</li><li>ข้อมูลทั้งหมดรวมกัน</li><li>ค่าเฉลี่ยของทั้งสองชุดแยกกัน</li></ol>
+        <p class="why">เฉลย: กัน leakage (ดูหัวข้อ 9.2)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ทำไม k-NN ที่ k = 1 จึงได้ train accuracy 100% (ไม่มีจุดซ้ำ label ต่าง)</p>
+        <ol class="opts"><li>เพราะ k = 1 ไม่มี bias</li><li>เพื่อนบ้านใกล้สุดของจุดฝึกคือตัวมันเอง</li><li>เพราะใช้ข้อมูลทดสอบด้วย</li><li>เพราะ scale ข้อมูลแล้ว</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เพื่อนบ้านใกล้สุดของจุดฝึกคือตัวมันเอง” (ดูหัวข้อ 9.2)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">เพิ่ม k จาก 1 เป็น 25 มีผลอย่างไร</p>
+        <ol class="opts"><li>variance ลด bias เพิ่ม</li><li>variance เพิ่ม bias ลด</li><li>ทั้งคู่เพิ่ม</li><li>ไม่มีผล</li></ol>
+        <p class="why">เฉลย: ขอบเขตเรียบขึ้น (ดูหัวข้อ 9.2)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">ข้อใดไม่ใช่วิธีเร่งความเร็ว k-NN</p>
+        <ol class="opts"><li>เพิ่มจำนวน feature</li><li>KD-tree</li><li>Ball tree</li><li>Approximate nearest neighbor</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เพิ่มจำนวน feature” (ดูหัวข้อ 9.3)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">ข้อมูลไม่สมดุลมาก k-NN มักมีปัญหาอะไร และแก้อย่างไร</p>
+        <ol class="opts"><li>คลาสใหญ่ชนะโหวตง่าย แก้ด้วย weighted k-NN หรือปรับสมดุลในชุดฝึก</li><li>คลาสเล็กชนะเสมอ แก้ด้วยเพิ่ม k</li><li>ไม่มีปัญหาเพราะ k-NN ไม่ใช้ความน่าจะเป็น</li><li>ระยะทางคำนวณไม่ได้</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “คลาสใหญ่ชนะโหวตง่าย แก้ด้วย weighted k-NN หรือปรับสมดุลในชุดฝึก” (ดูหัวข้อ 9.3)</p>
+      </li>
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">k-NN ใน Weka ชื่ออะไร</p>
+        <ol class="opts"><li>J48</li><li>SMO</li><li>SimpleKMeans</li><li>IBk</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “IBk” (ดูหัวข้อ 9.3)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">Curse of dimensionality ทำให้เกิดอะไรกับระยะทาง</p>
+        <ol class="opts"><li>ทุกจุดอยู่ที่เดียวกัน</li><li>ระยะติดลบ</li><li>ระยะใกล้สุดเป็นศูนย์เสมอ</li><li>ระยะใกล้สุดกับไกลสุดใกล้เคียงกันมาก</li></ol>
+        <p class="why">เฉลย: อัตราส่วนเข้าใกล้ 1 (ดูหัวข้อ 9.4)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">ข้อใดเป็นวิธีรับมือ curse of dimensionality</p>
+        <ol class="opts"><li>ลดมิติด้วย PCA หรือเลือก feature ที่เกี่ยวข้อง</li><li>เพิ่ม feature สุ่ม 500 ตัว</li><li>ลด k เหลือ 1</li><li>ไม่ scale ข้อมูล</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ลดมิติด้วย PCA หรือเลือก feature ที่เกี่ยวข้อง” (ดูหัวข้อ 9.4)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">ทำนายจุด (4.2, 3.5) ด้วย k-NN ที่ k = 1, 3, 5, 7 จากข้อมูลตัวอย่าง และอธิบายผลของ k</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>คำนวณระยะ Euclidean ทุกจุดแล้วเรียง</li><li>k=1: 1:0 → 1; k=3: 2:1 → 1; k=5: 3:2 → 1; k=7: 3:4 → 0</li><li>k ใหญ่ดึงจุดไกลเข้ามาโหวต</li><li>k เล็ก variance สูง k ใหญ่ bias สูง เลือกด้วย CV</li></ul></details></li>
+      <li><p class="q">อธิบาย curse of dimensionality และผลต่อ k-NN พร้อมวิธีแก้</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>มิติเพิ่ม พื้นที่โตทวีคูณ ข้อมูลบาง</li><li>ระยะใกล้/ไกลใกล้เคียงกัน (0.024 → 0.904)</li><li>‘บริเวณใกล้’ ต้องกว้าง 0.1^(1/d)</li><li>แก้: feature selection, PCA, embedding, regularization</li></ul></details></li>
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,128 @@
+<section class="rev" id="rev8" data-ch="8" data-title="Ensemble: Random Forest และ Boosting">
+  <h2>บทที่ 8 Ensemble: Random Forest และ Boosting</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>หลักการ</b> — รวมหลายโมเดลที่พลาดคนละแบบ</li>
+      <li><b>Bagging</b> — bootstrap (สุ่มแถวแบบใส่คืน ขนาดเท่าเดิม) → ฝึกหลายต้น → โหวต/เฉลี่ย</li>
+      <li><b>OOB</b> — แต่ละต้นไม่เห็นข้อมูล ≈ 36.8% (1/e) ใช้ประเมินได้</li>
+      <li><b>Random Forest</b> — bagging + สุ่ม feature ≈ √p ทุกการแบ่ง ลดความสัมพันธ์ระหว่างต้น</li>
+      <li><b>บทเรียนในคาบ</b> — 100% บนข้อมูลที่ใช้ตั้งเกณฑ์ไม่ใช่ผลจริง; หลังปรับ 83.33% (5/6)</li>
+      <li><b>Feature importance</b> — บอกว่าโมเดลใช้อะไร ไม่ใช่สาเหตุ; ตรวจด้วย permutation</li>
+      <li><b>AdaBoost</b> — เพิ่มน้ำหนักแถวที่ทายผิด ไวต่อ noise</li>
+      <li><b>Gradient Boosting</b> — F = F + η·h; h ฝึกบน residual</li>
+      <li><b>ตัวอย่าง</b> — ค่าจริง 100 ทาย 80 ต้นใหม่ 15 η 0.1 → 81.5</li>
+      <li><b>3 รอบ</b> — MSE 2.976 → 1.348 → 0.509 → 0.264</li>
+      <li><b>RF vs Boosting</b> — ขนาน ลด variance ต้นลึก / ต่อเนื่อง ลด bias ต้นตื้น overfit ได้</li>
+      <li><b>ไลบรารี</b> — HistGradientBoosting (เร็วเมื่อเกินหลักหมื่น รองรับ NaN), XGBoost, LightGBM, CatBoost</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th></th><th>Random Forest</th><th>Boosting</th></tr></thead><tbody>
+      <tr><td>สร้าง</td><td>ขนาน</td><td>ต่อเนื่อง</td></tr>
+      <tr><td>ลด</td><td>variance</td><td>bias (หลัก)</td></tr>
+      <tr><td>ต้นไม้</td><td>ลึก</td><td>ตื้น</td></tr>
+      <tr><td>เพิ่มรอบ/ต้นมาก</td><td>แค่ช้าลง</td><td>overfit ได้</td></tr>
+      <tr><td>Weka</td><td>RandomForest, Bagging</td><td>AdaBoostM1, LogitBoost</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>Bagging กับ feature subspace</b> — สุ่มแถวต่อต้น / สุ่มคอลัมน์ทุกการแบ่ง</li>
+      <li><b>AdaBoost กับ Gradient Boosting</b> — ถ่วงน้ำหนักแถว / ฝึกบน residual</li>
+      <li><b>OOB กับ test set</b> — OOB ประมาณ test error ได้ แต่ไม่แทนชุดทดสอบตอนจบ</li>
+      <li><b>Importance กับ causation</b> — ใช้มาก ≠ เป็นสาเหตุ</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>Bagging = “ถุง” สุ่มหยิบแล้วใส่คืน</li>
+      <li>Boosting = “ติวต่อจากข้อที่ผิด”</li>
+      <li>1/e ≈ 0.368 → ราว 1 ใน 3 ไม่ถูกเลือก</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="2" data-lv="จำ">
+        <p class="q">Bagging ย่อมาจากอะไร</p>
+        <ol class="opts"><li>Bayesian tagging</li><li>Bootstrap aggregating</li><li>Balanced gradient</li><li>Backward aggregation</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Bootstrap aggregating” (ดูหัวข้อ 8.2)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">Bootstrap sample คืออะไร</p>
+        <ol class="opts"><li>สุ่มแถวแบบไม่ใส่คืนครึ่งหนึ่ง</li><li>เลือกแถวที่ทายผิด</li><li>สุ่มคอลัมน์ √p ตัว</li><li>สุ่มแถวแบบใส่คืนให้ได้ขนาดเท่าข้อมูลเดิม</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “สุ่มแถวแบบใส่คืนให้ได้ขนาดเท่าข้อมูลเดิม” (ดูหัวข้อ 8.2)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">ข้อมูล 1,000 แถว ต้นหนึ่งต้นมีแถว out-of-bag ประมาณกี่แถว</p>
+        <ol class="opts"><li>368</li><li>500</li><li>100</li><li>632</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “368” (1−1/n)^n ≈ 0.368 (ดูหัวข้อ 8.2)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">Random Forest ต่างจาก Bagging ของต้นไม้ธรรมดาอย่างไร</p>
+        <ol class="opts"><li>ไม่ใช้ bootstrap</li><li>สุ่ม feature ที่ให้พิจารณาทุกครั้งที่แบ่งโหนด</li><li>ใช้ต้นไม้ตื้นชั้นเดียว</li><li>ฝึกต้นไม้ต่อเนื่องกัน</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “สุ่ม feature ที่ให้พิจารณาทุกครั้งที่แบ่งโหนด” (ดูหัวข้อ 8.3)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">ทำไม Random Forest ต้องสุ่ม feature</p>
+        <ol class="opts"><li>ให้ต้นไม้สัมพันธ์กันน้อยลง การเฉลี่ยจึงลด variance ได้มากขึ้น</li><li>ให้ต้นไม้ลึกขึ้น</li><li>ลดเวลาทำนายเป็นศูนย์</li><li>ทำให้อธิบายเป็นกฎได้ง่าย</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ให้ต้นไม้สัมพันธ์กันน้อยลง การเฉลี่ยจึงลด variance ได้มากขึ้น” (ดูหัวข้อ 8.3)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">Classification ใน Random Forest ทั่วไปใช้ feature ต่อการแบ่งประมาณกี่ตัว</p>
+        <ol class="opts"><li>p</li><li>p/2 เสมอ</li><li>√p</li><li>1</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “√p” (ดูหัวข้อ 8.3)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">ในคาบ ต้นไม้ 3 ต้นได้ 100% ก่อนปรับเกณฑ์ สิ่งที่ควรสรุปคือข้อใด</p>
+        <ol class="opts"><li>ยังเชื่อไม่ได้ เพราะวัดกับข้อมูลชุดเดียวกับที่ใช้ตั้งเกณฑ์</li><li>โมเดลสมบูรณ์ ใช้งานได้</li><li>ควรเพิ่มต้นไม้เป็น 100 ต้นเพื่อให้ได้ 100% อีก</li><li>แปลว่าข้อมูลไม่สมดุล</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ยังเชื่อไม่ได้ เพราะวัดกับข้อมูลชุดเดียวกับที่ใช้ตั้งเกณฑ์” (ดูหัวข้อ 8.3)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">Feature importance ของ Random Forest บอกอะไรได้</p>
+        <ol class="opts"><li>feature ที่เป็นสาเหตุของผลลัพธ์</li><li>feature ที่ไม่สัมพันธ์กับ label แน่นอน</li><li>จำนวนต้นไม้ที่เหมาะสม</li><li>feature ที่โมเดลพึ่งมากในการทำนาย</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “feature ที่โมเดลพึ่งมากในการทำนาย” (ดูกรอบความเชื่อผิด หัวข้อ 8.3)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">AdaBoost ทำอะไรกับแถวที่ทายผิดในรอบก่อน</p>
+        <ol class="opts"><li>ลบแถวเหล่านั้นทิ้ง</li><li>เพิ่มน้ำหนักให้แถวเหล่านั้น</li><li>ลดน้ำหนักลง</li><li>ย้ายไปชุดทดสอบ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เพิ่มน้ำหนักให้แถวเหล่านั้น” (ดูหัวข้อ 8.4)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">Gradient Boosting: ทำนาย 50 ค่าจริง 60 ต้นใหม่ทาย residual ได้ 8 η = 0.5 ค่าทำนายใหม่เท่าไร</p>
+        <ol class="opts"><li>54</li><li>58</li><li>60</li><li>50.8</li></ol>
+        <p class="why">เฉลย: 50 + 0.5 × 8 (ดูหัวข้อ 8.4)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">ค่าจริง 100 ทำนาย 80 ต้นใหม่ทาย 15 η = 0.1 ค่าใหม่เท่าไร</p>
+        <ol class="opts"><li>95</li><li>82</li><li>81.5</li><li>80.15</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “81.5” (ดูหัวข้อ 8.4)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">ใน Gradient Boosting แบบ squared loss ต้นใหม่ถูกฝึกให้ทายอะไร</p>
+        <ol class="opts"><li>ค่า y เดิม</li><li>น้ำหนักของแถว</li><li>Residual ของโมเดลปัจจุบัน</li><li>label ที่สุ่มใหม่</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Residual ของโมเดลปัจจุบัน” (ดูหัวข้อ 8.4)</p>
+      </li>
+      <li data-ans="2" data-lv="วิเคราะห์">
+        <p class="q">ข้อมูลมี label ผิดจำนวนมาก ควรเลือกอะไร</p>
+        <ol class="opts"><li>AdaBoost</li><li>Random Forest</li><li>Boosting ไม่จำกัดรอบ</li><li>Stump ต้นเดียว</li></ol>
+        <p class="why">เฉลย: AdaBoost ไวต่อ noise (ดูหัวข้อ 8.5)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">ข้อใดถูกต้อง</p>
+        <ol class="opts"><li>ทั้งสองแบบ overfit เมื่อเพิ่มรอบหรือต้น</li><li>ทั้งสองแบบไม่มีทาง overfit</li><li>RF overfit เมื่อเพิ่มต้น แต่ Boosting ไม่</li><li>เพิ่มจำนวนรอบ Boosting มากเกินอาจ overfit แต่เพิ่มต้นใน RF ไม่ทำให้ overfit เพิ่ม</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เพิ่มจำนวนรอบ Boosting มากเกินอาจ overfit แต่เพิ่มต้นใน RF ไม่ทำให้ overfit เพิ่ม” (ดูหัวข้อ 8.4–8.5)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">โมเดลใน scikit-learn ที่ได้แนวคิดจาก LightGBM และรองรับ NaN ในตัวคือข้อใด</p>
+        <ol class="opts"><li>GradientBoostingClassifier</li><li>RandomForestClassifier</li><li>HistGradientBoostingClassifier</li><li>AdaBoostClassifier</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “HistGradientBoostingClassifier” (ดูหัวข้อ 8.5)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">เปรียบเทียบ Bagging/Random Forest กับ Boosting ในด้านวิธีสร้าง เป้าหมาย และความเสี่ยง overfit</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>RF: bootstrap + สุ่ม feature ขนาน ต้นลึก ลด variance</li><li>Boosting: ต่อเนื่อง แก้ residual/แถวที่ผิด ต้นตื้น ลด bias</li><li>RF เพิ่มต้นไม่ overfit; Boosting รอบมากเกิน overfit ต้อง early stopping</li><li>AdaBoost ไวต่อ noise</li></ul></details></li>
+      <li><p class="q">อธิบาย out-of-bag และคำนวณว่าทำไมจึงประมาณ 37%</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>bootstrap n ครั้งแบบใส่คืน</li><li>โอกาสแถวหนึ่งไม่ถูกเลือก = (1−1/n)^n → 1/e ≈ 0.368</li><li>แถวที่ไม่ถูกเลือกใช้ทดสอบต้นนั้น ได้ OOB error</li><li>ใช้ประมาณ test error โดยไม่ต้องแบ่งข้อมูลเพิ่ม</li></ul></details></li>
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,126 @@
+<section class="rev" id="rev13" data-ch="13" data-title="Graphical Models และ Hidden Markov Model">
+  <h2>บทที่ 13 Graphical Models และ Hidden Markov Model</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>Bayesian network</b> — DAG; P(x₁…xₙ) = ΠP(xᵢ | parents)</li>
+      <li><b>ประหยัด</b> — 30 ตัวแปร: ตารางเต็ม ≈ 10⁹ ค่า vs พ่อแม่ ≤ 3 ตัว ≤ 240 ค่า</li>
+      <li><b>Naive Bayes</b> — กรณีพิเศษ: คลาสเป็นพ่อแม่ของทุก feature</li>
+      <li><b>Explaining away</b> — ฝน 0.20 → เห็นเปียก 0.49 → รู้ว่าสปริงเกลอร์เปิด 0.24</li>
+      <li><b>งาน</b> — inference, เรียนพารามิเตอร์ (ง่าย), เรียนโครงสร้าง (ยาก)</li>
+      <li><b>ลูกศร</b> — ไม่พิสูจน์เหตุและผล</li>
+      <li><b>HMM</b> — π (เริ่มต้น), A (transition), B (emission) + Markov</li>
+      <li><b>Forward</b> — ผลรวมทุกเส้นทาง → P(walk, shop, clean) = 0.0336</li>
+      <li><b>Viterbi</b> — max + backpointer → Sunny, Rainy, Rainy (0.01344)</li>
+      <li><b>Baum–Welch</b> — EM เรียนพารามิเตอร์ HMM</li>
+      <li><b>HMM vs MDP</b> — HMM ไม่มี action/reward; ซ่อน + action = POMDP</li>
+      <li><b>เครื่องมือ</b> — Weka: BayesNet; HMM ใช้ hmmlearn</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th>วัน</th><th>α(R)</th><th>α(S)</th><th>δ(R)</th><th>δ(S)</th></tr></thead><tbody>
+      <tr><td>1 walk</td><td>0.06</td><td>0.24</td><td>0.06</td><td>0.24</td></tr>
+      <tr><td>2 shop</td><td>0.0552</td><td>0.0486</td><td>0.0384 ←S</td><td>0.0432 ←S</td></tr>
+      <tr><td>3 clean</td><td>0.02904</td><td>0.00457</td><td>0.01344 ←R</td><td>0.00259 ←S</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>Forward กับ Viterbi</b> — ผลรวม vs ค่าสูงสุด</li>
+      <li><b>Transition กับ Emission</b> — สถานะ→สถานะ vs สถานะ→สิ่งที่เห็น</li>
+      <li><b>Viterbi กับเลือกสูงสุดทีละวัน</b> — ไม่จำเป็นต้องได้ลำดับเดียวกัน</li>
+      <li><b>Bayesian network กับ causal model</b> — ลูกศรไม่ได้รับประกันเหตุและผล</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>π–A–B = “เริ่ม–เปลี่ยน–ปล่อย”</li>
+      <li>Forward บวก, Viterbi เลือก</li>
+      <li>Explaining away: “มีคนรับผิดแล้ว อีกคนพ้นข้อสงสัย”</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">Bayesian network เป็นกราฟแบบใด</p>
+        <ol class="opts"><li>กราฟไม่มีทิศทาง</li><li>กราฟมีวงรอบ</li><li>กราฟมีทิศทางไม่มีวงรอบ (DAG)</li><li>ต้นไม้ตัดสินใจ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “กราฟมีทิศทางไม่มีวงรอบ (DAG)” (ดูหัวข้อ 13.1)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">A → B → C (ตัวแปรใช่/ไม่ใช่) เขียนการแจกแจงร่วมได้อย่างไร</p>
+        <ol class="opts"><li>P(A)P(B|A)P(C|B)</li><li>P(A)P(B)P(C)</li><li>P(C|A,B)P(A)</li><li>P(A|B)P(B|C)P(C|A)</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “P(A)P(B|A)P(C|B)” (ดูหัวข้อ 13.1)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">จากข้อก่อน ต้องใช้พารามิเตอร์กี่ค่า</p>
+        <ol class="opts"><li>7</li><li>3</li><li>5</li><li>8</li></ol>
+        <p class="why">เฉลย: 1 + 2 + 2 (ดูข้อทบทวน 13)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">Naive Bayes เป็น Bayesian network แบบใด</p>
+        <ol class="opts"><li>feature ทุกตัวเป็นพ่อแม่ของคลาส</li><li>คลาสเป็นพ่อแม่ของทุก feature และ feature ไม่เชื่อมกัน</li><li>ทุกตัวแปรเชื่อมกันทุกคู่</li><li>ไม่มีลูกศรเลย</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “คลาสเป็นพ่อแม่ของทุก feature และ feature ไม่เชื่อมกัน” (ดูหัวข้อ 13.1)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">เห็นพื้นเปียกแล้วรู้ว่าสปริงเกลอร์เปิด ความเชื่อว่าฝนตกเปลี่ยนอย่างไร</p>
+        <ol class="opts"><li>เพิ่มขึ้น</li><li>ลดลง (explaining away)</li><li>ไม่เปลี่ยน</li><li>กลายเป็น 1</li></ol>
+        <p class="why">เฉลย: 0.49 → 0.24 (ดูหัวข้อ 13.1)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">ข้อใดถูกต้องเกี่ยวกับลูกศรใน Bayesian network</p>
+        <ol class="opts"><li>พิสูจน์เหตุและผลเสมอ</li><li>บอกลำดับเวลาเสมอ</li><li>มีได้ทั้งสองทิศระหว่างสองโหนด</li><li>บอกโครงสร้างการแยกตัวประกอบ ไม่ได้พิสูจน์เหตุและผล</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “บอกโครงสร้างการแยกตัวประกอบ ไม่ได้พิสูจน์เหตุและผล” (ดูหัวข้อ 13.1)</p>
+      </li>
+      <li data-ans="2" data-lv="จำ">
+        <p class="q">ใน HMM เมทริกซ์ B คืออะไร</p>
+        <ol class="opts"><li>ความน่าจะเป็นเปลี่ยนสถานะ</li><li>ความน่าจะเป็นปล่อยสิ่งที่สังเกตเมื่ออยู่ในแต่ละสถานะ</li><li>ความน่าจะเป็นสถานะเริ่มต้น</li><li>รางวัลของแต่ละสถานะ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ความน่าจะเป็นปล่อยสิ่งที่สังเกตเมื่ออยู่ในแต่ละสถานะ” (ดูหัวข้อ 13.2)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">สมมติฐาน Markov ใน HMM คืออะไร</p>
+        <ol class="opts"><li>สิ่งที่เห็นทุกวันอิสระจากสถานะ</li><li>สถานะถัดไปขึ้นกับสถานะปัจจุบันเท่านั้น</li><li>ทุกสถานะมีโอกาสเท่ากัน</li><li>สถานะไม่เปลี่ยนตามเวลา</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “สถานะถัดไปขึ้นกับสถานะปัจจุบันเท่านั้น” (ดูหัวข้อ 13.2)</p>
+      </li>
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">อัลกอริทึมใดหาลำดับสถานะซ่อนที่น่าจะเป็นที่สุด</p>
+        <ol class="opts"><li>Forward</li><li>Baum–Welch</li><li>Apriori</li><li>Viterbi</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Viterbi” (ดูหัวข้อ 13.2)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">อัลกอริทึมใดใช้เรียนพารามิเตอร์ HMM จากข้อมูลที่ไม่รู้สถานะ</p>
+        <ol class="opts"><li>Viterbi</li><li>Forward</li><li>Baum–Welch (EM)</li><li>k-means++</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Baum–Welch (EM)” (ดูหัวข้อ 13.2)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">ตัวอย่าง HMM เห็น walk วันแรก α(Sunny) เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0.24</li><li>0.06</li><li>0.6</li><li>0.4</li></ol>
+        <p class="why">เฉลย: 0.4 × 0.6 (ดูหัวข้อ 13.3)</p>
+      </li>
+      <li data-ans="4" data-lv="ประยุกต์">
+        <p class="q">P(walk, shop, clean) ที่ได้จาก Forward ประมาณเท่าไร</p>
+        <ol class="opts"><li>0.01344</li><li>0.02904</li><li>0.24</li><li>0.0336</li></ol>
+        <p class="why">เฉลย: 0.02904 + 0.00457 (ดูหัวข้อ 13.3)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">ลำดับ Viterbi ของ walk → shop → clean คือข้อใด</p>
+        <ol class="opts"><li>Sunny → Rainy → Rainy</li><li>Rainy → Rainy → Rainy</li><li>Sunny → Sunny → Rainy</li><li>Rainy → Sunny → Rainy</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Sunny → Rainy → Rainy” (ดูหัวข้อ 13.3)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">Forward ต่างจาก Viterbi อย่างไร</p>
+        <ol class="opts"><li>Forward ใช้ max Viterbi ใช้ผลรวม</li><li>Forward เรียนพารามิเตอร์ Viterbi ไม่ใช้พารามิเตอร์</li><li>Forward บวกทุกเส้นทาง Viterbi เลือกค่าสูงสุดและเก็บ backpointer</li><li>ไม่ต่างกัน</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Forward บวกทุกเส้นทาง Viterbi เลือกค่าสูงสุดและเก็บ backpointer” (ดูหัวข้อ 13.3)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">หุ่นยนต์ไม่รู้ตำแหน่งแน่ชัดและต้องเลือกทางเดินเพื่อไปถึงเป้าหมาย ควรใช้โมเดลใด</p>
+        <ol class="opts"><li>POMDP</li><li>HMM</li><li>MDP ที่เห็นสถานะชัดเจน</li><li>Naive Bayes</li></ol>
+        <p class="why">เฉลย: สถานะซ่อน + เลือก action (ดูหัวข้อ 13.3)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">คำนวณ Forward และ Viterbi ของลำดับ walk → shop → clean จากตัวอย่าง HMM</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>α₁: R 0.06, S 0.24</li><li>α₂: R 0.0552, S 0.0486; α₃: R 0.02904, S 0.00457 → รวม 0.0336</li><li>δ₂: R 0.0384 (จาก S), S 0.0432 (จาก S); δ₃: R 0.01344 (จาก R)</li><li>ย้อน backpointer → S, R, R</li></ul></details></li>
+      <li><p class="q">อธิบาย Bayesian network และปรากฏการณ์ explaining away ด้วยตัวอย่าง</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>DAG + ตาราง P(x|parents) ประหยัดพารามิเตอร์</li><li>ฝน → เปียก ← สปริงเกลอร์</li><li>P(ฝน) 0.20 → P(ฝน|เปียก) 0.49 → P(ฝน|เปียก, สปริงเกลอร์) 0.24</li><li>สาเหตุหนึ่งอธิบายผลแล้ว อีกสาเหตุไม่จำเป็น; ลูกศรไม่ใช่เหตุผลพิสูจน์</li></ul></details></li>
+    </ol>
+  </div>
+</section>

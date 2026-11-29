@@ -1,0 +1,129 @@
+<section class="rev" id="rev6" data-ch="6" data-title="ความน่าจะเป็นในการเรียนรู้: MLE, MAP และ Naive Bayes">
+  <h2>บทที่ 6 ความน่าจะเป็นในการเรียนรู้: MLE, MAP และ Naive Bayes</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>MLE</b> — θ ที่ทำให้ข้อมูลที่เห็นมีโอกาสสูงสุด: หัว 7/10 → 0.7</li>
+      <li><b>MAP</b> — posterior ∝ likelihood × prior; Beta(2,2) → (7+1)/(10+2) ≈ 0.667</li>
+      <li><b>Prior มีผลเมื่อ</b> — ข้อมูลน้อย; ข้อมูลมาก MAP ≈ MLE</li>
+      <li><b>Log-likelihood</b> — เปลี่ยนผลคูณเป็นผลบวก กันตัวเลขเล็กจนปัดเป็นศูนย์</li>
+      <li><b>Gaussian noise</b> — MLE = squared loss; Gaussian prior = Ridge</li>
+      <li><b>Bernoulli</b> — MLE = cross-entropy; Laplace prior = Lasso</li>
+      <li><b>Naive Bayes</b> — P(C|x) ∝ P(C)ΠP(xᵢ|C) สมมติ feature อิสระเมื่อรู้คลาส</li>
+      <li><b>ตัวอย่าง weather</b> — sunny cool high windy: Yes 0.00529 vs No 0.02057 → No (P(Yes) ≈ 0.205)</li>
+      <li><b>ปัญหาศูนย์</b> — ค่าที่ไม่เคยเห็นทำให้ผลคูณ = 0</li>
+      <li><b>Laplace</b> — (count + 1)/(N + k); P(overcast|No) = 1/8</li>
+      <li><b>ชนิด NB</b> — Gaussian (ตัวเลข), Multinomial (นับคำ), Bernoulli (0/1), Categorical</li>
+      <li><b>ข้อดี/ข้อเสีย</b> — เร็ว ใช้ข้อมูลน้อยได้ / ความน่าจะเป็นมั่นใจเกินจริง</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th></th><th>Yes (9)</th><th>No (5)</th></tr></thead><tbody>
+      <tr><td>P(คลาส)</td><td>9/14</td><td>5/14</td></tr>
+      <tr><td>sunny</td><td>2/9</td><td>3/5</td></tr>
+      <tr><td>cool</td><td>3/9</td><td>1/5</td></tr>
+      <tr><td>high</td><td>3/9</td><td>4/5</td></tr>
+      <tr><td>windy=true</td><td>3/9</td><td>3/5</td></tr>
+      <tr><td>ผลคูณ</td><td>0.00529</td><td>0.02057</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>Likelihood กับ Posterior</b> — likelihood = P(ข้อมูล|θ) posterior = P(θ|ข้อมูล)</li>
+      <li><b>MLE กับ MAP</b> — MAP เพิ่ม prior; ข้อมูลน้อยต่างกันมาก</li>
+      <li><b>Naive Bayes กับ Bayes theorem</b> — NB = Bayes + สมมติ feature อิสระ</li>
+      <li><b>ผลคูณกับความน่าจะเป็น</b> — ต้อง normalize ก่อนเรียกว่า P(Yes|x)</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>MAP = “MLE + ข้อมูลสมมติจาก prior” (Beta(2,2) = เติมหัว 1 ก้อย 1)</li>
+      <li>Laplace = “บวกหนึ่งทุกช่อง บวก k ที่ตัวหาร”</li>
+      <li>Gaussian–Ridge, Laplace–Lasso: ชื่อแจกแจงคู่กับค่าปรับ</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">โยนเหรียญ 10 ครั้ง ออกหัว 7 ครั้ง MLE ของโอกาสออกหัวคือเท่าไร</p>
+        <ol class="opts"><li>0.5</li><li>0.7</li><li>0.667</li><li>0.3</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “0.7” (ดูหัวข้อ 6.1)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">จากข้อมูลเดียวกัน ใช้ prior Beta(2, 2) ค่า MAP คือเท่าไร</p>
+        <ol class="opts"><li>0.7</li><li>0.583</li><li>0.667</li><li>0.75</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “0.667” (7+1)/(10+2) (ดูหัวข้อ 6.2)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">เมื่อข้อมูลมีจำนวนมาก MAP กับ MLE มีความสัมพันธ์อย่างไร</p>
+        <ol class="opts"><li>ต่างกันมากขึ้นเรื่อย ๆ</li><li>ใกล้เคียงกันมาก เพราะ prior มีผลน้อยลง</li><li>MAP เท่ากับ prior เสมอ</li><li>MLE ใช้ไม่ได้</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ใกล้เคียงกันมาก เพราะ prior มีผลน้อยลง” (ดูหัวข้อ 6.2)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">ทำไมนิยมหาค่าสูงสุดของ log-likelihood แทน likelihood</p>
+        <ol class="opts"><li>เพราะได้คำตอบต่างกันและดีกว่า</li><li>เพราะ log ทำให้ loss เป็นลบ</li><li>เพราะ log ใช้ได้เฉพาะข้อมูลตัวเลข</li><li>เปลี่ยนผลคูณเป็นผลบวก ป้องกันตัวเลขเล็กจนปัดเป็นศูนย์</li></ol>
+        <p class="why">เฉลย: ตำแหน่งสูงสุดไม่เปลี่ยน (ดูหัวข้อ 6.1)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">MLE ภายใต้สมมติฐาน noise แบบ Gaussian ให้ loss แบบใด</p>
+        <ol class="opts"><li>Hinge loss</li><li>Squared loss</li><li>0-1 loss</li><li>Absolute loss เท่านั้น</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Squared loss” (ดูหัวข้อ 6.3)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">MAP ที่ใช้ prior แบบ Laplace บนน้ำหนัก ตรงกับ regularization แบบใด</p>
+        <ol class="opts"><li>Ridge (L2)</li><li>Dropout</li><li>Lasso (L1)</li><li>Early stopping</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Lasso (L1)” (ดูหัวข้อ 6.3)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">สมมติฐาน “naive” ของ Naive Bayes คืออะไร</p>
+        <ol class="opts"><li>ทุกคลาสมีจำนวนเท่ากัน</li><li>feature ทุกตัวเป็นตัวเลข</li><li>feature อิสระต่อกันเมื่อรู้คลาส</li><li>ข้อมูลเป็นอนุกรมเวลา</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “feature อิสระต่อกันเมื่อรู้คลาส” (ดูหัวข้อ 6.4)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">จากตาราง weather P(sunny | No) เท่ากับเท่าไร</p>
+        <ol class="opts"><li>3/5</li><li>2/9</li><li>3/9</li><li>5/14</li></ol>
+        <p class="why">เฉลย: แถว 1, 2, 8 (ดูหัวข้อ 6.4)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">ถ้าผลคูณของ Yes = 0.00529 และ No = 0.02057 ความน่าจะเป็น P(Yes | x) ประมาณเท่าไร</p>
+        <ol class="opts"><li>0.205</li><li>0.00529</li><li>0.257</li><li>0.5</li></ol>
+        <p class="why">เฉลย: 0.00529/(0.00529+0.02057) (ดูหัวข้อ 6.4)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">จากตาราง weather P(rainy | Yes) เท่ากับเท่าไร</p>
+        <ol class="opts"><li>2/5</li><li>3/9</li><li>2/9</li><li>4/9</li></ol>
+        <p class="why">เฉลย: แถว 4, 5, 10 (ดูข้อทบทวน บทที่ 6)</p>
+      </li>
+      <li data-ans="3" data-lv="วิเคราะห์">
+        <p class="q">วัน outlook = overcast ถ้าไม่ทำ smoothing ผลคูณของคลาส No จะเป็นอย่างไร</p>
+        <ol class="opts"><li>สูงกว่า Yes เสมอ</li><li>เท่ากับ 5/14</li><li>เป็น 0 เพราะไม่เคยมี overcast ในคลาส No</li><li>ไม่สามารถคำนวณได้เลยทั้งสองคลาส</li></ol>
+        <p class="why">เฉลย: P(overcast|No) = 0/5 (ดูหัวข้อ 6.4)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">Laplace smoothing: Outlook มี 3 ค่า คลาส No มี 5 แถว ไม่เคยเห็น overcast P(overcast | No) เป็นเท่าไร</p>
+        <ol class="opts"><li>1/8</li><li>0</li><li>1/5</li><li>1/3</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “1/8” (0+1)/(5+3) (ดูหัวข้อ 6.4)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">ข้อมูล Iris ที่ feature เป็นความยาวกลีบ (ซม.) ควรใช้ Naive Bayes แบบใด</p>
+        <ol class="opts"><li>Gaussian</li><li>Multinomial</li><li>Bernoulli</li><li>Categorical</li></ol>
+        <p class="why">เฉลย: feature เป็นตัวเลขต่อเนื่อง (ดูหัวข้อ 6.4)</p>
+      </li>
+      <li data-ans="4" data-lv="ประยุกต์">
+        <p class="q">จำแนกข่าวจากจำนวนครั้งที่แต่ละคำปรากฏ ควรใช้ Naive Bayes แบบใด</p>
+        <ol class="opts"><li>Gaussian</li><li>Bernoulli เท่านั้น</li><li>Ridge</li><li>Multinomial</li></ol>
+        <p class="why">เฉลย: นับคำ (ดูหัวข้อ 6.4)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">ข้อใดเป็นจุดอ่อนของ Naive Bayes</p>
+        <ol class="opts"><li>ฝึกช้ามากเมื่อข้อมูลมาก</li><li>ใช้กับข้อความไม่ได้</li><li>ต้องการข้อมูลฝึกหลายล้านแถว</li><li>ความน่าจะเป็นที่ได้มักมั่นใจเกินจริงเพราะ feature มักไม่อิสระจริง</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ความน่าจะเป็นที่ได้มักมั่นใจเกินจริงเพราะ feature มักไม่อิสระจริง” (ดูหัวข้อ 6.4)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">อธิบายความต่างของ MLE และ MAP พร้อมตัวอย่างการโยนเหรียญ และอธิบายว่าเกี่ยวกับ regularization อย่างไร</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>MLE: maximize P(D|θ) → 7/10 = 0.7</li><li>MAP: maximize P(D|θ)P(θ) → (7+1)/(10+2) ≈ 0.667</li><li>prior ดึงเข้าหาความเชื่อเดิม มีผลมากเมื่อข้อมูลน้อย</li><li>Gaussian prior → Ridge, Laplace prior → Lasso, Dirichlet → Laplace smoothing</li></ul></details></li>
+      <li><p class="q">ใช้ Naive Bayes ทำนายวัน sunny, cool, high, windy = true จากข้อมูล weather แสดงวิธีทำ</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>P(Yes) = 9/14, P(No) = 5/14</li><li>คูณ likelihood: Yes = 9/14 × 2/9 × 3/9 × 3/9 × 3/9 ≈ 0.00529</li><li>No = 5/14 × 3/5 × 1/5 × 4/5 × 3/5 ≈ 0.02057</li><li>ทาย No; normalize P(Yes) ≈ 0.205</li><li>กล่าวถึง Laplace smoothing ถ้ามีค่าที่นับได้ 0</li></ul></details></li>
+    </ol>
+  </div>
+</section>

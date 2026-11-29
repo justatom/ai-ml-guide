@@ -1,0 +1,194 @@
+<article class="chapter" id="ch15" data-num="15" data-title="จริยธรรม ความเป็นธรรม และกฎหมาย AI" data-desc="อคติเข้ามาในโมเดลได้ทุกขั้น นิยามความเป็นธรรมที่ขัดกันเอง แนวปฏิบัติที่ดี และสถานะกฎหมาย AI ของ EU และไทยล่าสุด">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 15</p>
+    <h1>จริยธรรม ความเป็นธรรม และกฎหมาย AI</h1>
+    <p class="ch-lede">โมเดลที่แม่นยำไม่ได้แปลว่าใช้งานได้อย่างเหมาะสม Cornell CS 4780 และ Princeton COS 324 จึงสอนเรื่องนี้เป็นส่วนหนึ่งของ ML ไม่ใช่วิชาแยก บทนี้ตอบว่าอคติเข้ามาตรงไหน วัดความเป็นธรรมอย่างไร และกฎหมายล่าสุดว่าอย่างไร</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>ชี้จุดที่อคติเข้าสู่ระบบ ML ได้ทุกขั้นตอน</li>
+      <li>คำนวณและเปรียบเทียบ Demographic parity, Equal opportunity, Equalized odds และ Predictive parity</li>
+      <li>อธิบายว่าทำไมไม่มีนิยามความเป็นธรรมเดียวที่ใช้ได้ทุกกรณี</li>
+      <li>บอกแนวปฏิบัติที่ดี เช่น model card และการให้มนุษย์ตรวจทาน</li>
+      <li>บอกสถานะ EU AI Act, PDPA และแนวทางด้าน AI ของไทย ณ ปลายปี 2569</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch15-1">
+    <h2><span class="sec-no">15.1</span> คำถามที่ต้องถามทุกโปรเจกต์</h2>
+    <ul>
+      <li>ข้อมูลมาจากใคร และใครไม่มีตัวแทนในข้อมูล</li>
+      <li>ความผิดพลาดกระทบใคร แบบไหน หนักแค่ไหน</li>
+      <li>เรามีสิทธิ์ใช้ข้อมูลนี้หรือไม่ ได้รับความยินยอมหรือมีฐานทางกฎหมายหรือไม่</li>
+      <li>ผู้ได้รับผลกระทบรู้หรือไม่ว่ามี AI ตัดสิน และอุทธรณ์ได้หรือไม่</li>
+      <li>โมเดลถูกใช้เกินขอบเขตที่ประเมินไว้หรือไม่</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch15-2">
+    <h2><span class="sec-no">15.2</span> อคติเข้ามาได้ทุกขั้น</h2>
+    <figure class="fig">
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="c15-f1-t">
+        <title id="c15-f1-t">วงจรชีวิตระบบ ML หกขั้น แต่ละขั้นมีจุดที่อคติเข้าได้ และวนกลับเป็น feedback loop</title>
+        <defs><marker id="c15-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker></defs>
+        <g class="f-a-soft s-a" stroke-width="1.5"><rect x="10" y="60" width="92" height="60" rx="10"/><rect x="116" y="60" width="92" height="60" rx="10"/><rect x="222" y="60" width="92" height="60" rx="10"/><rect x="328" y="60" width="92" height="60" rx="10"/><rect x="434" y="60" width="92" height="60" rx="10"/><rect x="540" y="60" width="92" height="60" rx="10"/></g>
+        <g class="t" font-size="13" text-anchor="middle" font-weight="700"><text x="56" y="95">ตั้งโจทย์</text><text x="162" y="95">เก็บข้อมูล</text><text x="268" y="95">สร้าง label</text><text x="374" y="95">ฝึกโมเดล</text><text x="480" y="95">นำไปใช้</text><text x="586" y="95">หลังใช้งาน</text></g>
+        <g class="s-ink" stroke-width="1.5" marker-end="url(#c15-arr)"><line x1="103" y1="90" x2="113" y2="90"/><line x1="209" y1="90" x2="219" y2="90"/><line x1="315" y1="90" x2="325" y2="90"/><line x1="421" y1="90" x2="431" y2="90"/><line x1="527" y1="90" x2="537" y2="90"/></g>
+        <path d="M586,124 C586,200 56,200 56,126" class="f-none s-e" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#c15-arr)"/>
+        <text x="320" y="216" class="t-e" font-size="13" text-anchor="middle">feedback loop: ผลการตัดสินใจกลายเป็นข้อมูลฝึกรอบถัดไป</text>
+        <g class="t-m" font-size="11" text-anchor="middle"><text x="56" y="45">ตัวชี้วัดผิดเป้า</text><text x="162" y="45">บางกลุ่มน้อยไป</text><text x="268" y="45">label มีอคติเดิม</text><text x="374" y="45">proxy variable</text><text x="480" y="45">ใช้ผิดประชากร</text><text x="586" y="45">ตอกย้ำอคติ</text></g>
+      </svg>
+      <figcaption><b>ภาพ 15.1</b> ข้อความเหนือกล่องคือตัวอย่างปัญหาของแต่ละขั้น เส้นประคือวงจรย้อนกลับที่ทำให้อคติเล็ก ๆ ขยายตัว</figcaption>
+    </figure>
+    <div class="tbl"><table><thead><tr><th>ขั้นตอน</th><th>ตัวอย่างปัญหา</th></tr></thead><tbody>
+      <tr><td>ตั้งโจทย์</td><td>ใช้ “ค่าใช้จ่ายรักษาพยาบาลในอดีต” แทน “ความต้องการการรักษา” กลุ่มที่เข้าถึงการรักษาน้อยจึงถูกมองว่าป่วยน้อย</td></tr>
+      <tr><td>เก็บข้อมูล</td><td>ภาพใบหน้าส่วนใหญ่เป็นคนผิวสีอ่อน ระบบจดจำใบหน้าพลาดกับคนผิวเข้มมากกว่า</td></tr>
+      <tr><td>สร้าง label</td><td>ใช้ “ถูกจับกุม” แทน “ก่ออาชญากรรม” ซึ่งสะท้อนว่าตำรวจลาดตระเวนที่ไหนบ่อย</td></tr>
+      <tr><td>ฝึกโมเดล</td><td>เน้นค่าเฉลี่ยรวมจนละเลยกลุ่มเล็ก; ใช้ <b>proxy variable</b> เช่น รหัสไปรษณีย์ที่สัมพันธ์กับเชื้อชาติหรือรายได้</td></tr>
+      <tr><td>นำไปใช้</td><td>โมเดลฝึกจากโรงพยาบาลในเมือง นำไปใช้กับชนบทที่ประชากรต่างกัน</td></tr>
+      <tr><td>หลังใช้งาน</td><td>ระบบตำรวจเชิงพยากรณ์ส่งตำรวจไปย่านเดิม จับได้มากขึ้น ข้อมูลยิ่งบอกให้ไปย่านเดิม</td></tr>
+    </tbody></table></div>
+    <aside class="box myth"><p class="box-label">ความเชื่อผิด</p><p><b>เชื่อกันว่า:</b> ลบคอลัมน์เพศและเชื้อชาติออก โมเดลก็ยุติธรรมแล้ว <b>ความจริง:</b> feature อื่นทำหน้าที่แทนได้ (ชื่อ รหัสไปรษณีย์ โรงเรียนที่จบ) และการลบออกยังทำให้ตรวจไม่ได้ว่าโมเดลปฏิบัติต่อแต่ละกลุ่มต่างกันหรือไม่</p></aside>
+  </section>
+
+  <section class="sec" id="ch15-3">
+    <h2><span class="sec-no">15.3</span> นิยามความเป็นธรรม</h2>
+    <div class="tbl"><table><thead><tr><th>นิยาม</th><th>ต้องการให้สิ่งนี้ใกล้เคียงกันระหว่างกลุ่ม</th><th>ความหมาย</th></tr></thead><tbody>
+      <tr><td>Demographic parity</td><td>อัตราที่ถูกทำนายเป็นบวก (ได้รับเลือก)</td><td>ทุกกลุ่มได้รับเลือกในสัดส่วนเท่ากัน</td></tr>
+      <tr><td>Equal opportunity</td><td>True Positive Rate</td><td>คนที่มีคุณสมบัติจริงได้รับเลือกในอัตราเท่ากัน</td></tr>
+      <tr><td>Equalized odds</td><td>TPR และ FPR</td><td>ทั้งโอกาสได้รับเลือกเมื่อสมควร และถูกเลือกผิดเมื่อไม่สมควร เท่ากัน</td></tr>
+      <tr><td>Predictive parity</td><td>Precision</td><td>คนที่ถูกเลือก มีคุณสมบัติจริงในสัดส่วนเท่ากัน</td></tr>
+    </tbody></table></div>
+    <p><b>Calibration</b> เป็นอีกแนวคิด: กลุ่มที่ได้คะแนนความเสี่ยงเท่ากันควรเกิดผลจริงในอัตราเท่ากัน (คะแนน 70% ควรเกิดจริงราว 70% ในทุกกลุ่ม) ไม่ใช่คำเดียวกับ predictive parity</p>
+    <h3>ตัวอย่างคำนวณ</h3>
+    <p>โมเดลคัดเลือกผู้สมัคร กลุ่ม A (TP 40, FP 10, FN 10, TN 40) กลุ่ม B (TP 20, FP 5, FN 30, TN 45) กลุ่มละ 100 คน</p>
+    <div class="tbl"><table><thead><tr><th>Metric</th><th>สูตร</th><th>A</th><th>B</th></tr></thead><tbody>
+      <tr><td>อัตราถูกเลือก</td><td>(TP+FP)/ทั้งหมด</td><td>50%</td><td>25%</td></tr>
+      <tr><td>TPR</td><td>TP/(TP+FN)</td><td>80%</td><td>40%</td></tr>
+      <tr><td>FPR</td><td>FP/(FP+TN)</td><td>20%</td><td>10%</td></tr>
+      <tr><td>Precision</td><td>TP/(TP+FP)</td><td>80%</td><td>80%</td></tr>
+    </tbody></table></div>
+    <figure class="fig">
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="c15-f2-t">
+        <title id="c15-f2-t">กราฟแท่งเปรียบเทียบสี่ metric ระหว่างกลุ่ม A และ B</title>
+        <line x1="60" y1="190" x2="620" y2="190" class="s-ink"/>
+        <g class="t-m" font-size="11" text-anchor="end"><text x="54" y="194">0</text><text x="54" y="114">50%</text><text x="54" y="34">100%</text></g>
+        <line x1="60" y1="30" x2="620" y2="30" class="s-line" stroke-dasharray="3 4"/><line x1="60" y1="110" x2="620" y2="110" class="s-line" stroke-dasharray="3 4"/>
+        <rect x="90" y="110" width="45" height="80" class="f-a"/><rect x="138" y="150" width="45" height="40" class="f-b"/>
+        <rect x="230" y="62" width="45" height="128" class="f-a"/><rect x="278" y="126" width="45" height="64" class="f-b"/>
+        <rect x="370" y="158" width="45" height="32" class="f-a"/><rect x="418" y="174" width="45" height="16" class="f-b"/>
+        <rect x="510" y="62" width="45" height="128" class="f-a"/><rect x="558" y="62" width="45" height="128" class="f-b"/>
+        <g class="t" font-size="13" text-anchor="middle"><text x="136" y="210">อัตราถูกเลือก</text><text x="276" y="210">TPR</text><text x="416" y="210">FPR</text><text x="556" y="210">Precision</text></g>
+        <text x="556" y="54" class="t-c" font-size="12" text-anchor="middle" font-weight="700">เท่ากัน</text>
+        <rect x="420" y="10" width="14" height="12" class="f-a"/><text x="440" y="21" class="t" font-size="12">กลุ่ม A</text>
+        <rect x="510" y="10" width="14" height="12" class="f-b"/><text x="530" y="21" class="t" font-size="12">กลุ่ม B</text>
+      </svg>
+      <figcaption><b>ภาพ 15.2</b> Precision เท่ากันพอดี (ผ่าน predictive parity) แต่อัตราถูกเลือกและ TPR ของ B เป็นครึ่งหนึ่งของ A คนที่มีคุณสมบัติจริงในกลุ่ม B ได้รับเลือกเพียง 40%</figcaption>
+    </figure>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p>จะสรุปว่ายุติธรรมจาก metric เดียวไม่ได้ และเมื่ออัตราฐาน (สัดส่วนผู้มีคุณสมบัติจริง) ของแต่ละกลุ่มต่างกัน ทฤษฎีพิสูจน์ว่า <b>ทำให้ calibration กับอัตราความผิดพลาด (FPR, FNR) เท่ากันพร้อมกันไม่ได้</b> ยกเว้นโมเดลสมบูรณ์ (Kleinberg et al., 2017; Chouldechova, 2017) ต้องเลือกนิยามตามบริบทและผลกระทบ</p></aside>
+    <p>Demographic parity ก็อาจไม่เหมาะเมื่อสัดส่วนผู้มีคุณสมบัติต่างกัน ตัวอย่างใน Google ML Crash Course: ผู้สมัคร 100 คน (กลุ่มใหญ่ 80 กลุ่มเล็ก 20) รับกลุ่มละ 20% เท่ากัน แต่ผู้มีคุณสมบัติในกลุ่มใหญ่ได้รับเลือก 16 จาก 35 (46%) กลุ่มเล็กได้ 4 จาก 15 (27%)</p>
+  </section>
+
+  <section class="sec" id="ch15-4">
+    <h2><span class="sec-no">15.4</span> แนวปฏิบัติที่ดี</h2>
+    <ol class="steps">
+      <li><b>รายงานผลแยกกลุ่มย่อย</b> เมื่อเหมาะสมและชอบด้วยกฎหมาย ไม่ใช่แค่ค่าเฉลี่ยรวม</li>
+      <li><b>ตรวจจำนวนข้อมูลและความไม่แน่นอน</b> ของแต่ละกลุ่ม กลุ่มเล็กอาจมีผลแกว่งมาก</li>
+      <li><b>จัดทำเอกสาร</b> Datasheets for Datasets (ข้อมูลมาจากไหน เก็บอย่างไร ข้อจำกัด) และ Model Cards (ใช้ทำอะไร ไม่ควรใช้ทำอะไร ผลแยกกลุ่ม)</li>
+      <li><b>กำหนดขอบเขตการใช้งาน</b> และห้ามใช้นอกขอบเขต</li>
+      <li><b>ให้มนุษย์ตรวจทาน</b> การตัดสินใจที่กระทบสิทธิ เช่น สินเชื่อ การจ้างงาน การรักษา</li>
+      <li><b>ประเมินความเป็นส่วนตัวและความปลอดภัย</b> เช่น DPIA ตาม PDPA</li>
+      <li><b>ติดตามผลหลังใช้งาน</b> ตรวจ drift และผลกระทบจริงอย่างต่อเนื่อง</li>
+    </ol>
+    <p>เครื่องมือช่วยวัดและลดความไม่เป็นธรรม เช่น <a href="https://fairlearn.org/">Fairlearn</a> (Python)</p>
+  </section>
+
+  <section class="sec" id="ch15-5">
+    <h2><span class="sec-no">15.5</span> กฎหมายและข้อกำกับ (ตรวจสอบเมื่อ 29 พ.ย. 2569)</h2>
+    <p><i>ข้อมูลนี้เพื่อการศึกษา ไม่ใช่คำแนะนำทางกฎหมาย กฎหมายด้านนี้เปลี่ยนเร็ว ควรตรวจแหล่งทางการก่อนใช้งานจริง</i></p>
+    <h3>EU AI Act</h3>
+    <p>ใช้แนวทางตามระดับความเสี่ยง: ห้ามใช้ (เช่น social scoring) · ความเสี่ยงสูง (เช่น การจ้างงาน การศึกษา สินเชื่อ) · ต้องโปร่งใส (เช่น แชตบอต deepfake) · ความเสี่ยงต่ำ</p>
+    <ol class="timeline">
+      <li><span class="tl-year">1 ส.ค. 2024</span><div>กฎหมายมีผลใช้บังคับ</div></li>
+      <li><span class="tl-year">2 ก.พ. 2025</span><div>ข้อห้าม (prohibited practices) และหน้าที่ด้าน AI literacy เริ่มใช้</div></li>
+      <li><span class="tl-year">2 ส.ค. 2025</span><div>หน้าที่ของผู้ให้บริการโมเดล AI อเนกประสงค์ (general-purpose AI) เริ่มใช้</div></li>
+      <li><span class="tl-year">ก.ค. 2026</span><div><b>Digital Omnibus on AI</b> ผ่านการรับรองและมีผลใช้บังคับ แก้ไขกำหนดการของระบบความเสี่ยงสูง</div></li>
+      <li><span class="tl-year">2 ส.ค. 2026</span><div>บทบัญญัติส่วนใหญ่และการบังคับใช้เริ่ม รวมหน้าที่ความโปร่งใส (Article 50) โดยระบบที่ออกสู่ตลาดก่อนวันนี้มีเวลาถึง 2 ธ.ค. 2026</div></li>
+      <li><span class="tl-year">2 ธ.ค. 2027</span><div>หน้าที่ของระบบความเสี่ยงสูงแบบ stand-alone (Annex III)</div></li>
+      <li><span class="tl-year">2 ส.ค. 2028</span><div>ระบบความเสี่ยงสูงที่ฝังในผลิตภัณฑ์ภายใต้กฎหมายความปลอดภัยรายสาขา (Annex I)</div></li>
+    </ol>
+    <aside class="box update"><p class="box-label">อัปเดตจากเอกสารเดิม</p>
+      <p><b>เอกสารเดิม:</b> ระบุการเลื่อนกำหนดระบบความเสี่ยงสูงไว้แล้ว แต่ไม่ได้บอกว่าเลื่อนด้วยกฎหมายใด</p>
+      <p><b>ข้อมูลปัจจุบัน:</b> การเลื่อนมาจาก Digital Omnibus on AI ซึ่งคณะมนตรีสหภาพยุโรปให้ความเห็นชอบขั้นสุดท้ายกลางปี 2026 และมีผลใช้บังคับเดือนกรกฎาคม 2026 แหล่งที่ยังระบุว่าระบบความเสี่ยงสูงทั้งหมดเริ่ม ส.ค. 2026 จึงล้าสมัย</p></aside>
+    <h3>ประเทศไทย</h3>
+    <div class="tbl"><table><thead><tr><th>เรื่อง</th><th>สถานะ</th></tr></thead><tbody>
+      <tr><td>พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) พ.ศ. 2562</td><td>บังคับใช้เต็มรูปแบบตั้งแต่ 1 มิ.ย. 2565 (2022) ใช้กับข้อมูลส่วนบุคคลในระบบ AI อยู่แล้ว</td></tr>
+      <tr><td>แนวปฏิบัติการคุ้มครองข้อมูลส่วนบุคคลในการพัฒนาและใช้ AI ของ สคส.</td><td>ฉบับ 1.0 เผยแพร่ 7 ต.ค. 2569 (2026) หลังรับฟังความเห็นต้นปี เป็นแนวทาง ไม่มีผลผูกพันทางกฎหมาย แต่สะท้อนการตีความ PDPA ของหน่วยงานกำกับ เช่น prompt, embedding และ log อาจเป็นข้อมูลส่วนบุคคล</td></tr>
+      <tr><td>ร่างพระราชบัญญัติปัญญาประดิษฐ์ (ETDA)</td><td>เผยแพร่ร่างใหม่เดือนกรกฎาคม 2569 รับฟังความเห็นถึง 14 ส.ค. 2569 ใช้แนวทางตามระดับความเสี่ยงคล้าย EU ณ ปลาย พ.ย. 2569 ยังเป็นร่าง ยังไม่มีกฎหมาย AI ฉบับรวมที่บังคับใช้</td></tr>
+    </tbody></table></div>
+    <aside class="box update"><p class="box-label">อัปเดตจากเอกสารเดิม</p>
+      <p><b>เอกสารเดิม:</b> แนวปฏิบัติของ สคส. “ออก ต.ค. 2026 ประกาศในราชกิจจานุเบกษา 2 พ.ย. 2026” และร่างกฎหมาย AI “อยู่ระหว่างรับฟังความเห็น ณ ก.ค. 2026”</p>
+      <p><b>ข้อมูลปัจจุบัน:</b> ยืนยันได้ว่าแนวปฏิบัติฉบับ 1.0 เผยแพร่ 7 ต.ค. 2026 แต่ยังหาแหล่งยืนยันวันที่ลงราชกิจจานุเบกษาไม่พบ จึงตัดออก ส่วนการรับฟังความเห็นร่างกฎหมาย AI ปิดไปแล้วเมื่อ 14 ส.ค. 2026 ขั้นต่อไปคือ ETDA ปรับร่างและเสนอตามกระบวนการนิติบัญญัติ</p></aside>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>แม่นยำ ≠ เหมาะสม ต้องถามว่าข้อมูลมาจากใคร ความผิดพลาดกระทบใคร มีสิทธิ์ใช้และอุทธรณ์ได้หรือไม่</li>
+      <li>อคติเข้าได้ทุกขั้น: โจทย์ ข้อมูล label (ถูกจับ ≠ ก่ออาชญากรรม) proxy variable การใช้ผิดประชากร feedback loop</li>
+      <li>ลบคอลัมน์อ่อนไหวอย่างเดียวไม่พอ เพราะมี proxy</li>
+      <li>Demographic parity = อัตราถูกเลือก; Equal opportunity = TPR; Equalized odds = TPR + FPR; Predictive parity = Precision</li>
+      <li>ตัวอย่าง: Precision 80% เท่ากัน แต่ TPR 80% vs 40% → metric เดียวสรุปไม่ได้</li>
+      <li>อัตราฐานต่างกัน → calibration กับอัตราผิดพลาดเท่ากันพร้อมกันไม่ได้</li>
+      <li>แนวปฏิบัติ: ผลแยกกลุ่ม, datasheet/model card, ขอบเขตใช้งาน, มนุษย์ตรวจทาน, ติดตามผล</li>
+      <li>EU AI Act: high-risk Annex III → 2 ธ.ค. 2027, Annex I → 2 ส.ค. 2028; ไทย: PDPA บังคับ 2022, แนวปฏิบัติ AI ของ สคส. 7 ต.ค. 2026 (ไม่ผูกพัน), ร่าง พ.ร.บ. AI ยังไม่บังคับใช้</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>ธนาคารใช้ “รหัสไปรษณีย์” ในโมเดลสินเชื่อ ทั้งที่ไม่ได้ใช้เชื้อชาติ อาจเป็นปัญหาอย่างไร</p>
+        <details><summary>ดูเฉลย</summary><p>รหัสไปรษณีย์อาจเป็น proxy ของเชื้อชาติหรือฐานะ ทำให้ผลยังเลือกปฏิบัติทางอ้อม</p></details></li>
+      <li><p>กลุ่ม C: TP 30, FN 20 · กลุ่ม D: TP 45, FN 5 ผ่าน equal opportunity หรือไม่</p>
+        <details><summary>ดูเฉลย</summary><p>ไม่ผ่าน TPR ของ C = 30/50 = 60% ของ D = 45/50 = 90%</p></details></li>
+      <li><p>Precision เท่ากันทุกกลุ่ม แปลว่ายุติธรรมหรือไม่</p>
+        <details><summary>ดูเฉลย</summary><p>ไม่จำเป็น อัตราถูกเลือกและ TPR อาจต่างกันมาก ต้องดูหลาย metric ตามบริบท</p></details></li>
+      <li><p>Model card มีไว้ทำอะไร</p>
+        <details><summary>ดูเฉลย</summary><p>บันทึกว่าโมเดลสร้างเพื่ออะไร ไม่ควรใช้กับอะไร ข้อมูลที่ใช้ ผลการประเมินแยกกลุ่ม และข้อจำกัด</p></details></li>
+      <li><p>ณ ปลายปี 2569 ไทยมีกฎหมาย AI ฉบับรวมที่บังคับใช้แล้วหรือไม่ แล้วกฎหมายใดใช้กับข้อมูลในระบบ AI</p>
+        <details><summary>ดูเฉลย</summary><p>ยังไม่มี (ร่างของ ETDA ยังไม่ผ่าน) แต่ PDPA ใช้บังคับกับข้อมูลส่วนบุคคลในระบบ AI อยู่แล้ว</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>Proxy variable</dt><dd>feature ที่สัมพันธ์กับลักษณะอ่อนไหวจนทำหน้าที่แทนได้</dd>
+      <dt>Demographic parity</dt><dd>อัตราได้รับเลือกเท่ากันทุกกลุ่ม</dd>
+      <dt>Equal opportunity</dt><dd>TPR เท่ากันทุกกลุ่ม</dd>
+      <dt>Equalized odds</dt><dd>TPR และ FPR เท่ากันทุกกลุ่ม</dd>
+      <dt>Calibration</dt><dd>คะแนนความเสี่ยงตรงกับอัตราที่เกิดจริงในทุกกลุ่ม</dd>
+      <dt>Model card</dt><dd>เอกสารสรุปการใช้งาน ผลประเมิน และข้อจำกัดของโมเดล</dd>
+      <dt>Feedback loop</dt><dd>ผลจากโมเดลย้อนกลับมาเป็นข้อมูลฝึก ตอกย้ำแนวโน้มเดิม</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>Fairlearn. (n.d.). <i>Common fairness metrics</i>. <a href="https://fairlearn.org/main/user_guide/assessment/common_fairness_metrics.html">https://fairlearn.org/main/user_guide/assessment/common_fairness_metrics.html</a></li>
+      <li>Google. (n.d.). <i>Fairness: Demographic parity</i>. Machine Learning Crash Course. <a href="https://developers.google.com/machine-learning/crash-course/fairness/demographic-parity">https://developers.google.com/machine-learning/crash-course/fairness/demographic-parity</a></li>
+      <li>Gebru, T., et al. (2021). Datasheets for datasets. <i>Communications of the ACM, 64</i>(12), 86–92. <a href="https://cacm.acm.org/research/datasheets-for-datasets/">https://cacm.acm.org/research/datasheets-for-datasets/</a></li>
+      <li>Mitchell, M., et al. (2019). Model cards for model reporting. <i>FAT* '19</i>, 220–229.</li>
+      <li>Kleinberg, J., Mullainathan, S., &amp; Raghavan, M. (2017). Inherent trade-offs in the fair determination of risk scores. <i>ITCS</i>.</li>
+      <li>Obermeyer, Z., Powers, B., Vogeli, C., &amp; Mullainathan, S. (2019). Dissecting racial bias in an algorithm used to manage the health of populations. <i>Science, 366</i>(6464), 447–453.</li>
+      <li>European Commission. (2026). <i>AI Act Service Desk: Timeline for the implementation of the EU AI Act</i>. <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act">https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act</a></li>
+      <li>Lewis Silkin. (2026, July 9). <i>Council of the EU gives AI Omnibus final green light</i>. <a href="https://lewissilkin.com/insights/2026/07/09/council-of-the-eu-gives-ai-omnibus-final-green-light-102nbb1">https://lewissilkin.com/insights/2026/07/09/council-of-the-eu-gives-ai-omnibus-final-green-light-102nbb1</a></li>
+      <li>Tilleke &amp; Gibbins. (2026). <i>Thailand issues personal data protection guidelines for AI systems</i>. <a href="https://www.tilleke.com/insights/thailand-issues-personal-data-protection-guidelines-for-ai-systems">https://www.tilleke.com/insights/thailand-issues-personal-data-protection-guidelines-for-ai-systems</a></li>
+      <li>Baker McKenzie. (2026, July). <i>Thailand: Draft AI Act — seven key implications</i>. <a href="https://www.bakermckenzie.com/en/insight/publications/2026/07/thailand-draft-ai-act--seven-key-implications">https://www.bakermckenzie.com/en/insight/publications/2026/07/thailand-draft-ai-act--seven-key-implications</a></li>
+    </ol>
+  </section>
+</article>

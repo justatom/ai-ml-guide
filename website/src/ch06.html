@@ -1,0 +1,183 @@
+<article class="chapter" id="ch6" data-num="6" data-title="ความน่าจะเป็นในการเรียนรู้: MLE, MAP และ Naive Bayes" data-desc="เลือกพารามิเตอร์ที่อธิบายข้อมูลได้ดีที่สุด ใส่ความเชื่อก่อนหน้า และจำแนกประเภทด้วยการนับแบบ Naive Bayes">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 6</p>
+    <h1>ความน่าจะเป็นในการเรียนรู้: MLE, MAP และ Naive Bayes</h1>
+    <p class="ch-lede">บทนี้มองการเรียนรู้เป็นการ “เดาพารามิเตอร์จากหลักฐาน” แนวคิดนี้อธิบายได้ว่าทำไม squared loss, cross-entropy, regularization และ Laplace smoothing จริง ๆ แล้วเป็นเรื่องเดียวกัน แล้วนำไปใช้กับ Naive Bayes ที่เรียนในคาบ</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>อธิบายและคำนวณ MLE และ MAP ของการโยนเหรียญ</li>
+      <li>เชื่อม MLE กับ loss และ MAP กับ regularization</li>
+      <li>คำนวณ Naive Bayes จากตารางนับด้วยมือ</li>
+      <li>อธิบายปัญหาความน่าจะเป็นเป็นศูนย์และแก้ด้วย Laplace smoothing</li>
+      <li>บอกได้ว่าเมื่อไรใช้ Gaussian, Multinomial หรือ Bernoulli Naive Bayes</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch6-1">
+    <h2><span class="sec-no">6.1</span> Maximum Likelihood Estimation (MLE)</h2>
+    <p>โยนเหรียญ 10 ครั้ง ออกหัว 7 ครั้ง เหรียญนี้มีโอกาสออกหัว θ เท่าไร</p>
+    <p><dfn>Likelihood</dfn> คือ “ถ้า θ เป็นค่านี้ โอกาสที่จะเห็นข้อมูลแบบที่เห็นจริงเท่าไร” สำหรับเหรียญ <span class="m"><var>L</var>(θ) = θ<sup>7</sup>(1 − θ)<sup>3</sup></span> <dfn>MLE</dfn> คือ θ ที่ทำให้ <var>L</var> สูงสุด หาอนุพันธ์แล้วได้</p>
+    <div class="eq">θ̂<sub>MLE</sub> = <span class="frac"><span>จำนวนหัว</span><span>จำนวนครั้ง</span></span> = <span class="frac"><span>7</span><span>10</span></span> = 0.7</div>
+    <figure class="fig">
+      <svg viewBox="0 0 640 250" role="img" aria-labelledby="c6-f1-t">
+        <title id="c6-f1-t">กราฟ likelihood ของเหรียญ สูงสุดที่ 0.7 และ posterior แบบ MAP สูงสุดที่ 0.667</title>
+        <line x1="60" y1="210" x2="600" y2="210" class="s-ink"/>
+        <g class="t-m" font-size="12" text-anchor="middle"><text x="60" y="228">0</text><text x="330" y="228">0.5</text><text x="600" y="228">1</text></g>
+        <text x="330" y="246" class="t" font-size="13" text-anchor="middle">θ (โอกาสออกหัว)</text>
+        <path d="M60,210 C250,210 330,170 420,60 C470,10 520,60 560,160 C580,205 595,210 600,210" class="f-none s-a" stroke-width="3"/>
+        <path d="M60,210 C220,210 300,160 380,80 C430,35 480,60 530,150 C560,205 590,210 600,210" class="f-none s-c" stroke-width="3" stroke-dasharray="7 4"/>
+        <line x1="438" y1="38" x2="438" y2="210" class="s-a" stroke-dasharray="3 3"/>
+        <line x1="420" y1="56" x2="420" y2="210" class="s-c" stroke-dasharray="3 3"/>
+        <text x="446" y="34" class="t-a" font-size="13">MLE 0.7</text>
+        <text x="405" y="200" class="t-c" font-size="13" text-anchor="end">MAP 0.667</text>
+        <line x1="330" y1="200" x2="330" y2="215" class="s-muted"/>
+      </svg>
+      <figcaption><b>ภาพ 6.1</b> เส้นทึบคือ likelihood จากข้อมูลอย่างเดียว เส้นประคือ posterior เมื่อใส่ prior Beta(2, 2) ที่เชื่อว่าเหรียญน่าจะยุติธรรม จุดสูงสุดถูกดึงเข้าหา 0.5 เล็กน้อย (รูปทรงวาดให้เห็นแนวคิด)</figcaption>
+    </figure>
+    <p>ในทางปฏิบัติเราหา <b>log-likelihood</b> แทน เพราะผลคูณของความน่าจะเป็นเล็ก ๆ หลายพันตัวจะเล็กจนคอมพิวเตอร์ปัดเป็นศูนย์ การ log เปลี่ยนผลคูณเป็นผลบวก และไม่เปลี่ยนตำแหน่งจุดสูงสุด</p>
+  </section>
+
+  <section class="sec" id="ch6-2">
+    <h2><span class="sec-no">6.2</span> Maximum A Posteriori (MAP)</h2>
+    <p>ถ้าโยนเหรียญ 2 ครั้งได้หัวทั้งคู่ MLE จะบอกว่า θ = 1 คือ “ออกหัวทุกครั้งตลอดไป” ซึ่งไม่สมเหตุผล <dfn>MAP</dfn> แก้โดยใส่ <dfn>prior</dfn> คือความเชื่อก่อนเห็นข้อมูล แล้วหาค่าที่ทำให้ <dfn>posterior</dfn> สูงสุด</p>
+    <div class="eq"><var>P</var>(θ | <var>D</var>) ∝ <var>P</var>(<var>D</var> | θ) · <var>P</var>(θ) &nbsp;&nbsp;&nbsp; (posterior ∝ likelihood × prior)</div>
+    <p>prior แบบ Beta(<var>a</var>, <var>b</var>) เทียบเท่า “ข้อมูลสมมติ” ที่เคยเห็นหัว <var>a</var> − 1 ครั้งและก้อย <var>b</var> − 1 ครั้ง เมื่อใช้ Beta(2, 2) จึงเหมือนบวกหัว 1 ก้อย 1 เข้าไป</p>
+    <div class="eq">θ̂<sub>MAP</sub> = <span class="frac"><span>7 + 1</span><span>10 + 2</span></span> = <span class="frac"><span>8</span><span>12</span></span> ≈ 0.667</div>
+    <p>ถ้ามีข้อมูลน้อย prior มีผลมาก ถ้ามีข้อมูลมาก (หัว 7,000 จาก 10,000) prior แทบไม่มีผล MAP ≈ MLE</p>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p>MLE ใช้ข้อมูลอย่างเดียว MAP ใช้ข้อมูล + prior MAP จึงทนข้อมูลน้อยได้ดีกว่า และเป็นที่มาของ regularization</p></aside>
+  </section>
+
+  <section class="sec" id="ch6-3">
+    <h2><span class="sec-no">6.3</span> ทุกอย่างเชื่อมกัน</h2>
+    <p>Cornell CS 4780 และ Columbia COMS 4771 ชี้ว่า loss และ regularization ที่ดูเหมือนตั้งขึ้นเอง จริง ๆ มาจากสมมติฐานความน่าจะเป็น</p>
+    <div class="tbl"><table><thead><tr><th>สมมติว่า…</th><th>MLE ให้ loss</th><th>prior ของน้ำหนัก</th><th>MAP ให้ regularization</th></tr></thead><tbody>
+      <tr><td>noise เป็น Gaussian</td><td>squared loss (Linear Regression)</td><td>Gaussian</td><td>Ridge (L2)</td></tr>
+      <tr><td>ผลเป็น Bernoulli (0/1)</td><td>cross-entropy (Logistic Regression)</td><td>Laplace</td><td>Lasso (L1)</td></tr>
+      <tr><td>นับหมวดหมู่ (Naive Bayes)</td><td>ความถี่สัมพัทธ์</td><td>Dirichlet</td><td>Laplace (add-one) smoothing</td></tr>
+    </tbody></table></div>
+    <p>อ่านแถวแรก: ถ้าเชื่อว่าค่าจริง = เส้นตรง + noise รูประฆัง การหาพารามิเตอร์ที่ likelihood สูงสุดได้ผลเหมือนลดผลรวม residual² พอดี และถ้าเชื่อเพิ่มว่าน้ำหนักน่าจะเล็ก (prior Gaussian ที่ศูนย์กลาง 0) จะได้ค่าปรับ λΣ<var>w</var>² ของ Ridge</p>
+    <aside class="box good"><p class="box-label">ควรรู้</p><p>Add-one smoothing ตรงกับ MAP เมื่อใช้ prior Dirichlet ที่ทุกพารามิเตอร์เท่ากับ 2 หรือตรงกับค่าเฉลี่ยของ posterior <span class="en">(posterior mean)</span> เมื่อใช้ Dirichlet(1, …, 1) สองแบบให้ตัวเลขเดียวกันแต่ prior ต่างกัน เวลาเขียนตอบควรระบุให้ชัดว่าหมายถึงแบบใด</p></aside>
+  </section>
+
+  <section class="sec" id="ch6-4">
+    <h2><span class="sec-no">6.4</span> Naive Bayes</h2>
+    <p>อยากรู้ว่าข้อมูล <var>x</var> = (<var>x</var><sub>1</sub>, …, <var>x<sub>d</sub></var>) น่าจะอยู่คลาส <var>C</var> ไหน ใช้ Bayes แล้ว <b>สมมติแบบ “ไร้เดียงสา”</b> ว่าเมื่อรู้คลาสแล้ว feature แต่ละตัวอิสระต่อกัน</p>
+    <div class="eq"><var>P</var>(<var>C</var> | <var>x</var>) ∝ <var>P</var>(<var>C</var>) · <var>P</var>(<var>x</var><sub>1</sub> | <var>C</var>) · <var>P</var>(<var>x</var><sub>2</sub> | <var>C</var>) ⋯ <var>P</var>(<var>x<sub>d</sub></var> | <var>C</var>)</div>
+    <p>ไม่ต้องหาร <var>P</var>(<var>x</var>) เพราะเท่ากันทุกคลาส เปรียบเทียบผลคูณแล้วเลือกคลาสที่มากที่สุดได้เลย</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 190" role="img" aria-labelledby="c6-f2-t">
+        <title id="c6-f2-t">โครงสร้าง Naive Bayes คลาสเป็นพ่อแม่ของทุก feature</title>
+        <defs><marker id="c6-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker></defs>
+        <circle cx="320" cy="45" r="32" class="f-a s-a"/><text x="320" y="51" class="t-paper" font-size="15" text-anchor="middle" font-weight="700">Play?</text>
+        <g class="f-panel s-line" stroke-width="1.5"><circle cx="110" cy="145" r="34"/><circle cx="250" cy="145" r="34"/><circle cx="390" cy="145" r="34"/><circle cx="530" cy="145" r="34"/></g>
+        <g class="t" font-size="13" text-anchor="middle"><text x="110" y="150">Outlook</text><text x="250" y="150">Temp</text><text x="390" y="150">Humidity</text><text x="530" y="150">Windy</text></g>
+        <g class="s-ink" stroke-width="1.8" marker-end="url(#c6-arr)"><line x1="296" y1="66" x2="138" y2="122"/><line x1="308" y1="74" x2="262" y2="114"/><line x1="332" y1="74" x2="378" y2="114"/><line x1="344" y1="66" x2="502" y2="122"/></g>
+      </svg>
+      <figcaption><b>ภาพ 6.2</b> Naive Bayes เป็น Bayesian network แบบง่ายที่สุด (บทที่ 13) ลูกศรออกจากคลาสไปทุก feature และไม่มีลูกศรระหว่าง feature คือสมมติว่าเมื่อรู้คลาสแล้ว feature ไม่เกี่ยวกัน</figcaption>
+    </figure>
+
+    <h3>ตัวอย่าง: ชุดข้อมูลสภาพอากาศ (Weather) 14 แถว</h3>
+    <p>ชุดนี้มาพร้อม Weka (<code>weather.nominal.arff</code>) และใช้ต่อในบทที่ 7</p>
+    <div class="tbl"><table><thead><tr><th>#</th><th>Outlook</th><th>Temp</th><th>Humidity</th><th>Windy</th><th>Play</th></tr></thead><tbody>
+      <tr><td>1</td><td>sunny</td><td>hot</td><td>high</td><td>false</td><td>no</td></tr>
+      <tr><td>2</td><td>sunny</td><td>hot</td><td>high</td><td>true</td><td>no</td></tr>
+      <tr><td>3</td><td>overcast</td><td>hot</td><td>high</td><td>false</td><td>yes</td></tr>
+      <tr><td>4</td><td>rainy</td><td>mild</td><td>high</td><td>false</td><td>yes</td></tr>
+      <tr><td>5</td><td>rainy</td><td>cool</td><td>normal</td><td>false</td><td>yes</td></tr>
+      <tr><td>6</td><td>rainy</td><td>cool</td><td>normal</td><td>true</td><td>no</td></tr>
+      <tr><td>7</td><td>overcast</td><td>cool</td><td>normal</td><td>true</td><td>yes</td></tr>
+      <tr><td>8</td><td>sunny</td><td>mild</td><td>high</td><td>false</td><td>no</td></tr>
+      <tr><td>9</td><td>sunny</td><td>cool</td><td>normal</td><td>false</td><td>yes</td></tr>
+      <tr><td>10</td><td>rainy</td><td>mild</td><td>normal</td><td>false</td><td>yes</td></tr>
+      <tr><td>11</td><td>sunny</td><td>mild</td><td>normal</td><td>true</td><td>yes</td></tr>
+      <tr><td>12</td><td>overcast</td><td>mild</td><td>high</td><td>true</td><td>yes</td></tr>
+      <tr><td>13</td><td>overcast</td><td>hot</td><td>normal</td><td>false</td><td>yes</td></tr>
+      <tr><td>14</td><td>rainy</td><td>mild</td><td>high</td><td>true</td><td>no</td></tr>
+    </tbody></table></div>
+    <p>คำถาม: วันที่ outlook = sunny, temp = cool, humidity = high, windy = true จะออกไปเล่นหรือไม่ นับจากตารางได้</p>
+    <div class="tbl"><table><thead><tr><th></th><th>Yes (9 วัน)</th><th>No (5 วัน)</th></tr></thead><tbody>
+      <tr><td>P(คลาส)</td><td>9/14</td><td>5/14</td></tr>
+      <tr><td>P(sunny | คลาส)</td><td>2/9</td><td>3/5</td></tr>
+      <tr><td>P(cool | คลาส)</td><td>3/9</td><td>1/5</td></tr>
+      <tr><td>P(high | คลาส)</td><td>3/9</td><td>4/5</td></tr>
+      <tr><td>P(windy = true | คลาส)</td><td>3/9</td><td>3/5</td></tr>
+      <tr><td><b>ผลคูณ</b></td><td><b>0.00529</b></td><td><b>0.02057</b></td></tr>
+    </tbody></table></div>
+    <p>No ชนะ ทำนายว่า <b>ไม่ไปเล่น</b> ถ้าต้องการความน่าจะเป็นจริง ให้ normalize: P(Yes | x) = 0.00529 / (0.00529 + 0.02057) ≈ <b>0.205</b> และ P(No | x) ≈ 0.795</p>
+
+    <h3>ปัญหาความน่าจะเป็นเป็นศูนย์</h3>
+    <p>ถ้าถามวัน outlook = overcast ใน 5 วันที่ No ไม่เคยมี overcast เลย P(overcast | No) = 0/5 = 0 ผลคูณของ No จึงเป็น 0 ทันที ไม่ว่าหลักฐานอื่นจะชี้ไปทาง No แค่ไหน คำเดียวที่ไม่เคยเห็นทำลายทั้งการคำนวณ</p>
+    <p><dfn>Laplace smoothing</dfn> (add-one) บวก 1 ให้ทุกช่องนับ และบวกจำนวนค่าที่เป็นไปได้ (<var>k</var>) ที่ตัวส่วน</p>
+    <div class="eq"><var>P</var>(<var>x<sub>j</sub></var> = <var>v</var> | <var>C</var>) = <span class="frac"><span>count(<var>v</var>, <var>C</var>) + 1</span><span>count(<var>C</var>) + <var>k</var></span></span></div>
+    <p>Outlook มี 3 ค่า ดังนั้น P(overcast | No) = (0 + 1)/(5 + 3) = 1/8 ตัวอย่างวัน overcast, hot, high, false เมื่อ smooth ทุก feature (prior ของคลาสใช้ 9/14, 5/14 เดิม) ได้ Yes ≈ 0.0155 No ≈ 0.0051 จึงทาย Yes ด้วยความน่าจะเป็นราว 0.75 แทนที่จะเป็น 1.00 แบบไม่ smooth</p>
+    <aside class="box update"><p class="box-label">อัปเดตจากเอกสารเดิม</p>
+      <p><b>เอกสารเดิม:</b> บอกเพียงว่า “แก้ด้วย Laplace smoothing” โดยไม่มีสูตรและตัวอย่าง</p>
+      <p><b>ข้อมูลปัจจุบัน:</b> เพิ่มสูตร ตัวอย่างคำนวณ และความเชื่อมโยงกับ MAP (หัวข้อ 6.3) ตัวเลขทุกค่าคำนวณซ้ำด้วยโปรแกรม ใน Weka ตัว NaiveBayes ทำ smoothing ให้อัตโนมัติสำหรับ feature หมวดหมู่</p></aside>
+
+    <h3>Naive Bayes แบบต่าง ๆ</h3>
+    <div class="tbl"><table><thead><tr><th>แบบ</th><th>ใช้กับ feature</th><th>ตัวอย่าง</th></tr></thead><tbody>
+      <tr><td>Categorical</td><td>หมวดหมู่ (นับความถี่)</td><td>ข้อมูลสภาพอากาศ</td></tr>
+      <tr><td>Gaussian</td><td>ตัวเลขต่อเนื่อง ประมาณแต่ละคลาสด้วยระฆังคว่ำ (ใช้ค่าเฉลี่ยและ SD ต่อคลาส)</td><td>Iris (ที่ใช้ในคาบ 16 ก.ย.)</td></tr>
+      <tr><td>Multinomial</td><td>จำนวนครั้งที่คำปรากฏ</td><td>คัดแยกข่าว กรองสแปม</td></tr>
+      <tr><td>Bernoulli</td><td>มี/ไม่มี (0/1)</td><td>มีคำว่า “ฟรี” หรือไม่</td></tr>
+    </tbody></table></div>
+    <p><b>ข้อดี:</b> ฝึกเร็วมาก (แค่นับ) ใช้ข้อมูลน้อยได้ ทำงานดีกับข้อความ <b>ข้อเสีย:</b> สมมติฐานอิสระมักไม่จริง เช่น “hot” กับ “high humidity” มักมาคู่กัน ทำให้ความน่าจะเป็นที่ได้มั่นใจเกินจริง (แต่ลำดับการจัดอันดับคลาสมักยังถูก)</p>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>MLE เลือก θ ที่ทำให้ข้อมูลที่เห็นมีโอกาสเกิดมากสุด: เหรียญ 7/10 → 0.7</li>
+      <li>MAP = likelihood × prior: Beta(2,2) → (7+1)/(10+2) ≈ 0.667 ถูกดึงเข้าหา 0.5</li>
+      <li>Gaussian noise → squared loss; Bernoulli → cross-entropy; Gaussian prior → Ridge; Laplace prior → Lasso</li>
+      <li>Naive Bayes: P(C|x) ∝ P(C)∏P(xᵢ|C) สมมติ feature อิสระเมื่อรู้คลาส</li>
+      <li>ตัวอย่าง weather: Yes 0.00529 vs No 0.02057 → ทาย No (P(Yes) ≈ 0.205)</li>
+      <li>ค่าที่ไม่เคยพบทำให้ผลคูณเป็น 0 → Laplace: (count+1)/(N+k)</li>
+      <li>Gaussian NB สำหรับตัวเลข, Multinomial สำหรับนับคำ, Bernoulli สำหรับ 0/1</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>โยนเหรียญ 20 ครั้งได้หัว 5 ครั้ง หา MLE และ MAP ด้วย prior Beta(2, 2)</p>
+        <details><summary>ดูเฉลย</summary><p>MLE = 5/20 = 0.25, MAP = (5+1)/(20+2) = 6/22 ≈ 0.273</p></details></li>
+      <li><p>จากตาราง weather จงหา P(rainy | Yes) และ P(rainy | No)</p>
+        <details><summary>ดูเฉลย</summary><p>rainy กับ Yes: แถว 4, 5, 10 = 3/9; rainy กับ No: แถว 6, 14 = 2/5</p></details></li>
+      <li><p>ทำไม Naive Bayes จึงเรียกว่า “naive”</p>
+        <details><summary>ดูเฉลย</summary><p>เพราะสมมติว่า feature ทุกตัวอิสระต่อกันเมื่อรู้คลาส ซึ่งในชีวิตจริงมักไม่จริง</p></details></li>
+      <li><p>feature “สีรถ” มี 5 ค่า คลาส A มี 20 แถว ไม่เคยพบสีม่วง หา P(ม่วง | A) แบบ Laplace</p>
+        <details><summary>ดูเฉลย</summary><p>(0 + 1)/(20 + 5) = 1/25 = 0.04</p></details></li>
+      <li><p>ข้อมูล Iris มี feature เป็นความยาวกลีบ (ซม.) ควรใช้ Naive Bayes แบบไหน</p>
+        <details><summary>ดูเฉลย</summary><p>Gaussian Naive Bayes เพราะ feature เป็นตัวเลขต่อเนื่อง</p></details></li>
+      <li><p>Ridge Regression ตรงกับ MAP ที่ใช้ prior แบบใด</p>
+        <details><summary>ดูเฉลย</summary><p>Gaussian prior ที่ศูนย์กลางศูนย์บนน้ำหนัก (ร่วมกับ Gaussian noise)</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>Likelihood</dt><dd>โอกาสที่จะเห็นข้อมูลที่เห็น เมื่อกำหนดค่าพารามิเตอร์</dd>
+      <dt>MLE</dt><dd>ค่าพารามิเตอร์ที่ทำให้ likelihood สูงสุด</dd>
+      <dt>Prior / Posterior</dt><dd>ความเชื่อก่อน / หลังเห็นข้อมูล</dd>
+      <dt>MAP</dt><dd>ค่าพารามิเตอร์ที่ทำให้ posterior สูงสุด</dd>
+      <dt>Conditional independence</dt><dd>สองตัวแปรอิสระกันเมื่อรู้ตัวแปรที่สาม</dd>
+      <dt>Laplace smoothing</dt><dd>บวก 1 ทุกช่องนับ กันความน่าจะเป็นเป็นศูนย์</dd>
+      <dt>Log-likelihood</dt><dd>log ของ likelihood เปลี่ยนผลคูณเป็นผลบวก</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>Weinberger, K. (2023). <i>Lecture 6: MLE and MAP; Lecture 7: Naive Bayes</i>. Cornell CS 4780. <a href="https://www.cs.cornell.edu/courses/cs4780/2023fa/">https://www.cs.cornell.edu/courses/cs4780/2023fa/</a></li>
+      <li>Hsu, D. (n.d.). <i>COMS 4771 Machine Learning</i>. Columbia University. <a href="https://www.cs.columbia.edu/~djhsu/ML/">https://www.cs.columbia.edu/~djhsu/ML/</a></li>
+      <li>scikit-learn developers. (2026). <i>Naive Bayes</i>. <a href="https://scikit-learn.org/stable/modules/naive_bayes.html">https://scikit-learn.org/stable/modules/naive_bayes.html</a></li>
+      <li>Murphy, K. P. (2022). <i>Probabilistic machine learning: An introduction</i>. MIT Press. <a href="https://probml.github.io/pml-book/book1.html">https://probml.github.io/pml-book/book1.html</a></li>
+    </ol>
+  </section>
+</article>

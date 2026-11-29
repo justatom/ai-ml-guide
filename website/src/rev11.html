@@ -1,0 +1,129 @@
+<section class="rev" id="rev11" data-ch="11" data-title="Neural Network, Representation Learning และ Transformer">
+  <h2>บทที่ 11 Neural Network, Representation Learning และ Transformer</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>นิวรอน</b> — z = Σwx + b แล้ว a = g(z); sigmoid ตัวเดียว = Logistic Regression</li>
+      <li><b>Activation</b> — ต้องไม่เชิงเส้น: ReLU (ซ่อน), sigmoid (สองคลาส), softmax (หลายคลาส)</li>
+      <li><b>Backprop</b> — chain rule ส่ง gradient ย้อน; sigmoid + CE → ∂L/∂z = p − y</li>
+      <li><b>ตัวอย่าง</b> — z 0.2 → p 0.550 loss 0.598 → อัปเดต → p 0.615 loss 0.485</li>
+      <li><b>Output layer</b> — regression: linear + MSE · สองคลาส: sigmoid + BCE · หลายคลาส: softmax + CE</li>
+      <li><b>ฝึก</b> — learning rate, mini-batch, Adam, scale, dropout, early stopping, weight decay</li>
+      <li><b>Representation learning</b> — โมเดลเรียน feature เอง ชั้นลึกจับแนวคิดซับซ้อนขึ้น</li>
+      <li><b>Embedding</b> — เวกเตอร์ที่ของคล้ายกันอยู่ใกล้กัน</li>
+      <li><b>Autoencoder / CNN</b> — x → z → x̂ / ฟิลเตอร์แชร์น้ำหนักทั้งภาพ</li>
+      <li><b>Transfer learning</b> — ใช้โมเดลที่ฝึกแล้วกับงานใหม่ ตรวจความเข้ากันของข้อมูล</li>
+      <li><b>Attention</b> — softmax(QKᵀ/√dₖ)V; ตัวอย่างน้ำหนัก 0.401, 0.198, 0.401 → (1.604, 1.599)</li>
+      <li><b>LLM</b> — Transformer = สถาปัตยกรรม; LLM ฝึกทายโทเค็นถัดไป; ต้นทุน attention โตกำลังสอง, hallucination</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th></th><th>ความหมาย</th></tr></thead><tbody>
+      <tr><td>Q (query)</td><td>สิ่งที่ตำแหน่งนี้มองหา</td></tr>
+      <tr><td>K (key)</td><td>ป้ายของแต่ละตำแหน่ง</td></tr>
+      <tr><td>V (value)</td><td>เนื้อหาที่ส่งต่อ</td></tr>
+      <tr><td>√dₖ</td><td>กัน softmax อิ่มตัว</td></tr>
+      <tr><td>Multi-head</td><td>attention หลายชุดขนานกัน</td></tr>
+      <tr><td>Positional info</td><td>บอกลำดับคำ</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>Transformer กับ LLM</b> — สถาปัตยกรรม vs โมเดลภาษาที่สร้างจากสถาปัตยกรรมนั้น</li>
+      <li><b>Attention weight กับคำอธิบาย</b> — น้ำหนัก attention ไม่ใช่คำอธิบายเหตุผลที่เชื่อถือได้ครบ</li>
+      <li><b>Autoencoder กับ PCA</b> — autoencoder ไม่เชิงเส้น PCA เชิงเส้น</li>
+      <li><b>Epoch กับ batch</b> — epoch = ผ่านข้อมูลครบรอบ batch = กลุ่มย่อยต่อการอัปเดต</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>Q–K–V = “คำถาม–ป้ายชื่อ–เนื้อหา” เหมือนค้นห้องสมุด</li>
+      <li>ไม่มี activation ไม่เชิงเส้น = ซ้อนกี่ชั้นก็แบน</li>
+      <li>ยาว 2 เท่า attention แพง 4 เท่า</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">นิวรอนเดียวที่ใช้ sigmoid เทียบเท่ากับโมเดลใด</p>
+        <ol class="opts"><li>Linear Regression</li><li>k-means</li><li>Decision stump</li><li>Logistic Regression</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Logistic Regression” (ดูหัวข้อ 11.1)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">ทำไม activation function ต้องไม่เชิงเส้น</p>
+        <ol class="opts"><li>ถ้าเชิงเส้นทั้งหมด ซ้อนกี่ชั้นก็ยุบเป็นฟังก์ชันเชิงเส้นเดียว</li><li>เพื่อให้ฝึกเร็วขึ้นเท่านั้น</li><li>เพื่อให้ผลเป็นบวกเสมอ</li><li>เพราะ GPU คำนวณเชิงเส้นไม่ได้</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ถ้าเชิงเส้นทั้งหมด ซ้อนกี่ชั้นก็ยุบเป็นฟังก์ชันเชิงเส้นเดียว” (ดูหัวข้อ 11.1)</p>
+      </li>
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">ReLU(z) คืออะไร</p>
+        <ol class="opts"><li>max(0, z)</li><li>1/(1+e⁻ᶻ)</li><li>tanh(z)</li><li>e^z / Σe^z</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “max(0, z)” (ดูหัวข้อ 11.1)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">Backpropagation ใช้หลักคณิตศาสตร์ใดเป็นหลัก</p>
+        <ol class="opts"><li>Chain rule</li><li>Bayes theorem</li><li>Normal equation</li><li>SVD</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Chain rule” (ดูหัวข้อ 11.2)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">นิวรอน sigmoid ได้ p = 0.55 คำตอบจริง y = 1 ค่า ∂L/∂z ของ cross-entropy เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0.45</li><li>0.55</li><li>−0.45</li><li>−1</li></ol>
+        <p class="why">เฉลย: p − y (ดูหัวข้อ 11.2)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">งานทายราคาบ้านด้วย Neural Network ควรใช้ output layer แบบใด</p>
+        <ol class="opts"><li>softmax</li><li>นิวรอนเดียว ไม่มี activation (linear)</li><li>sigmoid</li><li>ReLU หลายตัว</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “นิวรอนเดียว ไม่มี activation (linear)” (ดูหัวข้อ 11.3)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">จำแนกภาพสัตว์ 10 ชนิด ควรใช้ output และ loss แบบใด</p>
+        <ol class="opts"><li>softmax 10 นิวรอน กับ categorical cross-entropy</li><li>sigmoid ตัวเดียว กับ MSE</li><li>linear 10 ตัว กับ hinge</li><li>ReLU ตัวเดียว กับ MAE</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “softmax 10 นิวรอน กับ categorical cross-entropy” (ดูหัวข้อ 11.3)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">ข้อใดไม่ใช่วิธีลด overfitting ของ Neural Network</p>
+        <ol class="opts"><li>Dropout</li><li>Early stopping</li><li>เพิ่มจำนวนชั้นโดยไม่มีข้อมูลเพิ่ม</li><li>Weight decay</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เพิ่มจำนวนชั้นโดยไม่มีข้อมูลเพิ่ม” (ดูหัวข้อ 11.3)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">CNN มีพารามิเตอร์น้อยกว่า MLP สำหรับภาพเพราะอะไร</p>
+        <ol class="opts"><li>ใช้ภาพขาวดำเท่านั้น</li><li>ใช้ฟิลเตอร์เล็กชุดเดียวกันทุกตำแหน่ง (weight sharing)</li><li>ไม่มี bias</li><li>ใช้ softmax ทุกชั้น</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ใช้ฟิลเตอร์เล็กชุดเดียวกันทุกตำแหน่ง (weight sharing)” (ดูหัวข้อ 11.4)</p>
+      </li>
+      <li data-ans="3" data-lv="เข้าใจ">
+        <p class="q">Autoencoder ฝึกให้ทำอะไร</p>
+        <ol class="opts"><li>ทายคลาสของภาพ</li><li>หาคู่สินค้าที่ซื้อร่วมกัน</li><li>สร้าง input กลับจากรหัสที่ถูกบีบให้เล็ก</li><li>หา policy ที่ดีที่สุด</li></ol>
+        <p class="why">เฉลย: x → z → x̂ (ดูหัวข้อ 11.4)</p>
+      </li>
+      <li data-ans="3" data-lv="วิเคราะห์">
+        <p class="q">นำโมเดลภาพที่ฝึกจากภาพถ่ายทั่วไปมา fine-tune กับภาพเอกซเรย์ ต้องระวังอะไรมากที่สุด</p>
+        <ol class="opts"><li>ไม่ต้องระวังอะไรเพราะโมเดลใหญ่แล้ว</li><li>ต้องฝึกใหม่ทั้งหมดเสมอ</li><li>ข้อมูลเดิมอาจไม่เข้ากับงานใหม่ ต้องประเมินกับข้อมูลเอกซเรย์จริง</li><li>transfer learning ใช้ได้เฉพาะข้อความ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ข้อมูลเดิมอาจไม่เข้ากับงานใหม่ ต้องประเมินกับข้อมูลเอกซเรย์จริง” (ดูหัวข้อ 11.4)</p>
+      </li>
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">ใน attention ค่า V (value) คืออะไร</p>
+        <ol class="opts"><li>สิ่งที่ตำแหน่งปัจจุบันมองหา</li><li>ป้ายที่ใช้จับคู่</li><li>ข้อมูลตำแหน่งของคำ</li><li>เนื้อหาที่ถูกนำมาถ่วงเฉลี่ยส่งต่อ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เนื้อหาที่ถูกนำมาถ่วงเฉลี่ยส่งต่อ” (ดูหัวข้อ 11.5)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ทำไมต้องหาร QKᵀ ด้วย √dₖ</p>
+        <ol class="opts"><li>ทำให้ผลรวมน้ำหนักเป็น 1</li><li>กันคะแนนใหญ่จน softmax อิ่มตัว</li><li>ทำให้ Q และ K ตั้งฉาก</li><li>ลดจำนวน head</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “กันคะแนนใหญ่จน softmax อิ่มตัว” (ดูหัวข้อ 11.5)</p>
+      </li>
+      <li data-ans="4" data-lv="ประยุกต์">
+        <p class="q">ข้อความยาวขึ้น 3 เท่า ต้นทุน full self-attention เพิ่มประมาณกี่เท่า</p>
+        <ol class="opts"><li>3 เท่า</li><li>6 เท่า</li><li>ไม่เปลี่ยน</li><li>9 เท่า</li></ol>
+        <p class="why">เฉลย: โตตามกำลังสอง (ดูหัวข้อ 11.6)</p>
+      </li>
+      <li data-ans="2" data-lv="วิเคราะห์">
+        <p class="q">ข้อความใดถูกต้องเกี่ยวกับ LLM</p>
+        <ol class="opts"><li>Transformer กับ LLM คือสิ่งเดียวกัน</li><li>LLM ส่วนใหญ่ใช้ Transformer และฝึกขั้นแรกด้วยการทายโทเค็นถัดไป</li><li>attention weight อธิบายเหตุผลของโมเดลได้ครบ</li><li>LLM ไม่สร้างข้อมูลผิด เพราะฝึกจากข้อมูลมาก</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “LLM ส่วนใหญ่ใช้ Transformer และฝึกขั้นแรกด้วยการทายโทเค็นถัดไป” (ดูหัวข้อ 11.6)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">อธิบาย backpropagation ด้วยตัวอย่างนิวรอน sigmoid หนึ่งตัวหนึ่งรอบ</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>forward: z = 0.2, p = 0.550, loss = 0.598</li><li>backward: ∂L/∂z = p − y = −0.45; ∂L/∂w = (p − y)x = (−0.9, −0.45)</li><li>update η = 0.1: w = (0.59, −0.955), b = 0.245</li><li>loss ใหม่ 0.485; โครงข่ายจริงใช้ chain rule ทุกชั้น</li></ul></details></li>
+      <li><p class="q">อธิบายกลไก attention และคำนวณตัวอย่าง q = (1,0) keys (1,0),(0,1),(1,1) values (1,0),(0,2),(3,3)</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>สูตร softmax(QKᵀ/√dₖ)V และบทบาท Q K V</li><li>คะแนน 0.707, 0, 0.707</li><li>softmax 0.401, 0.198, 0.401</li><li>ผลลัพธ์ ≈ (1.604, 1.599)</li><li>หาร √dₖ กันอิ่มตัว; ข้อจำกัดต้นทุนกำลังสอง</li></ul></details></li>
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,128 @@
+<section class="rev" id="rev1" data-ch="1" data-title="ภาพรวม AI และ Machine Learning">
+  <h2>บทที่ 1 ภาพรวม AI และ Machine Learning</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>AI ⊃ ML ⊃ DL</b> — Deep Learning เป็นส่วนหนึ่งของ ML ซึ่งเป็นส่วนหนึ่งของ AI; Generative AI ส่วนใหญ่อยู่ใน DL</li>
+      <li><b>ML</b> — ใส่ข้อมูล + คำตอบ ได้กฎ (โมเดล) ออกมา ต่างจากโปรแกรมเดิมที่ใส่ข้อมูล + กฎ</li>
+      <li><b>Supervised</b> — มี label → Classification, Regression</li>
+      <li><b>Unsupervised</b> — ไม่มี label → Clustering, ลดมิติ, Association</li>
+      <li><b>Reinforcement</b> — เรียนจากรางวัลหลังลงมือ ไม่มีเฉลยทีละข้อ</li>
+      <li><b>Self-supervised</b> — สร้าง label จากข้อมูลเอง เช่น ทายคำถัดไป ใช้ฝึก LLM</li>
+      <li><b>Classification / Regression</b> — ตอบ “อันไหน” / ตอบ “เท่าไร”</li>
+      <li><b>กรอบ MIT 6 ข้อ</b> — problem class, assumptions, evaluation criteria, model type, model class, algorithm</li>
+      <li><b>ERM</b> — ลด loss เฉลี่ยบนข้อมูลฝึกแทน risk จริงที่ไม่รู้ → เสี่ยง overfit</li>
+      <li><b>i.i.d.</b> — แถวอิสระกันและมาจากการแจกแจงเดียวกัน; time series มักฝ่าฝืน</li>
+      <li><b>Parametric / Non-parametric</b> — พารามิเตอร์คงที่ (เส้นตรง) / โตตามข้อมูล (k-NN, ต้นไม้)</li>
+      <li><b>Model selection / fitting</b> — เลือกตระกูล+hyperparameter / หาค่าพารามิเตอร์</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th>งาน</th><th>คำตอบ</th><th>ตัวอย่าง</th></tr></thead><tbody>
+      <tr><td>Classification</td><td>หมวดหมู่</td><td>สแปม/ไม่สแปม</td></tr>
+      <tr><td>Regression</td><td>ตัวเลข</td><td>ราคาคอนโด</td></tr>
+      <tr><td>Clustering</td><td>กลุ่มที่ไม่มีชื่อ</td><td>แบ่งกลุ่มลูกค้า</td></tr>
+      <tr><td>Dimensionality reduction</td><td>คอลัมน์น้อยลง</td><td>PCA</td></tr>
+      <tr><td>Association</td><td>กฎ ถ้า A แล้ว B</td><td>นม → ขนมปัง</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>AI กับ ML</b> — AI รวมระบบกฎที่คนเขียนด้วย ML ต้องเรียนจากข้อมูล</li>
+      <li><b>Risk กับ Empirical risk</b> — risk = loss เฉลี่ยกับข้อมูลทั้งหมดในโลก (ไม่รู้) empirical = บนข้อมูลฝึก</li>
+      <li><b>Clustering กับ Classification</b> — Clustering ไม่มี label ล่วงหน้า Classification มี</li>
+      <li><b>Hyperparameter กับ Parameter</b> — hyperparameter ตั้งก่อนฝึก (k, ความลึก) parameter ได้จากการฝึก (w, b)</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>“อันไหน = Classification, เท่าไร = Regression, ใครคล้ายใคร = Clustering”</li>
+      <li>กรอบ MIT: “ปัญหา–สมมติ–วัด–ชนิด–ตระกูล–วิธี”</li>
+      <li>ML กลับด้านโปรแกรมเดิม: กฎย้ายจากขาเข้าไปเป็นขาออก</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">ข้อใดเรียงจากกลุ่มใหญ่ไปเล็กถูกต้อง</p>
+        <ol class="opts"><li>Machine Learning → AI → Deep Learning</li><li>Deep Learning → Machine Learning → AI</li><li>AI → Machine Learning → Deep Learning</li><li>AI → Deep Learning → Machine Learning</li></ol>
+        <p class="why">เฉลย: Deep Learning เป็นส่วนหนึ่งของ ML ซึ่งเป็นส่วนหนึ่งของ AI (ดูหัวข้อ 1.1)</p>
+      </li>
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">ใน Machine Learning สิ่งที่ได้ออกมาจากการเรียนรู้คืออะไร</p>
+        <ol class="opts"><li>คำตอบของข้อมูลฝึก</li><li>ข้อมูลที่ทำความสะอาดแล้ว</li><li>กฎที่โปรแกรมเมอร์เขียน</li><li>กฎหรือโมเดล</li></ol>
+        <p class="why">เฉลย: ML ใส่ข้อมูลกับคำตอบ แล้วได้กฎ (โมเดล) ออกมา (ดูหัวข้อ 1.2)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">ระบบทายว่าลูกค้าจะยกเลิกบริการหรือไม่ จากประวัติลูกค้าที่รู้ผลแล้ว เป็นงานแบบใด</p>
+        <ol class="opts"><li>Supervised Regression</li><li>Unsupervised Clustering</li><li>Supervised Classification</li><li>Reinforcement Learning</li></ol>
+        <p class="why">เฉลย: มี label (ยกเลิก/ไม่ยกเลิก) และคำตอบเป็นหมวดหมู่ (ดูหัวข้อ 1.3–1.4)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">ทายจำนวนผู้โดยสาร BTS พรุ่งนี้ เป็นงานแบบใด</p>
+        <ol class="opts"><li>Classification</li><li>Clustering</li><li>Regression</li><li>Association Rule</li></ol>
+        <p class="why">เฉลย: คำตอบเป็นตัวเลขต่อเนื่อง (ดูหัวข้อ 1.4)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">ร้านค้าอยากแบ่งลูกค้าเป็นกลุ่มตามพฤติกรรมการซื้อ โดยยังไม่รู้ว่ามีกี่แบบ ควรใช้งานแบบใด</p>
+        <ol class="opts"><li>Classification</li><li>Regression</li><li>Clustering</li><li>Reinforcement Learning</li></ol>
+        <p class="why">เฉลย: ไม่มี label ต้องหาโครงสร้างเอง (ดูหัวข้อ 1.3)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">จุดต่างหลักของ Reinforcement Learning กับ Supervised Learning คือข้อใด</p>
+        <ol class="opts"><li>RL ไม่ต้องใช้ข้อมูลเลย</li><li>RL ได้รางวัลหลังลงมือแทนการมีเฉลยทุกตัวอย่าง</li><li>RL ใช้ได้เฉพาะงาน Regression</li><li>RL ต้องมี label ครบทุกสถานะ</li></ol>
+        <p class="why">เฉลย: RL เรียนจากรางวัลโดยลองผิดลองถูก (ดูหัวข้อ 1.3)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">LLM ฝึกขั้นแรกด้วยการซ่อนคำถัดไปแล้วให้ทาย เป็นการเรียนแบบใด</p>
+        <ol class="opts"><li>Self-supervised learning</li><li>Reinforcement learning</li><li>Unsupervised clustering</li><li>Supervised learning ที่คนติดป้ายทุกประโยค</li></ol>
+        <p class="why">เฉลย: สร้าง label จากตัวข้อมูลเอง (ดูกรอบควรรู้ หัวข้อ 1.3)</p>
+      </li>
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">ข้อใดไม่อยู่ในกรอบ 6 องค์ประกอบของ MIT</p>
+        <ol class="opts"><li>Hardware</li><li>Model class</li><li>Evaluation criteria</li><li>Assumptions</li></ol>
+        <p class="why">เฉลย: 6 ข้อคือ problem class, assumptions, evaluation criteria, model type, model class, algorithm (ดูหัวข้อ 1.5)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">Empirical Risk Minimization คืออะไร</p>
+        <ol class="opts"><li>ลด loss เฉลี่ยบนข้อมูลฝึก</li><li>ลด loss เฉลี่ยบนข้อมูลในอนาคตโดยตรง</li><li>เลือกโมเดลที่ใช้เวลาฝึกน้อยที่สุด</li><li>ลดจำนวน feature ให้น้อยที่สุด</li></ol>
+        <p class="why">เฉลย: เราไม่รู้การแจกแจงจริงจึงใช้ข้อมูลฝึกแทน (ดูหัวข้อ 1.5)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">ทำไม ERM อาจได้โมเดลที่ทายข้อมูลใหม่แย่</p>
+        <ol class="opts"><li>เพราะ ERM ไม่ใช้ข้อมูลฝึก</li><li>เพราะ ERM ใช้ได้กับโมเดลเชิงเส้นเท่านั้น</li><li>เพราะ loss บนข้อมูลฝึกเท่ากับ risk จริงเสมอ</li><li>ถ้าโมเดลยืดหยุ่นมากจะท่องจำข้อมูลฝึกรวมถึง noise</li></ol>
+        <p class="why">เฉลย: loss ฝึกต่ำไม่รับประกัน risk ต่ำ = overfitting (ดูหัวข้อ 1.5)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">ข้อมูลราคาหุ้นรายวันละเมิดสมมติฐานใด</p>
+        <ol class="opts"><li>Bias–variance</li><li>i.i.d. เพราะแต่ละวันสัมพันธ์กับวันก่อน</li><li>Laplace smoothing</li><li>Normal equation</li></ol>
+        <p class="why">เฉลย: แถวไม่อิสระกันและแนวโน้มเปลี่ยนตามเวลา (ดูหัวข้อ 1.5)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">ข้อใดเป็นโมเดล non-parametric</p>
+        <ol class="opts"><li>k-NN</li><li>Linear Regression</li><li>Logistic Regression</li><li>Naive Bayes แบบ Gaussian</li></ol>
+        <p class="why">เฉลย: k-NN เก็บข้อมูลฝึกทั้งหมด ความซับซ้อนโตตามข้อมูล (ดูหัวข้อ 1.5)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">การเลือกว่าต้นไม้ควรลึกเท่าไร เป็นงานใด</p>
+        <ol class="opts"><li>Model fitting</li><li>Data cleaning</li><li>Inference</li><li>Model selection</li></ol>
+        <p class="why">เฉลย: ความลึกเป็น hyperparameter การเลือกจึงเป็น model selection (ดูหัวข้อ 1.5)</p>
+      </li>
+      <li data-ans="2" data-lv="วิเคราะห์">
+        <p class="q">ข้อความใดถูกต้อง</p>
+        <ol class="opts"><li>Deep Learning ทุกตัวไม่ใช่ ML</li><li>Decision Tree เป็น ML แต่ไม่ใช่ Deep Learning</li><li>AI ทุกตัวต้องเรียนจากข้อมูล</li><li>Generative AI ไม่เกี่ยวกับ Deep Learning</li></ol>
+        <p class="why">เฉลย: ต้นไม้เรียนจากข้อมูลแต่ไม่ใช้โครงข่ายหลายชั้น (ดูหัวข้อ 1.1)</p>
+      </li>
+      <li data-ans="2" data-lv="วิเคราะห์">
+        <p class="q">ถ้าข้อมูลตอนใช้งานจริงต่างจากข้อมูลฝึก เช่น พฤติกรรมลูกค้าเปลี่ยนหลังโควิด เรียกว่าอะไร</p>
+        <ol class="opts"><li>Overfitting จาก λ สูง</li><li>Distribution shift</li><li>Explaining away</li><li>Curse of dimensionality</li></ol>
+        <p class="why">เฉลย: การแจกแจงเปลี่ยน ฝ่าฝืนส่วน identically distributed (ดูหัวข้อ 1.5)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">อธิบายความต่างของโปรแกรมแบบเดิมกับ Machine Learning พร้อมยกตัวอย่างระบบกรองสแปม</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>แบบเดิม: ข้อมูล + กฎที่คนเขียน → คำตอบ</li><li>ML: ข้อมูล + คำตอบ (label) → กฎ/โมเดล</li><li>ตัวอย่าง: กฎคำว่า “ฟรี” ต้องแก้ตลอด vs เรียนจากอีเมลที่ติดป้ายแล้ว</li><li>ML ปรับตัวได้เมื่อมีข้อมูลใหม่ แต่ขึ้นกับคุณภาพและอคติของข้อมูล</li></ul></details></li>
+      <li><p class="q">ใช้กรอบ 6 องค์ประกอบของ MIT วิเคราะห์ Linear Regression</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>Problem class: regression</li><li>Assumptions: ความสัมพันธ์เชิงเส้น ข้อมูล i.i.d.</li><li>Evaluation: squared error</li><li>Model type: parametric</li><li>Model class: ฟังก์ชันเชิงเส้นของ feature</li><li>Algorithm: normal equation หรือ gradient descent</li></ul></details></li>
+    </ol>
+  </div>
+</section>

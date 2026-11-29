@@ -1,0 +1,6 @@
+# Original course PDFs are not published
+*.pdf
+
+# Local tooling
+.claude/
+__pycache__/

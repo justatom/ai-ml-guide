@@ -1,0 +1,132 @@
+<section class="rev" id="rev4" data-ch="4" data-title="การวัดผลและทดสอบโมเดล">
+  <h2>บทที่ 4 การวัดผลและทดสอบโมเดล</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>Confusion matrix</b> — แถว = ค่าจริง คอลัมน์ = ผลทำนาย (แบบ Weka)</li>
+      <li><b>Accuracy</b> — (TP+TN)/ทั้งหมด</li>
+      <li><b>Precision</b> — TP/(TP+FP) ทายบวกแล้วถูกแค่ไหน</li>
+      <li><b>Recall (TPR)</b> — TP/(TP+FN) จับบวกจริงได้แค่ไหน</li>
+      <li><b>F1</b> — 2PR/(P+R)</li>
+      <li><b>FPR</b> — FP/(FP+TN); Specificity = 1 − FPR</li>
+      <li><b>ไม่สมดุล</b> — 1,000 คน ป่วย 10 ทายไม่ป่วยหมด → Acc 99% Recall 0%</li>
+      <li><b>ZeroR</b> — baseline ทายคลาสที่พบบ่อยสุด</li>
+      <li><b>Threshold</b> — ลด → Recall ขึ้น FPR ขึ้น</li>
+      <li><b>ROC / AUC</b> — TPR vs FPR; 0.5 = เดา, 1 = สมบูรณ์</li>
+      <li><b>การแบ่ง</b> — 70/30 ของ 150 → 105/45; 5-fold → ฝึก 120 ทดสอบ 30</li>
+      <li><b>Leakage</b> — scale / เติมค่าว่าง / ปรับสมดุล ต้องใช้ชุดฝึกเท่านั้น</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th>สถานการณ์</th><th>วิธีแบ่ง</th></tr></thead><tbody>
+      <tr><td>คลาสไม่สมดุล</td><td>Stratified</td></tr>
+      <tr><td>หลายแถวจากคน/แหล่งเดียว</td><td>Group split</td></tr>
+      <tr><td>อนุกรมเวลา</td><td>แบ่งตามเวลา</td></tr>
+      <tr><td>เลือก hyperparameter</td><td>CV บนชุดพัฒนา แล้ว test ครั้งเดียว</td></tr>
+    </tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>เน้น</th><th>เมื่อ</th></tr></thead><tbody>
+      <tr><td>Recall</td><td>พลาดเคสจริงแพง (คัดกรองมะเร็ง ฉ้อโกง)</td></tr>
+      <tr><td>Precision</td><td>เตือนผิดแพง (สแปมกินอีเมลงาน)</td></tr>
+      <tr><td>F1</td><td>สำคัญพอกัน</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>Precision กับ Recall</b> — ตัวหาร: Precision หารด้วยที่ทายบวก Recall หารด้วยที่เป็นบวกจริง</li>
+      <li><b>FN กับ FP</b> — FN = พลาดเคสจริง (Type II) FP = เตือนผิด (Type I)</li>
+      <li><b>Weighted avg กับ macro avg</b> — weighted ถูกคลาสใหญ่ครอบงำ macro ให้ทุกคลาสเท่ากัน</li>
+      <li><b>Validation กับ Test</b> — validation ใช้เลือกโมเดล test ใช้ครั้งเดียวตอนจบ</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>Precision: “ที่ฉันว่าใช่ ใช่จริงกี่ตัว” · Recall: “ของจริงทั้งหมด ฉันเจอกี่ตัว”</li>
+      <li>False Negative = “ปล่อยหลุด”, False Positive = “ตื่นตูม”</li>
+      <li>AUC 0.5 = โยนเหรียญ</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">TP = 30, FP = 20, FN = 10, TN = 140 Precision เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0.75</li><li>0.85</li><li>0.60</li><li>0.88</li></ol>
+        <p class="why">เฉลย: 30/(30+20) = 0.6 (ดูหัวข้อ 4.1)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">จากข้อมูลเดียวกัน Recall เท่ากับเท่าไร</p>
+        <ol class="opts"><li>0.60</li><li>0.85</li><li>0.75</li><li>0.93</li></ol>
+        <p class="why">เฉลย: 30/(30+10) = 0.75 (ดูหัวข้อ 4.1)</p>
+      </li>
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">Recall มีอีกชื่อหนึ่งว่าอะไร</p>
+        <ol class="opts"><li>Sensitivity หรือ True Positive Rate</li><li>Specificity</li><li>Precision</li><li>False Positive Rate</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Sensitivity หรือ True Positive Rate” (ดูหัวข้อ 4.1)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">ระบบคัดกรองมะเร็งระยะแรก ควรให้ความสำคัญกับตัวชี้วัดใดมากที่สุด</p>
+        <ol class="opts"><li>Precision</li><li>Recall</li><li>Accuracy</li><li>Specificity</li></ol>
+        <p class="why">เฉลย: พลาดผู้ป่วยจริง (FN) แพงมาก (ดูหัวข้อ 4.1)</p>
+      </li>
+      <li data-ans="4" data-lv="ประยุกต์">
+        <p class="q">ระบบกรองสแปมที่ไม่อยากให้อีเมลงานสำคัญหลุดเข้ากล่องสแปม ควรเน้นตัวชี้วัดใด</p>
+        <ol class="opts"><li>Recall ของคลาสสแปม</li><li>Accuracy อย่างเดียว</li><li>FPR ของคลาสไม่ใช่สแปมให้สูง</li><li>Precision ของคลาสสแปม</li></ol>
+        <p class="why">เฉลย: ทายว่าสแปมแล้วต้องถูก ลด FP (ดูหัวข้อ 4.1)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ใน Weka แถวของ confusion matrix หมายถึงอะไร</p>
+        <ol class="opts"><li>คลาสที่ทำนาย</li><li>คลาสจริง</li><li>จำนวน fold</li><li>ค่า threshold</li></ol>
+        <p class="why">เฉลย: คอลัมน์คือ classified as (ดูหัวข้อ 4.1)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">ข้อมูลมี fatal 10% โมเดลได้ Accuracy 90% ข้อสรุปใดถูกต้องที่สุด</p>
+        <ol class="opts"><li>ยังสรุปไม่ได้ ต้องเทียบ ZeroR และดู Recall/F1 ของ fatal</li><li>โมเดลดีมาก ใช้งานได้ทันที</li><li>โมเดลแย่กว่าการเดาแน่นอน</li><li>Accuracy 90% เท่ากับ Recall 90%</li></ol>
+        <p class="why">เฉลย: ZeroR ก็ได้ราว 90% (ดูหัวข้อ 4.2)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">ZeroR ใน Weka ทำงานอย่างไร</p>
+        <ol class="opts"><li>สุ่มคลาสตามสัดส่วน</li><li>เลือก feature ที่ดีที่สุดหนึ่งตัว</li><li>ทายคลาสที่พบบ่อยที่สุดทุกครั้ง</li><li>ไม่ทำนายอะไรเลย</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ทายคลาสที่พบบ่อยที่สุดทุกครั้ง” (ดูหัวข้อ 4.2)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ลด threshold จาก 0.5 เป็น 0.2 มักเกิดอะไรขึ้น</p>
+        <ol class="opts"><li>Recall ลด และ FPR ลด</li><li>Recall เพิ่ม และ FPR เพิ่ม</li><li>Precision เพิ่มเสมอ</li><li>ไม่มีผลต่อ confusion matrix</li></ol>
+        <p class="why">เฉลย: ทายบวกง่ายขึ้น (ดูหัวข้อ 4.3)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">AUC = 0.5 หมายความว่าอย่างไร</p>
+        <ol class="opts"><li>โมเดลสมบูรณ์</li><li>โมเดลแม่น 50% ของคลาสบวก</li><li>เท่ากับการเดาสุ่ม</li><li>threshold เท่ากับ 0.5</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เท่ากับการเดาสุ่ม” (ดูหัวข้อ 4.3)</p>
+      </li>
+      <li data-ans="1" data-lv="ประยุกต์">
+        <p class="q">ข้อมูล 150 แถว ใช้ 5-fold CV แต่ละรอบใช้ฝึกและทดสอบกี่แถว</p>
+        <ol class="opts"><li>ฝึก 120 ทดสอบ 30</li><li>ฝึก 105 ทดสอบ 45</li><li>ฝึก 150 ทดสอบ 30</li><li>ฝึก 75 ทดสอบ 75</li></ol>
+        <p class="why">เฉลย: แต่ละ fold มี 30 แถว (ดูหัวข้อ 4.4)</p>
+      </li>
+      <li data-ans="4" data-lv="ประยุกต์">
+        <p class="q">ข้อมูลภาพเอกซเรย์ คนไข้ละ 5 ภาพ ควรแบ่งข้อมูลแบบใด</p>
+        <ol class="opts"><li>สุ่มทีละภาพ</li><li>Stratified ตามสีภาพ</li><li>แบ่งตามขนาดไฟล์</li><li>Group split ตามคนไข้</li></ol>
+        <p class="why">เฉลย: กันโมเดลจำคนไข้ (ดูหัวข้อ 4.4)</p>
+      </li>
+      <li data-ans="4" data-lv="วิเคราะห์">
+        <p class="q">ข้อใดเป็น data leakage</p>
+        <ol class="opts"><li>fit scaler กับชุดฝึกแล้วใช้กับชุดทดสอบ</li><li>ใช้ Pipeline กับ cross_val_score</li><li>เก็บชุดทดสอบไว้ใช้ครั้งเดียวตอนจบ</li><li>คำนวณค่าเฉลี่ยและ SD เพื่อ scale จากข้อมูลทั้งหมดก่อนแบ่ง</li></ol>
+        <p class="why">เฉลย: ชุดทดสอบรั่วเข้าการฝึก (ดูหัวข้อ 4.5)</p>
+      </li>
+      <li data-ans="2" data-lv="วิเคราะห์">
+        <p class="q">นักศึกษาทำ SMOTE กับข้อมูลทั้งชุดแล้วค่อยทำ 10-fold CV ผลที่ได้น่าจะเป็นอย่างไร</p>
+        <ol class="opts"><li>แม่นตามจริงทุกประการ</li><li>ดีเกินจริง เพราะข้อมูลสังเคราะห์จากชุดทดสอบรั่วเข้าการฝึก</li><li>ต่ำกว่าความจริงเสมอ</li><li>ไม่ต่างจากการไม่ทำ SMOTE</li></ol>
+        <p class="why">เฉลย: ปรับสมดุลต้องทำในชุดฝึกของแต่ละ fold (ดูหัวข้อ 4.5)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">ทำไมจึงไม่ควรดูผลชุดทดสอบหลายรอบแล้วปรับโมเดลตาม</p>
+        <ol class="opts"><li>ชุดทดสอบจะกลายเป็น validation ผลจึงมองโลกในแง่ดีเกินไป</li><li>เพราะชุดทดสอบจะถูกลบ</li><li>เพราะ Weka ห้ามทดสอบซ้ำ</li><li>เพราะทำให้ Accuracy ลดลงเสมอ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ชุดทดสอบจะกลายเป็น validation ผลจึงมองโลกในแง่ดีเกินไป” (ดูหัวข้อ 4.4–4.5)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">อธิบายว่าทำไม Accuracy อาจหลอกเราเมื่อข้อมูลไม่สมดุล และควรรายงานอะไรแทน</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>ตัวอย่าง 1,000 คน ป่วย 10: ทายไม่ป่วยหมด Acc 99% Recall 0</li><li>Accuracy ถูกคลาสใหญ่ครอบงำ</li><li>รายงาน Precision/Recall/F1 ของคลาสที่สนใจ confusion matrix</li><li>เทียบ ZeroR และพิจารณา PR curve/AUC</li></ul></details></li>
+      <li><p class="q">เปรียบเทียบ hold-out กับ k-fold cross-validation และบอกว่าเมื่อไรต้องใช้ stratified, group หรือแบ่งตามเวลา</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>hold-out แบ่งครั้งเดียว เร็วแต่ผลแกว่ง</li><li>k-fold ทุกแถวได้ทดสอบ 1 ครั้ง ผลนิ่งกว่า ใช้เวลา k เท่า</li><li>stratified: คลาสไม่สมดุล; group: หลายแถวจากแหล่งเดียว; ตามเวลา: time series</li><li>ชุด test เก็บไว้ใช้ครั้งเดียว</li></ul></details></li>
+    </ol>
+  </div>
+</section>

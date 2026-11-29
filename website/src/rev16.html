@@ -1,0 +1,129 @@
+<section class="rev" id="rev16" data-ch="16" data-title="เครื่องมือและมินิโปรเจกต์: Weka, scikit-learn และบทเรียนจากการนำเสนอ">
+  <h2>บทที่ 16 เครื่องมือและมินิโปรเจกต์: Weka, scikit-learn และบทเรียนจากการนำเสนอ</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>Weka</b> — 3.8 stable / 3.9 development (ออกรุ่นใหม่ เม.ย. 2026 ฟังก์ชันเหมือนกัน)</li>
+      <li><b>scikit-learn</b> — 1.9.1 (ก.ย. 2026) Python ≥ 3.11</li>
+      <li><b>ชื่อใน Weka</b> — ZeroR, NaiveBayes, J48, RandomForest, IBk, SMO, Logistic, SimpleKMeans, EM, PrincipalComponents, BayesNet, Apriori</li>
+      <li><b>ลำดับ Explorer</b> — Preprocess → Classify → เลือก class → Choose → Test options → Start</li>
+      <li><b>Confusion matrix</b> — แถว = ค่าจริง คอลัมน์ = classified as</li>
+      <li><b>Kappa</b> — ดีกว่าเดาตามสัดส่วนคลาสแค่ไหน (0 = เดา 1 = สมบูรณ์)</li>
+      <li><b>ไม่สมดุล</b> — รายงาน P/R/F1 ของคลาสที่สนใจ + เทียบ ZeroR อย่าใช้ Weighted Avg. เดี่ยว ๆ</li>
+      <li><b>โจทย์อุบัติเหตุ</b> — fatal vs nonfatal จากประเภทรถ บริเวณ สภาพอากาศ; ห้ามใช้จำนวนผู้เสียชีวิต/บาดเจ็บ</li>
+      <li><b>ข้อมูล</b> — 8,346 แถว fatal 819 (≈9.8%) ลบซ้ำ 17 → 8,329</li>
+      <li><b>ปรับสมดุล</b> — ในชุดฝึกของแต่ละ fold (FilteredClassifier)</li>
+      <li><b>Test set</b> — แยกไว้ก่อน ใช้ครั้งเดียวตอนจบ (Supplied test set)</li>
+      <li><b>บทเรียน</b> — ต่างกันเล็กน้อยสรุปไม่ได้, ไม่สมดุลเทียบ ZeroR, time series ห้ามสุ่ม, AUC 0.5 = เดา</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th>หัวข้อนำเสนอ</th><th>ข้อสังเกต</th></tr></thead><tbody>
+      <tr><td>ข้าว 2 สายพันธุ์ ~98.9%</td><td>ต่างกันเล็กน้อย สรุปไม่ได้</td></tr>
+      <tr><td>ยอดขายกาแฟ ~0.45</td><td>ตัวแปรต้นไม่สอดคล้องกับตัวแปรตาม</td></tr>
+      <tr><td>อุบัติเหตุ ~1% เสียชีวิต</td><td>ไม่สมดุล เทียบ ZeroR</td></tr>
+      <tr><td>ราคาทอง ROC ~0.5</td><td>time series ใช้วิธีอนุกรมเวลา</td></tr>
+      <tr><td>ลูกค้า A–D ~50%</td><td>feature selection ด้วย correlation</td></tr>
+      <tr><td>เพนกวิน ~97.95%</td><td>ตั้งโจทย์ใหม่ที่ยังไม่มีคนทำ</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>J48 กับ RandomForest</b> — ต้นเดียว (C4.5) vs ป่าหลายต้น</li>
+      <li><b>Cross-validation กับ Supplied test set</b> — ใช้เลือกโมเดล vs ประเมินครั้งสุดท้าย</li>
+      <li><b>Accuracy กับ Kappa</b> — Kappa หักผลของการเดาตามสัดส่วน</li>
+      <li><b>Explorer กับ Experimenter</b> — ลองทีละโมเดล vs เปรียบเทียบพร้อมทดสอบนัยสำคัญ</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>Weka 5 ปุ่ม: “เปิด–เลือกคลาส–เลือกโมเดล–เลือกวิธีทดสอบ–Start”</li>
+      <li>ก่อนนำเสนอ 5 ข้อ: baseline, สมดุล, เวลา/กลุ่ม, leakage, ผลต่างจริง</li>
+      <li>J48 = C4.5, IBk = k-NN, SMO = SVM</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="1" data-lv="จำ">
+        <p class="q">ใน Weka Decision Tree แบบ C4.5 ชื่ออะไร</p>
+        <ol class="opts"><li>J48</li><li>IBk</li><li>SMO</li><li>ZeroR</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “J48” (ดูหัวข้อ 16.1)</p>
+      </li>
+      <li data-ans="2" data-lv="จำ">
+        <p class="q">SVM ใน Weka ชื่ออะไร</p>
+        <ol class="opts"><li>J48</li><li>SMO</li><li>Apriori</li><li>EM</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “SMO” (ดูหัวข้อ 16.1)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">Weka รุ่นใดเป็นรุ่น stable</p>
+        <ol class="opts"><li>3.9</li><li>3.7</li><li>3.8</li><li>4.0</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “3.8” (ดูหัวข้อ 16.1)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">ขั้นตอนใดต้องทำก่อนกด Start ใน Classify</p>
+        <ol class="opts"><li>Visualize threshold curve</li><li>Associate</li><li>Save model</li><li>เลือก class (ตัวแปรตาม) และ Test options</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เลือก class (ตัวแปรตาม) และ Test options” (ดูหัวข้อ 16.2)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">attribute ตัวเลขที่จริง ๆ เป็นหมวดหมู่ (เช่น รหัสภาค 1–4) ควรใช้ filter ใดใน Weka</p>
+        <ol class="opts"><li>Normalize</li><li>Remove</li><li>NumericToNominal</li><li>Discretize ทุกครั้ง</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “NumericToNominal” (ดูหัวข้อ 16.2)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">แถว confusion matrix “40 20 | a = fatal” หมายความว่าอย่างไร</p>
+        <ol class="opts"><li>ทายว่า fatal 60 เหตุ ถูก 40</li><li>nonfatal จริง 60 เหตุ</li><li>fatal จริง 60 เหตุ ทายถูก 40 ทายผิดเป็น nonfatal 20</li><li>FP = 20</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “fatal จริง 60 เหตุ ทายถูก 40 ทายผิดเป็น nonfatal 20” (ดูหัวข้อ 16.3)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">Kappa statistic = 0 หมายความว่าอย่างไร</p>
+        <ol class="opts"><li>ทายถูกทุกตัว</li><li>ทายผิดทุกตัว</li><li>ข้อมูลสมดุลพอดี</li><li>ดีไม่กว่าการเดาตามสัดส่วนคลาส</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ดีไม่กว่าการเดาตามสัดส่วนคลาส” (ดูหัวข้อ 16.3)</p>
+      </li>
+      <li data-ans="3" data-lv="วิเคราะห์">
+        <p class="q">ในโจทย์อุบัติเหตุ ทำไมห้ามใช้ “จำนวนผู้เสียชีวิต” เป็น feature</p>
+        <ol class="opts"><li>เพราะเป็นตัวเลข Weka อ่านไม่ได้</li><li>เพราะมีค่าว่างมาก</li><li>เป็นข้อมูลผลลัพธ์ที่นิยาม fatal โดยตรง ทำให้เกิด leakage</li><li>เพราะทำให้ข้อมูลไม่สมดุล</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เป็นข้อมูลผลลัพธ์ที่นิยาม fatal โดยตรง ทำให้เกิด leakage” (ดูหัวข้อ 16.4)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">ข้อมูลมี fatal ราว 10% ZeroR จะได้ Accuracy ประมาณเท่าไร</p>
+        <ol class="opts"><li>10%</li><li>90%</li><li>50%</li><li>100%</li></ol>
+        <p class="why">เฉลย: ทาย nonfatal ทุกครั้ง (ดูหัวข้อ 16.4)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">ต้องการทำ SMOTE ร่วมกับ 5-fold CV ใน Weka อย่างถูกต้อง ควรทำอย่างไร</p>
+        <ol class="opts"><li>ใช้ FilteredClassifier ห่อ SMOTE กับโมเดล</li><li>ทำ SMOTE ใน Preprocess กับข้อมูลทั้งหมดก่อน</li><li>ทำ SMOTE กับชุดทดสอบเท่านั้น</li><li>ไม่ต้องทำ CV เมื่อใช้ SMOTE</li></ol>
+        <p class="why">เฉลย: ให้ทำเฉพาะชุดฝึกในแต่ละ fold (ดูหัวข้อ 16.4)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">ควรใช้ชุดทดสอบ (Supplied test set) เมื่อใด</p>
+        <ol class="opts"><li>ครั้งเดียวหลังเลือกโมเดลจากผล CV แล้ว</li><li>ทุกครั้งที่ปรับพารามิเตอร์</li><li>ก่อนดูข้อมูล</li><li>แทน CV ทั้งหมด</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ครั้งเดียวหลังเลือกโมเดลจากผล CV แล้ว” (ดูหัวข้อ 16.4)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">สองโมเดลได้ 98.9% และ 98.7% จาก 10-fold CV ข้อสรุปใดเหมาะสม</p>
+        <ol class="opts"><li>ยังสรุปไม่ได้ว่าตัวแรกดีกว่า ต้องดูความแกว่งหรือทดสอบทางสถิติ</li><li>ตัวแรกดีกว่าแน่นอน</li><li>ตัวที่สองดีกว่าเพราะเรียบง่ายกว่า</li><li>ทั้งสองโมเดล overfit</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ยังสรุปไม่ได้ว่าตัวแรกดีกว่า ต้องดูความแกว่งหรือทดสอบทางสถิติ” (ดูหัวข้อ 16.5)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">โปรเจกต์ราคาทองได้ ROC ≈ 0.5 อาจารย์แนะนำอะไร</p>
+        <ol class="opts"><li>เพิ่มจำนวนต้นไม้</li><li>เป็น time series ควรใช้วิธีอนุกรมเวลาและไม่สุ่มแบ่งข้อมูล</li><li>เปลี่ยนเป็น k-means</li><li>ใช้ Accuracy แทน ROC</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เป็น time series ควรใช้วิธีอนุกรมเวลาและไม่สุ่มแบ่งข้อมูล” (ดูหัวข้อ 16.5)</p>
+      </li>
+      <li data-ans="4" data-lv="ประยุกต์">
+        <p class="q">ข้อมูลราคาทองรายวันใน Weka ควรตั้ง Test options อย่างไร</p>
+        <ol class="opts"><li>10-fold CV แบบสุ่ม</li><li>Use training set</li><li>Percentage split แบบสุ่มลำดับ</li><li>Percentage split โดยติ๊ก Preserve order หรือ Supplied test set ของช่วงหลัง</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Percentage split โดยติ๊ก Preserve order หรือ Supplied test set ของช่วงหลัง” (ดูข้อทบทวนบทที่ 16)</p>
+      </li>
+      <li data-ans="2" data-lv="เข้าใจ">
+        <p class="q">ข้อใดไม่อยู่ในสิ่งที่อาจารย์สั่งให้มีในมินิโปรเจกต์</p>
+        <ol class="opts"><li>อธิบาย dataset จำนวนแถว และ attribute</li><li>ต้องใช้ Deep Learning เท่านั้น</li><li>เลือกโมเดลพร้อมเหตุผลและเปรียบเทียบ</li><li>เตรียม X และ y</li></ol>
+        <p class="why">เฉลย: ใช้ Weka ได้ (ดูหัวข้อ 16.6)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">เขียนแผนมินิโปรเจกต์จำแนกอุบัติเหตุ fatal/nonfatal ด้วย Weka ให้ถูกวิธี</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>นิยามโจทย์และ feature ที่ใช้ ตัด feature ผลลัพธ์</li><li>อธิบายข้อมูล: จำนวนแถว ความไม่สมดุล แถวซ้ำ ค่า “ไม่ระบุ”</li><li>แยก test set; ZeroR, NaiveBayes, J48, RandomForest ด้วย 5-fold CV seed เดิม</li><li>รายงาน P/R/F1 ของ fatal, Kappa, confusion matrix; ปรับสมดุลใน fold</li><li>ทดสอบครั้งเดียว + ข้อจำกัด (ไม่ใช่เหตุและผล ขอบเขตข้อมูล)</li></ul></details></li>
+      <li><p class="q">จากบทเรียนการนำเสนอ จงสรุปข้อผิดพลาดที่พบบ่อย 4 ข้อ และวิธีป้องกัน</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>ไม่เทียบ baseline/ข้อมูลไม่สมดุล → ZeroR + Recall/F1</li><li>สรุปจากผลต่างเล็กน้อย → ดูความแกว่ง/Experimenter</li><li>time series สุ่มแบ่ง → แบ่งตามเวลา</li><li>feature ไม่เกี่ยวกับ y หรือรั่วคำตอบ → feature selection/ตรวจ leakage</li></ul></details></li>
+    </ol>
+  </div>
+</section>

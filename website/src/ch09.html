@@ -1,0 +1,197 @@
+<article class="chapter" id="ch9" data-num="9" data-title="k-Nearest Neighbors และคำสาปของมิติ" data-desc="ทายตามเพื่อนบ้านที่ใกล้ที่สุด เลือก k วัดระยะทาง scale ข้อมูล และเข้าใจว่าทำไมระยะทางพังเมื่อมีมิติมาก">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 9</p>
+    <h1>k-Nearest Neighbors และคำสาปของมิติ</h1>
+    <p class="ch-lede">k-NN เป็นอัลกอริทึมที่เข้าใจง่ายที่สุด: “บอกมาว่าเพื่อนบ้านเป็นใคร แล้วจะบอกว่าคุณเป็นใคร” แต่การทำให้มันทำงานดีต้องเข้าใจเรื่องระยะทาง การ scale และปัญหาของข้อมูลหลายมิติ ซึ่งเป็นหัวข้อหลักของ Cornell CS 4780</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>ทำนายด้วย k-NN ด้วยมือสำหรับ k ต่าง ๆ</li>
+      <li>เลือกระยะทาง Euclidean, Manhattan หรือ cosine ได้เหมาะกับงาน</li>
+      <li>อธิบายว่าทำไมต้อง scale feature และต้อง scale จากชุดฝึกเท่านั้น</li>
+      <li>อธิบายผลของ k ต่อ bias และ variance</li>
+      <li>อธิบาย curse of dimensionality พร้อมตัวเลขจากการทดลอง</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch9-1">
+    <h2><span class="sec-no">9.1</span> แนวคิดและตัวอย่าง</h2>
+    <p>ขั้นตอน <dfn>k-Nearest Neighbors</dfn> มีแค่สามข้อ: วัดระยะจากจุดใหม่ไปทุกจุดในข้อมูลฝึก เลือก <var>k</var> จุดที่ใกล้ที่สุด แล้ว <b>โหวต</b> (Classification) หรือ <b>เฉลี่ย</b> (Regression)</p>
+    <p>k-NN ไม่มีขั้นฝึกจริง แค่เก็บข้อมูลไว้ <span class="en">(lazy learner)</span> งานหนักทั้งหมดเกิดตอนทำนาย เป็นโมเดล non-parametric</p>
+    <p><b>ตัวอย่าง</b> คลาส 0: (1,1), (2,1), (1,2), (2,2) · คลาส 1: (6,5), (7,7), (6,6), (5,6) · จุดใหม่ (4.2, 3.5)</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 310" role="img" aria-labelledby="c9-f1-t">
+        <title id="c9-f1-t">จุดสองคลาสกับจุดใหม่ และวงกลมรัศมีของ k เท่ากับ 1 3 5 7</title>
+        <line x1="50" y1="280" x2="320" y2="280" class="s-muted"/><line x1="50" y1="280" x2="50" y2="20" class="s-muted"/>
+        <circle cx="184" cy="168" r="76" class="f-none s-c" stroke-width="1.6"/>
+        <circle cx="184" cy="168" r="87" class="f-none s-b" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <circle cx="184" cy="168" r="108" class="f-none s-d" stroke-width="1.6" stroke-dasharray="2 3"/>
+        <circle cx="184" cy="168" r="131" class="f-none s-e" stroke-width="1.6" stroke-dasharray="8 4"/>
+        <g class="f-a"><rect x="76" y="242" width="12" height="12"/><rect x="108" y="242" width="12" height="12"/><rect x="76" y="210" width="12" height="12"/><rect x="108" y="210" width="12" height="12"/></g>
+        <g class="f-b"><circle cx="242" cy="120" r="7"/><circle cx="274" cy="56" r="7"/><circle cx="242" cy="88" r="7"/><circle cx="210" cy="88" r="7"/></g>
+        <path d="M184,158 L194,168 L184,178 L174,168 Z" class="f-ink"/>
+        <text x="190" y="190" class="t" font-size="12">(4.2, 3.5)</text>
+        <rect x="350" y="40" width="14" height="14" class="f-a"/><text x="372" y="52" class="t" font-size="13">คลาส 0</text>
+        <circle cx="357" cy="74" r="7" class="f-b"/><text x="372" y="79" class="t" font-size="13">คลาส 1</text>
+        <line x1="345" y1="110" x2="370" y2="110" class="s-c" stroke-width="2"/><text x="378" y="115" class="t" font-size="13">k = 1 → 1:0 ทาย 1</text>
+        <line x1="345" y1="140" x2="370" y2="140" class="s-b" stroke-width="2" stroke-dasharray="5 3"/><text x="378" y="145" class="t" font-size="13">k = 3 → 2:1 ทาย 1</text>
+        <line x1="345" y1="170" x2="370" y2="170" class="s-d" stroke-width="2" stroke-dasharray="2 3"/><text x="378" y="175" class="t" font-size="13">k = 5 → 3:2 ทาย 1</text>
+        <line x1="345" y1="200" x2="370" y2="200" class="s-e" stroke-width="2" stroke-dasharray="8 4"/><text x="378" y="205" class="t" font-size="13">k = 7 → 3:4 ทาย 0</text>
+        <text x="350" y="245" class="t-m" font-size="12">(นับ คลาส 1 : คลาส 0)</text>
+      </svg>
+      <figcaption><b>ภาพ 9.1</b> วงกลมแต่ละวงครอบเพื่อนบ้าน k ตัวที่ใกล้ที่สุด เมื่อ k = 7 วงใหญ่พอจะรวมจุดคลาส 0 สามจุดในมุมล่างซ้าย ผลโหวตจึงพลิก แม้จุดใหม่จะอยู่ใกล้กลุ่มคลาส 1 มากกว่า</figcaption>
+    </figure>
+    <div class="tbl"><table><thead><tr><th>ลำดับ</th><th>จุด</th><th>คลาส</th><th>ระยะ Euclidean</th></tr></thead><tbody>
+      <tr><td>1</td><td>(6, 5)</td><td>1</td><td>√(1.8² + 1.5²) = 2.343</td></tr>
+      <tr><td>2</td><td>(5, 6)</td><td>1</td><td>2.625</td></tr>
+      <tr><td>3</td><td>(2, 2)</td><td>0</td><td>2.663</td></tr>
+      <tr><td>4</td><td>(6, 6)</td><td>1</td><td>3.081</td></tr>
+      <tr><td>5</td><td>(2, 1)</td><td>0</td><td>3.330</td></tr>
+      <tr><td>6</td><td>(1, 2)</td><td>0</td><td>3.534</td></tr>
+      <tr><td>7</td><td>(1, 1)</td><td>0</td><td>4.061</td></tr>
+      <tr><td>8</td><td>(7, 7)</td><td>1</td><td>4.482</td></tr>
+    </tbody></table></div>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p>k ที่ใหญ่เกินทำให้คลาสที่มีสมาชิกมากหรืออยู่ไกลเข้ามาโหวตด้วย ในงานสองคลาสนิยมใช้ k เป็นเลขคี่เพื่อกันเสมอ และเลือก k ด้วย cross-validation ทางแก้อีกแบบคือ <b>weighted k-NN</b> ให้เพื่อนบ้านที่ใกล้กว่ามีเสียงมากกว่า (เช่น น้ำหนัก = 1/ระยะ)</p></aside>
+  </section>
+
+  <section class="sec" id="ch9-2">
+    <h2><span class="sec-no">9.2</span> ระยะทาง การ scale และการเลือก k</h2>
+    <div class="tbl"><table><thead><tr><th>ระยะ</th><th>สูตร (สองมิติ)</th><th>เหมาะกับ</th></tr></thead><tbody>
+      <tr><td>Euclidean (L2)</td><td>√((x₁−y₁)² + (x₂−y₂)²)</td><td>ตัวเลขทั่วไป ระยะเส้นตรง</td></tr>
+      <tr><td>Manhattan (L1)</td><td>|x₁−y₁| + |x₂−y₂|</td><td>เดินตามบล็อกถนน ทน outlier กว่า</td></tr>
+      <tr><td>Cosine</td><td>1 − (x·y)/(‖x‖‖y‖)</td><td>ข้อความ embedding สนใจ “ทิศ” มากกว่าขนาด</td></tr>
+    </tbody></table></div>
+    <h3>ต้อง scale ก่อนเสมอ</h3>
+    <p>ข้อมูลลูกค้ามีอายุ (20–60 ปี) กับรายได้ (15,000–150,000 บาท) ความต่างรายได้ 1,000 บาทจะมีผลต่อระยะมากกว่าความต่างอายุ 30 ปี โมเดลจะสนใจแต่รายได้ ต้องทำให้ทุก feature อยู่สเกลใกล้กัน เช่น</p>
+    <ul>
+      <li><b>Standardization:</b> (x − ค่าเฉลี่ย) / SD ได้ค่าเฉลี่ย 0 SD 1</li>
+      <li><b>Min–max:</b> (x − min) / (max − min) ได้ช่วง 0–1</li>
+    </ul>
+    <p>ค่าเฉลี่ย SD min max ต้องคำนวณจาก <b>ชุดฝึกเท่านั้น</b> แล้วนำไปใช้กับชุดทดสอบ (บทที่ 4)</p>
+    <h3>k กับ bias–variance</h3>
+    <figure class="fig">
+      <svg viewBox="0 0 640 220" role="img" aria-labelledby="c9-f2-t">
+        <title id="c9-f2-t">เส้นแบ่งของ k เท่ากับ 1 หยักตามทุกจุด ส่วน k ใหญ่เรียบ</title>
+        <rect x="10" y="10" width="300" height="180" rx="8" class="f-panel s-line"/><rect x="330" y="10" width="300" height="180" rx="8" class="f-panel s-line"/>
+        <path d="M30,180 L60,140 L75,150 L95,105 L120,120 L135,80 L165,95 L180,60 L200,75 L215,40 L240,55 L260,20" class="f-none s-ink" stroke-width="2.5"/>
+        <path d="M350,170 C420,140 470,100 610,30" class="f-none s-ink" stroke-width="2.5"/>
+        <g class="f-a"><circle cx="40" cy="60" r="5"/><circle cx="80" cy="70" r="5"/><circle cx="60" cy="100" r="5"/><circle cx="125" cy="40" r="5"/><circle cx="100" cy="130" r="5"/><circle cx="170" cy="120" r="5"/>
+          <circle cx="360" cy="60" r="5"/><circle cx="400" cy="70" r="5"/><circle cx="380" cy="100" r="5"/><circle cx="445" cy="40" r="5"/><circle cx="420" cy="130" r="5"/><circle cx="490" cy="120" r="5"/></g>
+        <g class="f-b"><circle cx="220" cy="150" r="5"/><circle cx="260" cy="120" r="5"/><circle cx="150" cy="170" r="5"/><circle cx="280" cy="80" r="5"/><circle cx="190" cy="90" r="5"/><circle cx="240" cy="170" r="5"/>
+          <circle cx="540" cy="150" r="5"/><circle cx="580" cy="120" r="5"/><circle cx="470" cy="170" r="5"/><circle cx="600" cy="80" r="5"/><circle cx="510" cy="90" r="5"/><circle cx="560" cy="170" r="5"/></g>
+        <text x="160" y="210" class="t" font-size="13" text-anchor="middle">k = 1: หยักตามทุกจุด (variance สูง)</text>
+        <text x="480" y="210" class="t" font-size="13" text-anchor="middle">k ใหญ่: เรียบ (bias สูงขึ้น)</text>
+      </svg>
+      <figcaption><b>ภาพ 9.2</b> ข้อมูลชุดเดียวกัน k = 1 ทำให้ขอบเขตแบ่งไล่ตามทุกจุดรวมถึงจุดผิดปกติ (overfit) k ใหญ่ทำให้ขอบเขตเรียบ ถ้าใหญ่เกินจะมองไม่เห็นรายละเอียดจริง (underfit) ภาพวาดเพื่อแสดงแนวคิด</figcaption>
+    </figure>
+    <p>k = 1 ทายข้อมูลฝึกถูก 100% เสมอ (เพื่อนบ้านใกล้สุดคือตัวมันเอง) จึงห้ามใช้ผล train ของ k-NN ตัดสิน</p>
+  </section>
+
+  <section class="sec" id="ch9-3">
+    <h2><span class="sec-no">9.3</span> ข้อจำกัดด้านความเร็วและข้อมูลไม่สมดุล</h2>
+    <ul>
+      <li><b>ทำนายช้า</b> ต้องวัดระยะกับทุกแถว ข้อมูลล้านแถวต้องคำนวณล้านครั้งต่อคำถาม แก้ด้วยโครงสร้าง KD-tree และ Ball tree (ตัดพื้นที่ที่ไกลแน่ ๆ ทิ้ง) หรือ <b>Approximate Nearest Neighbor</b> ที่ยอมพลาดเล็กน้อยแลกความเร็ว ซึ่งเป็นหัวใจของ vector database ที่ใช้ค้นเอกสารให้ LLM</li>
+      <li><b>ใช้หน่วยความจำมาก</b> ต้องเก็บข้อมูลฝึกทั้งหมด</li>
+      <li><b>ข้อมูลไม่สมดุล</b> คลาสใหญ่ชนะโหวตง่ายเพราะมีเพื่อนบ้านอยู่ทุกที่ แก้ด้วย weighted k-NN หรือปรับสมดุลในชุดฝึก</li>
+      <li><b>feature ที่ไม่เกี่ยวข้อง</b> เพิ่ม noise ในระยะทาง ควรเลือก feature ก่อน</li>
+    </ul>
+    <p>ใน Weka k-NN ชื่อ <code>IBk</code> (ตั้ง <code>-K</code> เป็นค่า k และ Weka normalize ตัวเลขให้อัตโนมัติ) ใน scikit-learn ใช้ <code>KNeighborsClassifier</code></p>
+    <pre><code>from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.model_selection import GridSearchCV
+
+pipe = make_pipeline(StandardScaler(), KNeighborsClassifier())
+grid = GridSearchCV(pipe, {"kneighborsclassifier__n_neighbors": [1, 3, 5, 7, 9, 15],
+                           "kneighborsclassifier__weights": ["uniform", "distance"]}, cv=5)
+grid.fit(X_train, y_train)</code></pre>
+  </section>
+
+  <section class="sec" id="ch9-4">
+    <h2><span class="sec-no">9.4</span> Curse of Dimensionality</h2>
+    <p>เมื่อจำนวน feature (มิติ) เพิ่มขึ้น พื้นที่ว่างโตแบบทวีคูณ ข้อมูลจำนวนเท่าเดิมจึงกระจายบางลงเรื่อย ๆ และเกิดสิ่งที่ขัดสัญชาตญาณ: <b>ทุกจุดอยู่ไกลจากกันพอ ๆ กัน</b> คำว่า “เพื่อนบ้านใกล้ที่สุด” จึงแทบไม่มีความหมาย</p>
+    <h3>ทดลอง</h3>
+    <p>สุ่ม 500 จุดในลูกบาศก์หนึ่งหน่วย กับจุดถามหนึ่งจุด (numpy seed = 0) แล้วดูอัตราส่วน ระยะใกล้สุด / ระยะไกลสุด ถ้าค่านี้เข้าใกล้ 1 แปลว่าใกล้สุดกับไกลสุดแทบไม่ต่างกัน</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 250" role="img" aria-labelledby="c9-f3-t">
+        <title id="c9-f3-t">กราฟแท่งอัตราส่วนระยะใกล้สุดต่อไกลสุดเพิ่มขึ้นตามจำนวนมิติ</title>
+        <line x1="80" y1="210" x2="600" y2="210" class="s-ink"/><line x1="80" y1="210" x2="80" y2="30" class="s-ink"/>
+        <g class="t-m" font-size="12" text-anchor="end"><text x="72" y="214">0</text><text x="72" y="124">0.5</text><text x="72" y="34">1.0</text></g>
+        <line x1="80" y1="30" x2="600" y2="30" class="s-line" stroke-dasharray="4 4"/>
+        <rect x="120" y="205.7" width="70" height="4.3" class="f-a"/>
+        <rect x="240" y="178.1" width="70" height="31.9" class="f-a"/>
+        <rect x="360" y="77.3" width="70" height="132.7" class="f-a"/>
+        <rect x="480" y="47.3" width="70" height="162.7" class="f-a"/>
+        <g class="t" font-size="14" text-anchor="middle" font-weight="700"><text x="155" y="196">0.024</text><text x="275" y="170">0.177</text><text x="395" y="69">0.737</text><text x="515" y="39">0.904</text></g>
+        <g class="t-m" font-size="13" text-anchor="middle"><text x="155" y="230">2 มิติ</text><text x="275" y="230">10 มิติ</text><text x="395" y="230">100 มิติ</text><text x="515" y="230">1,000 มิติ</text></g>
+      </svg>
+      <figcaption><b>ภาพ 9.3</b> ใน 2 มิติ จุดใกล้สุดอยู่ใกล้กว่าจุดไกลสุดราว 40 เท่า แต่ใน 1,000 มิติ ระยะใกล้สุดเป็น 90% ของระยะไกลสุด ตัวเลขเปลี่ยนตาม seed ที่สุ่มแต่แนวโน้มเหมือนเดิม</figcaption>
+    </figure>
+    <p>อีกมุมหนึ่ง: ถ้าอยากให้ “บริเวณใกล้ ๆ” รอบจุดหนึ่งครอบข้อมูล 10% ในลูกบาศก์ ด้านของกล่องต้องยาว 0.1<sup>1/<var>d</var></sup> ใน 1 มิติยาว 0.1 แต่ใน 10 มิติต้องยาว 0.79 และใน 100 มิติยาว 0.98 เกือบเต็มทั้งช่วง “บริเวณใกล้” จึงไม่ใกล้อีกต่อไป</p>
+    <aside class="box update"><p class="box-label">อัปเดตจากเอกสารเดิม</p>
+      <p><b>เอกสารเดิม:</b> 0.048, 0.285, 0.707, 0.909 โดยไม่บอก seed</p>
+      <p><b>ข้อมูลปัจจุบัน:</b> รันซ้ำได้ 0.024, 0.177, 0.737, 0.904 (seed = 0) ตัวเลขในมิติต่ำแกว่งมากตาม seed จึงไม่ควรท่องตัวเลข ให้จำแนวโน้มว่าอัตราส่วนเข้าใกล้ 1 เมื่อมิติเพิ่ม</p></aside>
+    <h3>รับมืออย่างไร</h3>
+    <ul>
+      <li>เลือกเฉพาะ feature ที่เกี่ยวข้อง <span class="en">(feature selection)</span></li>
+      <li>ลดมิติด้วย PCA (บทที่ 12)</li>
+      <li>ใช้ regularization หรือโมเดลที่ไม่พึ่งระยะทางล้วน ๆ</li>
+      <li>เรียน representation ที่มีมิติน้อยแต่มีความหมาย (embedding, บทที่ 11)</li>
+    </ul>
+    <aside class="box good"><p class="box-label">ควรรู้</p><p>ข้อมูลจริง (ภาพ ข้อความ) มักไม่ได้กระจายเต็มทุกมิติ แต่อยู่บน “พื้นผิว” มิติต่ำกว่ามาก <span class="en">(manifold hypothesis)</span> นี่คือเหตุผลที่ k-NN บน embedding ที่ดียังใช้ได้ แม้ embedding จะมีหลายร้อยมิติ</p></aside>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>k-NN: หา k จุดใกล้สุดแล้วโหวต/เฉลี่ย ไม่มีขั้นฝึก (lazy, non-parametric)</li>
+      <li>ตัวอย่าง (4.2, 3.5): k = 1, 3, 5 ทาย 1 แต่ k = 7 ทาย 0 (3:4)</li>
+      <li>Euclidean, Manhattan, cosine; ต้อง scale ด้วยค่าจากชุดฝึก</li>
+      <li>k เล็ก = variance สูง ไวต่อ noise; k ใหญ่ = เรียบ bias สูง เลือกด้วย CV</li>
+      <li>ทำนายช้าเมื่อข้อมูลมาก: KD-tree, ball tree, approximate NN</li>
+      <li>คลาสใหญ่ชนะโหวตง่าย: ใช้ weighted k-NN</li>
+      <li>Curse of dimensionality: มิติมาก ระยะทุกคู่ใกล้เคียงกัน (อัตราส่วนใกล้/ไกลเข้าหา 1)</li>
+      <li>Weka: IBk; scikit-learn: KNeighborsClassifier</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>ระยะ Manhattan ระหว่าง (1, 2) กับ (4, 6) เท่ากับเท่าไร และ Euclidean เท่าไร</p>
+        <details><summary>ดูเฉลย</summary><p>Manhattan = 3 + 4 = 7, Euclidean = √(9 + 16) = 5</p></details></li>
+      <li><p>ทำไม k-NN ที่ k = 1 จึงได้ train accuracy 100% เสมอ (ถ้าไม่มีจุดซ้ำที่ label ต่างกัน)</p>
+        <details><summary>ดูเฉลย</summary><p>จุดฝึกแต่ละจุดมีเพื่อนบ้านใกล้สุดเป็นตัวมันเอง (ระยะ 0)</p></details></li>
+      <li><p>ข้อมูลมี feature “ราคา (บาท)” และ “คะแนนรีวิว 1–5” ถ้าไม่ scale จะเกิดอะไร</p>
+        <details><summary>ดูเฉลย</summary><p>ระยะทางถูกครอบงำโดยราคา คะแนนรีวิวแทบไม่มีผล</p></details></li>
+      <li><p>เพิ่ม k จาก 1 เป็น 25 ส่งผลต่อ bias และ variance อย่างไร</p>
+        <details><summary>ดูเฉลย</summary><p>variance ลด (ขอบเขตเรียบขึ้น) bias เพิ่ม</p></details></li>
+      <li><p>ทำไม k-NN จึงทำงานแย่ลงเมื่อเพิ่ม feature ที่ไม่เกี่ยวข้อง 500 ตัว</p>
+        <details><summary>ดูเฉลย</summary><p>มิติเพิ่มทำให้ระยะทางถูก noise ครอบงำและระยะทุกคู่ใกล้เคียงกัน (curse of dimensionality) เพื่อนบ้านใกล้สุดจึงไม่ได้คล้ายจริง</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>Lazy learner</dt><dd>โมเดลที่ไม่สรุปกฎตอนฝึก แต่คำนวณตอนทำนาย</dd>
+      <dt>Standardization</dt><dd>แปลงให้ค่าเฉลี่ย 0 SD 1</dd>
+      <dt>Weighted k-NN</dt><dd>ให้เพื่อนบ้านที่ใกล้กว่ามีน้ำหนักโหวตมากกว่า</dd>
+      <dt>KD-tree / Ball tree</dt><dd>โครงสร้างข้อมูลช่วยค้นเพื่อนบ้านเร็วขึ้น</dd>
+      <dt>Curse of dimensionality</dt><dd>ปัญหาที่เกิดเมื่อจำนวนมิติสูง ข้อมูลบางและระยะไร้ความหมาย</dd>
+      <dt>Cosine similarity</dt><dd>ค่าวัดความคล้ายจากมุมระหว่างเวกเตอร์</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>Weinberger, K. (2023). <i>Lecture 2: k-nearest neighbors / Curse of dimensionality</i>. Cornell CS 4780. <a href="https://www.cs.cornell.edu/courses/cs4780/2023fa/">https://www.cs.cornell.edu/courses/cs4780/2023fa/</a></li>
+      <li>MIT 6.390. (n.d.). <i>Non-parametric models</i>. <a href="https://introml.mit.edu/notes/">https://introml.mit.edu/notes/</a></li>
+      <li>scikit-learn developers. (2026). <i>Nearest neighbors</i>. <a href="https://scikit-learn.org/stable/modules/neighbors.html">https://scikit-learn.org/stable/modules/neighbors.html</a></li>
+      <li>Beyer, K., Goldstein, J., Ramakrishnan, R., &amp; Shaft, U. (1999). When is “nearest neighbor” meaningful? <i>ICDT</i>, 217–235.</li>
+    </ol>
+  </section>
+</article>

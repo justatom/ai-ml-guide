@@ -1,0 +1,135 @@
+<section class="rev" id="rev15" data-ch="15" data-title="จริยธรรม ความเป็นธรรม และกฎหมาย AI">
+  <h2>บทที่ 15 จริยธรรม ความเป็นธรรม และกฎหมาย AI</h2>
+  <div class="cheat">
+    <h3>สรุปสั้น</h3>
+    <ul class="key">
+      <li><b>หลักคิด</b> — แม่นยำ ≠ เหมาะสม; ถามว่าข้อมูลมาจากใคร กระทบใคร มีสิทธิ์และอุทธรณ์ได้หรือไม่</li>
+      <li><b>อคติ</b> — เข้าได้ทุกขั้น: โจทย์ ข้อมูล label โมเดล การใช้ หลังใช้</li>
+      <li><b>Label มีอคติ</b> — “ถูกจับกุม” ≠ “ก่ออาชญากรรม”</li>
+      <li><b>Proxy</b> — รหัสไปรษณีย์แทนเชื้อชาติ/ฐานะ; ลบคอลัมน์อ่อนไหวอย่างเดียวไม่พอ</li>
+      <li><b>Feedback loop</b> — ผลตัดสินใจกลายเป็นข้อมูลฝึก ตอกย้ำอคติ</li>
+      <li><b>นิยาม</b> — DP = อัตราถูกเลือก · EO = TPR · EOdds = TPR + FPR · PP = Precision</li>
+      <li><b>ตัวอย่าง</b> — A/B: ถูกเลือก 50/25%, TPR 80/40%, FPR 20/10%, Precision 80/80%</li>
+      <li><b>Impossibility</b> — อัตราฐานต่างกัน → calibration และอัตราผิดพลาดเท่ากันพร้อมกันไม่ได้</li>
+      <li><b>แนวปฏิบัติ</b> — ผลแยกกลุ่ม, datasheet, model card, ขอบเขตใช้งาน, มนุษย์ตรวจทาน, ติดตามผล</li>
+      <li><b>EU AI Act</b> — บังคับ 1 ส.ค. 2024; high-risk Annex III 2 ธ.ค. 2027, Annex I 2 ส.ค. 2028 (Digital Omnibus)</li>
+      <li><b>ไทย</b> — PDPA บังคับเต็ม 1 มิ.ย. 2022; แนวปฏิบัติ AI ของ สคส. v1.0 7 ต.ค. 2026 ไม่ผูกพัน</li>
+      <li><b>ร่าง พ.ร.บ. AI</b> — ETDA รับฟังความเห็นถึง 14 ส.ค. 2026 ยังไม่บังคับใช้</li>
+    </ul>
+    <h3>ตารางจำ</h3>
+    <div class="tbl"><table><thead><tr><th>นิยาม</th><th>ให้เท่ากัน</th></tr></thead><tbody>
+      <tr><td>Demographic parity</td><td>อัตราถูกเลือก</td></tr>
+      <tr><td>Equal opportunity</td><td>TPR</td></tr>
+      <tr><td>Equalized odds</td><td>TPR และ FPR</td></tr>
+      <tr><td>Predictive parity</td><td>Precision</td></tr>
+      <tr><td>Calibration</td><td>คะแนนตรงกับอัตราจริง</td></tr>
+    </tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>วันที่ (EU AI Act)</th><th>เริ่มใช้</th></tr></thead><tbody>
+      <tr><td>2 ก.พ. 2025</td><td>ข้อห้าม + AI literacy</td></tr>
+      <tr><td>2 ส.ค. 2025</td><td>General-purpose AI</td></tr>
+      <tr><td>2 ส.ค. 2026</td><td>ส่วนใหญ่ + Article 50 (ระบบเดิมถึง 2 ธ.ค. 2026)</td></tr>
+      <tr><td>2 ธ.ค. 2027</td><td>High-risk Annex III</td></tr>
+      <tr><td>2 ส.ค. 2028</td><td>High-risk Annex I</td></tr>
+    </tbody></table></div>
+    <h3>จุดที่มักสับสน</h3>
+    <ul class="confuse">
+      <li><b>Predictive parity กับ Calibration</b> — คนละแนวคิด</li>
+      <li><b>Equal opportunity กับ Equalized odds</b> — EO ดู TPR อย่างเดียว EOdds ดู TPR และ FPR</li>
+      <li><b>แนวปฏิบัติ สคส. กับกฎหมาย</b> — แนวปฏิบัติไม่ผูกพัน แต่ PDPA ผูกพัน</li>
+      <li><b>ลบคอลัมน์อ่อนไหวกับความเป็นธรรม</b> — proxy ยังส่งผ่านอคติ</li>
+    </ul>
+    <h3>ทริคช่วยจำ</h3>
+    <ul class="mnemo">
+      <li>“Opportunity = TPR” (คนมีคุณสมบัติได้โอกาสเท่ากัน)</li>
+      <li>Odds = สองอัตรา (TPR + FPR)</li>
+      <li>EU high-risk: “ธันวา 27 ยืนเดี่ยว, สิงหา 28 ฝังในสินค้า”</li>
+    </ul>
+  </div>
+  <div class="exam">
+    <h3>เก็งข้อสอบปรนัย</h3>
+    <ol class="mcq">
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">ข้อใดเป็นตัวอย่างอคติที่เกิดในขั้นสร้าง label</p>
+        <ol class="opts"><li>ใช้ “ถูกจับกุม” แทน “ก่ออาชญากรรม”</li><li>ภาพใบหน้าส่วนใหญ่เป็นคนผิวสีอ่อน</li><li>นำโมเดลจากเมืองไปใช้ชนบท</li><li>ระบบส่งตำรวจไปย่านเดิมซ้ำ ๆ</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ใช้ “ถูกจับกุม” แทน “ก่ออาชญากรรม”” (ดูหัวข้อ 15.2)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">ธนาคารลบคอลัมน์เชื้อชาติแต่ยังใช้รหัสไปรษณีย์ ข้อใดถูกต้อง</p>
+        <ol class="opts"><li>รหัสไปรษณีย์อาจเป็น proxy ทำให้ยังเลือกปฏิบัติทางอ้อม</li><li>ยุติธรรมแล้วเพราะไม่มีเชื้อชาติ</li><li>รหัสไปรษณีย์ไม่มีข้อมูลใดเกี่ยวกับคน</li><li>ต้องเพิ่มคอลัมน์เชื้อชาติเป็น feature</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “รหัสไปรษณีย์อาจเป็น proxy ทำให้ยังเลือกปฏิบัติทางอ้อม” (ดูหัวข้อ 15.2)</p>
+      </li>
+      <li data-ans="2" data-lv="จำ">
+        <p class="q">ระบบตำรวจเชิงพยากรณ์ส่งตำรวจไปย่านเดิม จับได้มากขึ้น ข้อมูลยิ่งชี้ไปย่านเดิม เรียกว่าอะไร</p>
+        <ol class="opts"><li>Explaining away</li><li>Feedback loop</li><li>Double descent</li><li>Cold start</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Feedback loop” (ดูหัวข้อ 15.2)</p>
+      </li>
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">Equal opportunity ต้องการให้ค่าใดเท่ากันระหว่างกลุ่ม</p>
+        <ol class="opts"><li>Precision</li><li>อัตราถูกเลือก</li><li>Accuracy</li><li>True Positive Rate</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “True Positive Rate” (ดูหัวข้อ 15.3)</p>
+      </li>
+      <li data-ans="3" data-lv="จำ">
+        <p class="q">Demographic parity ต้องการให้ค่าใดเท่ากัน</p>
+        <ol class="opts"><li>TPR</li><li>FPR</li><li>อัตราที่ถูกทำนายเป็นบวก (ได้รับเลือก)</li><li>Precision</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “อัตราที่ถูกทำนายเป็นบวก (ได้รับเลือก)” (ดูหัวข้อ 15.3)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">กลุ่ม A: TP 40, FP 10, FN 10, TN 40 TPR เท่ากับเท่าไร</p>
+        <ol class="opts"><li>50%</li><li>20%</li><li>80%</li><li>40%</li></ol>
+        <p class="why">เฉลย: 40/50 (ดูหัวข้อ 15.3)</p>
+      </li>
+      <li data-ans="3" data-lv="ประยุกต์">
+        <p class="q">กลุ่ม B: TP 20, FP 5, FN 30, TN 45 อัตราถูกเลือกเท่ากับเท่าไร</p>
+        <ol class="opts"><li>40%</li><li>80%</li><li>25%</li><li>20%</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “25%” (20+5)/100 (ดูหัวข้อ 15.3)</p>
+      </li>
+      <li data-ans="2" data-lv="วิเคราะห์">
+        <p class="q">จากตัวอย่าง A และ B Precision เท่ากัน 80% ข้อสรุปใดถูก</p>
+        <ol class="opts"><li>ยุติธรรมแล้วตาม predictive parity</li><li>ยังสรุปว่ายุติธรรมไม่ได้ เพราะ TPR และอัตราถูกเลือกต่างกันมาก</li><li>ผ่าน equalized odds</li><li>ผ่าน demographic parity</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ยังสรุปว่ายุติธรรมไม่ได้ เพราะ TPR และอัตราถูกเลือกต่างกันมาก” (ดูหัวข้อ 15.3)</p>
+      </li>
+      <li data-ans="2" data-lv="ประยุกต์">
+        <p class="q">กลุ่ม C: TP 30, FN 20 · กลุ่ม D: TP 45, FN 5 ผ่าน equal opportunity หรือไม่</p>
+        <ol class="opts"><li>ผ่าน เพราะ TP ใกล้กัน</li><li>ไม่ผ่าน TPR 60% vs 90%</li><li>ผ่าน เพราะ FN ต่ำทั้งคู่</li><li>ตัดสินไม่ได้ต้องรู้ FP</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ไม่ผ่าน TPR 60% vs 90%” (ดูข้อทบทวนบทที่ 15)</p>
+      </li>
+      <li data-ans="4" data-lv="เข้าใจ">
+        <p class="q">ตัวอย่างของ Google: รับกลุ่มละ 20% เท่ากัน แต่ผู้มีคุณสมบัติได้รับ 46% กับ 27% แสดงอะไร</p>
+        <ol class="opts"><li>Demographic parity รับประกัน equal opportunity</li><li>ทั้งสองกลุ่มได้รับโอกาสเท่ากันจริง</li><li>ควรใช้ accuracy แทน</li><li>Demographic parity ซ่อนความต่างของโอกาสผู้มีคุณสมบัติได้</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Demographic parity ซ่อนความต่างของโอกาสผู้มีคุณสมบัติได้” (ดูหัวข้อ 15.3)</p>
+      </li>
+      <li data-ans="1" data-lv="วิเคราะห์">
+        <p class="q">เมื่ออัตราฐานสองกลุ่มต่างกันและโมเดลไม่สมบูรณ์ ข้อใดถูก</p>
+        <ol class="opts"><li>ทำให้ calibration และอัตราผิดพลาดเท่ากันพร้อมกันไม่ได้</li><li>ทำให้ทุกนิยามเท่ากันได้เสมอ</li><li>calibration ไม่มีความหมาย</li><li>ควรลบกลุ่มเล็กทิ้ง</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ทำให้ calibration และอัตราผิดพลาดเท่ากันพร้อมกันไม่ได้” (ดูหัวข้อ 15.3)</p>
+      </li>
+      <li data-ans="2" data-lv="จำ">
+        <p class="q">เอกสารที่บอกว่าโมเดลใช้ทำอะไร ไม่ควรใช้ทำอะไร และผลแยกกลุ่ม เรียกว่าอะไร</p>
+        <ol class="opts"><li>Confusion matrix</li><li>Model card</li><li>Datasheet ของ CPU</li><li>ROC curve</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “Model card” (ดูหัวข้อ 15.4)</p>
+      </li>
+      <li data-ans="4" data-lv="จำ">
+        <p class="q">ตาม EU AI Act ที่แก้ไขด้วย Digital Omnibus ระบบความเสี่ยงสูงแบบ stand-alone (Annex III) ต้องปฏิบัติตามเมื่อใด</p>
+        <ol class="opts"><li>2 ส.ค. 2026</li><li>2 ก.พ. 2025</li><li>2 ส.ค. 2028</li><li>2 ธ.ค. 2027</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “2 ธ.ค. 2027” (ดูหัวข้อ 15.5)</p>
+      </li>
+      <li data-ans="1" data-lv="เข้าใจ">
+        <p class="q">แนวปฏิบัติการคุ้มครองข้อมูลส่วนบุคคลในการพัฒนาและใช้ AI ของ สคส. มีสถานะอย่างไร</p>
+        <ol class="opts"><li>เผยแพร่ฉบับ 1.0 ต.ค. 2026 เป็นแนวทางไม่ผูกพันทางกฎหมาย</li><li>เป็นพระราชบัญญัติที่มีโทษอาญา</li><li>ยังเป็นร่างรับฟังความเห็น</li><li>ยกเลิก PDPA</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “เผยแพร่ฉบับ 1.0 ต.ค. 2026 เป็นแนวทางไม่ผูกพันทางกฎหมาย” (ดูหัวข้อ 15.5)</p>
+      </li>
+      <li data-ans="3" data-lv="วิเคราะห์">
+        <p class="q">ณ ปลายปี 2569 ข้อใดถูกต้องเกี่ยวกับกฎหมาย AI ของไทย</p>
+        <ol class="opts"><li>มี พ.ร.บ. AI บังคับใช้แล้ว</li><li>PDPA ไม่ใช้กับระบบ AI</li><li>ยังไม่มีกฎหมาย AI ฉบับรวมบังคับใช้ แต่ PDPA ใช้กับข้อมูลส่วนบุคคลในระบบ AI</li><li>ไทยใช้ EU AI Act โดยตรง</li></ol>
+        <p class="why">เฉลย: ข้อที่ถูกคือ “ยังไม่มีกฎหมาย AI ฉบับรวมบังคับใช้ แต่ PDPA ใช้กับข้อมูลส่วนบุคคลในระบบ AI” (ดูหัวข้อ 15.5)</p>
+      </li>
+    </ol>
+    <h3>เก็งข้อสอบอัตนัย</h3>
+    <ol class="essay">
+      <li><p class="q">อธิบายว่าอคติเข้าสู่ระบบ ML ได้ในขั้นใดบ้าง พร้อมตัวอย่างอย่างน้อย 4 ขั้น</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>ตั้งโจทย์: ตัวชี้วัดผิดเป้า (ค่ารักษา vs ความต้องการ)</li><li>ข้อมูล: กลุ่มน้อยไม่มีตัวแทน</li><li>label: ถูกจับ ≠ ก่ออาชญากรรม</li><li>ฝึก: proxy variable; ใช้งาน: ผิดประชากร; หลังใช้: feedback loop</li></ul></details></li>
+      <li><p class="q">เปรียบเทียบนิยามความเป็นธรรมโดยใช้ตัวอย่างกลุ่ม A และ B และอธิบายว่าทำไม metric เดียวไม่พอ</p>
+        <details><summary>แนวคำตอบ</summary><ul><li>คำนวณ: ถูกเลือก 50/25, TPR 80/40, FPR 20/10, Precision 80/80</li><li>ผ่าน predictive parity แต่ไม่ผ่าน DP, EO, EOdds</li><li>impossibility เมื่ออัตราฐานต่างกัน</li><li>เลือกนิยามตามบริบทและผลกระทบ รายงานหลาย metric</li></ul></details></li>
+    </ol>
+  </div>
+</section>

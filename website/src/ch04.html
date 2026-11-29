@@ -1,0 +1,198 @@
+<article class="chapter" id="ch4" data-num="4" data-title="การวัดผลและทดสอบโมเดล" data-desc="Confusion matrix, Precision, Recall, F1, ROC AUC, Cross-validation และกับดัก data leakage ที่ทำให้ผลดีเกินจริง">
+  <header class="ch-head">
+    <p class="ch-kicker">บทที่ 4</p>
+    <h1>การวัดผลและทดสอบโมเดล</h1>
+    <p class="ch-lede">โมเดลที่ได้ accuracy 99% อาจไร้ประโยชน์ทั้งหมดก็ได้ บทนี้สอนให้อ่านตัวเลขเป็น เลือกตัวชี้วัดให้ตรงโจทย์ และทดสอบอย่างยุติธรรม ซึ่งเป็นจุดที่อาจารย์ติงบ่อยที่สุดตอนนำเสนอโปรเจกต์</p>
+  </header>
+
+  <section class="goals">
+    <h2>เมื่ออ่านจบ คุณจะ…</h2>
+    <ul>
+      <li>อ่าน confusion matrix และคำนวณ Accuracy, Precision, Recall, F1</li>
+      <li>อธิบายว่าทำไม Accuracy หลอกเราได้เมื่อข้อมูลไม่สมดุล และเทียบกับ baseline ZeroR</li>
+      <li>อ่านเส้น ROC และค่า AUC</li>
+      <li>เลือกวิธีแบ่งข้อมูล: hold-out, k-fold CV, stratified, group, ตามเวลา</li>
+      <li>หลีกเลี่ยง data leakage ในขั้นเตรียมข้อมูล</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch4-1">
+    <h2><span class="sec-no">4.1</span> Confusion Matrix</h2>
+    <p>ในงานสองคลาส เรียกคลาสที่สนใจ (เช่น “ป่วย” “โกง” “สแปม”) ว่า <b>บวก</b> ผลทำนายแบ่งได้ 4 แบบ</p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 280" role="img" aria-labelledby="c4-f1-t">
+        <title id="c4-f1-t">ตาราง confusion matrix สองคูณสอง พร้อมตัวอย่างตัวเลข</title>
+        <text x="390" y="28" class="t" font-size="15" text-anchor="middle" font-weight="700">ผลทำนาย</text>
+        <text x="300" y="56" class="t" font-size="14" text-anchor="middle">บวก</text><text x="480" y="56" class="t" font-size="14" text-anchor="middle">ลบ</text>
+        <text x="60" y="170" class="t" font-size="15" text-anchor="middle" font-weight="700" transform="rotate(-90 60 170)">ค่าจริง</text>
+        <text x="150" y="122" class="t" font-size="14" text-anchor="middle">จริงบวก</text><text x="150" y="222" class="t" font-size="14" text-anchor="middle">จริงลบ</text>
+        <rect x="210" y="70" width="180" height="95" class="f-c-soft s-c" stroke-width="2"/>
+        <rect x="390" y="70" width="180" height="95" class="f-e-soft s-e" stroke-width="2"/>
+        <rect x="210" y="165" width="180" height="95" class="f-b-soft s-b" stroke-width="2"/>
+        <rect x="390" y="165" width="180" height="95" class="f-c-soft s-c" stroke-width="2"/>
+        <text x="300" y="108" class="t-c" font-size="18" text-anchor="middle" font-weight="700">TP = 40</text><text x="300" y="132" class="t-m" font-size="12" text-anchor="middle">ทายบวก ถูก</text>
+        <text x="480" y="108" class="t-e" font-size="18" text-anchor="middle" font-weight="700">FN = 20</text><text x="480" y="132" class="t-m" font-size="12" text-anchor="middle">พลาดเคสจริง (Type II)</text>
+        <text x="300" y="203" class="t-b" font-size="18" text-anchor="middle" font-weight="700">FP = 10</text><text x="300" y="227" class="t-m" font-size="12" text-anchor="middle">สัญญาณเตือนผิด (Type I)</text>
+        <text x="480" y="203" class="t-c" font-size="18" text-anchor="middle" font-weight="700">TN = 930</text><text x="480" y="227" class="t-m" font-size="12" text-anchor="middle">ทายลบ ถูก</text>
+      </svg>
+      <figcaption><b>ภาพ 4.1</b> แถว = ค่าจริง คอลัมน์ = ผลทำนาย (เหมือนที่ Weka แสดง โดยบรรทัดหัวตาราง “&lt;-- classified as” บอกคลาสที่ทำนาย) ตัวอย่างนี้มี 1,000 เคส เป็นบวกจริง 60 เคส</figcaption>
+    </figure>
+    <div class="tbl"><table><thead><tr><th>ตัวชี้วัด</th><th>สูตร</th><th>ถามว่า</th><th>ตัวอย่าง</th></tr></thead><tbody>
+      <tr><td>Accuracy</td><td>(TP + TN) / ทั้งหมด</td><td>ทายถูกกี่ %</td><td>970/1000 = 0.97</td></tr>
+      <tr><td>Precision</td><td>TP / (TP + FP)</td><td>ที่ทายว่าบวก ถูกกี่ %</td><td>40/50 = 0.80</td></tr>
+      <tr><td>Recall (Sensitivity, TPR)</td><td>TP / (TP + FN)</td><td>บวกจริง จับได้กี่ %</td><td>40/60 ≈ 0.667</td></tr>
+      <tr><td>F1</td><td>2PR / (P + R)</td><td>ค่าเฉลี่ยฮาร์มอนิกของ P กับ R</td><td>≈ 0.727</td></tr>
+      <tr><td>FPR</td><td>FP / (FP + TN)</td><td>ลบจริง ถูกเตือนผิดกี่ %</td><td>10/940 ≈ 0.011</td></tr>
+      <tr><td>Specificity</td><td>TN / (TN + FP) = 1 − FPR</td><td>ลบจริง ทายถูกกี่ %</td><td>≈ 0.989</td></tr>
+    </tbody></table></div>
+    <aside class="box life"><p class="box-label">ใช้ในชีวิตจริง</p><p>เลือกเน้นตัวไหนขึ้นกับว่า <b>พลาดแบบไหนแพงกว่า</b> คัดกรองมะเร็ง: พลาดคนป่วยแพงมาก เน้น <b>Recall</b> กรองสแปม: อีเมลงานถูกโยนลงสแปมแพงกว่า เน้น <b>Precision</b> ถ้าทั้งสองสำคัญพอกัน ดู F1</p></aside>
+  </section>
+
+  <section class="sec" id="ch4-2">
+    <h2><span class="sec-no">4.2</span> กับดักข้อมูลไม่สมดุลและ Baseline</h2>
+    <p>ตรวจคน 1,000 คน มีผู้ป่วย 10 คน โมเดลขี้เกียจที่ตอบ “ไม่ป่วย” ทุกคน ได้ <b>Accuracy 99%</b> แต่ <b>Recall = 0%</b> ไม่จับผู้ป่วยได้เลย</p>
+    <p>เพราะฉะนั้นต้องมี <dfn>baseline</dfn> เสมอ ใน Weka ใช้ <dfn>ZeroR</dfn> ซึ่งทายคลาสที่พบมากที่สุดทุกครั้ง (Regression ทายค่าเฉลี่ย) โมเดลของเราต้องดีกว่า ZeroR อย่างมีนัย ไม่ใช่แค่ Accuracy สูง</p>
+    <aside class="box must"><p class="box-label">ต้องรู้</p><p>เมื่อคลาสไม่สมดุล ให้รายงาน Precision, Recall, F1 <b>ของคลาสที่สนใจ</b> (เช่น fatal) พร้อม confusion matrix และเทียบ ZeroR อย่าดู Accuracy หรือค่า “Weighted Avg.” อย่างเดียว เพราะค่าถ่วงน้ำหนักจะถูกคลาสใหญ่ครอบงำ</p></aside>
+    <p>สองคำเรื่องค่าเฉลี่ยหลายคลาส: <b>macro average</b> เฉลี่ยทุกคลาสเท่ากัน (คลาสเล็กมีเสียงเท่าคลาสใหญ่) ส่วน <b>weighted average</b> ถ่วงตามจำนวนตัวอย่าง (Weka แสดงแบบนี้ในแถว Weighted Avg.)</p>
+  </section>
+
+  <section class="sec" id="ch4-3">
+    <h2><span class="sec-no">4.3</span> Threshold, ROC และ AUC</h2>
+    <p>โมเดลหลายตัวให้ <b>คะแนนหรือความน่าจะเป็น</b> เช่น 0.73 แล้วเราตั้ง <dfn>threshold</dfn> ว่าเกินเท่าไรให้ถือว่าบวก (ค่าเริ่มต้นมักเป็น 0.5) ลด threshold → จับบวกได้มากขึ้น (Recall ขึ้น) แต่เตือนผิดมากขึ้น (FPR ขึ้น, Precision มักลด)</p>
+    <p><dfn>เส้น ROC</dfn> วาด TPR (แกนตั้ง) เทียบ FPR (แกนนอน) ทุก threshold ที่เป็นไปได้ พื้นที่ใต้เส้นคือ <dfn>AUC</dfn></p>
+    <figure class="fig">
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="c4-f2-t">
+        <title id="c4-f2-t">เส้น ROC ของโมเดลดี โมเดลกลาง และเส้นทแยงของการเดา</title>
+        <rect x="70" y="20" width="250" height="250" class="f-panel s-line"/>
+        <line x1="70" y1="270" x2="320" y2="20" class="s-muted" stroke-width="2" stroke-dasharray="6 4"/>
+        <path d="M70,270 C80,120 130,40 320,20" class="f-none s-a" stroke-width="3"/>
+        <path d="M70,270 C110,170 200,90 320,20" class="f-none s-b" stroke-width="3"/>
+        <text x="195" y="295" class="t" font-size="13" text-anchor="middle">FPR (เตือนผิด)</text>
+        <text x="40" y="145" class="t" font-size="13" text-anchor="middle" transform="rotate(-90 40 145)">TPR = Recall</text>
+        <text x="62" y="274" class="t-m" font-size="11" text-anchor="end">0</text><text x="62" y="24" class="t-m" font-size="11" text-anchor="end">1</text><text x="320" y="285" class="t-m" font-size="11" text-anchor="middle">1</text>
+        <circle cx="70" cy="20" r="6" class="f-c"/>
+        <rect x="360" y="40" width="20" height="6" class="f-a"/><text x="390" y="48" class="t" font-size="14">โมเดลดี AUC ≈ 0.9</text>
+        <rect x="360" y="75" width="20" height="6" class="f-b"/><text x="390" y="83" class="t" font-size="14">โมเดลกลาง ๆ AUC ≈ 0.75</text>
+        <line x1="360" y1="113" x2="380" y2="113" class="s-muted" stroke-width="3" stroke-dasharray="5 3"/><text x="390" y="118" class="t" font-size="14">เดาสุ่ม AUC = 0.5</text>
+        <circle cx="370" cy="150" r="6" class="f-c"/><text x="390" y="155" class="t" font-size="14">มุมซ้ายบน = สมบูรณ์ (AUC = 1)</text>
+        <text x="360" y="200" class="t-m" font-size="13">AUC = โอกาสที่โมเดลให้คะแนน</text>
+        <text x="360" y="220" class="t-m" font-size="13">เคสบวกที่สุ่มมา สูงกว่าเคสลบ</text>
+        <text x="360" y="240" class="t-m" font-size="13">ที่สุ่มมา</text>
+      </svg>
+      <figcaption><b>ภาพ 4.2</b> ยิ่งเส้นโค้งเข้ามุมซ้ายบนยิ่งดี เส้นทแยงคือระดับเดา AUC ใช้เปรียบเทียบโมเดลโดยไม่ต้องเลือก threshold ก่อน</figcaption>
+    </figure>
+    <p>AUC ≈ 0.5 คือเดา (เช่น โปรเจกต์ราคาทองที่ได้ ROC ≈ 0.5) ในข้อมูลที่บวกหายากมาก เส้น <b>Precision–Recall</b> มักบอกได้ชัดกว่า ROC เพราะ ROC อาจดูดีทั้งที่ Precision ต่ำ</p>
+  </section>
+
+  <section class="sec" id="ch4-4">
+    <h2><span class="sec-no">4.4</span> แบ่งข้อมูลทดสอบอย่างยุติธรรม</h2>
+    <p>หลักเดียว: <b>ประเมินกับข้อมูลที่โมเดลไม่เคยเห็นตอนฝึกและตอนปรับแต่ง</b></p>
+    <div class="tbl"><table><thead><tr><th>วิธี</th><th>ทำอย่างไร</th><th>ตัวอย่าง 150 แถว</th></tr></thead><tbody>
+      <tr><td>Percentage split / hold-out</td><td>แบ่งครั้งเดียว เช่น 70/30</td><td>ฝึก 105 ทดสอบ 45</td></tr>
+      <tr><td>k-fold Cross-validation</td><td>แบ่ง k ส่วน สลับให้แต่ละส่วนเป็นชุดทดสอบ 1 รอบ แล้วเฉลี่ย</td><td>5-fold: ฝึก 120 ทดสอบ 30 ทำ 5 รอบ</td></tr>
+      <tr><td>Train / Validation / Test</td><td>เลือกโมเดลและ hyperparameter ด้วย validation (หรือ CV) แล้วทดสอบกับ test <b>ครั้งเดียว</b> ตอนจบ</td><td>เช่น 60/20/20</td></tr>
+    </tbody></table></div>
+    <figure class="fig">
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="c4-f3-t">
+        <title id="c4-f3-t">5-fold cross-validation แต่ละรอบใช้ส่วนต่างกันเป็นชุดทดสอบ</title>
+        <g font-size="13" class="t">
+          <text x="20" y="45">รอบ 1</text><text x="20" y="85">รอบ 2</text><text x="20" y="125">รอบ 3</text><text x="20" y="165">รอบ 4</text><text x="20" y="205">รอบ 5</text>
+        </g>
+        <g stroke-width="1.5">
+          <rect x="90" y="28" width="100" height="26" class="f-e s-e"/><rect x="190" y="28" width="100" height="26" class="f-a-soft s-a"/><rect x="290" y="28" width="100" height="26" class="f-a-soft s-a"/><rect x="390" y="28" width="100" height="26" class="f-a-soft s-a"/><rect x="490" y="28" width="100" height="26" class="f-a-soft s-a"/>
+          <rect x="90" y="68" width="100" height="26" class="f-a-soft s-a"/><rect x="190" y="68" width="100" height="26" class="f-e s-e"/><rect x="290" y="68" width="100" height="26" class="f-a-soft s-a"/><rect x="390" y="68" width="100" height="26" class="f-a-soft s-a"/><rect x="490" y="68" width="100" height="26" class="f-a-soft s-a"/>
+          <rect x="90" y="108" width="100" height="26" class="f-a-soft s-a"/><rect x="190" y="108" width="100" height="26" class="f-a-soft s-a"/><rect x="290" y="108" width="100" height="26" class="f-e s-e"/><rect x="390" y="108" width="100" height="26" class="f-a-soft s-a"/><rect x="490" y="108" width="100" height="26" class="f-a-soft s-a"/>
+          <rect x="90" y="148" width="100" height="26" class="f-a-soft s-a"/><rect x="190" y="148" width="100" height="26" class="f-a-soft s-a"/><rect x="290" y="148" width="100" height="26" class="f-a-soft s-a"/><rect x="390" y="148" width="100" height="26" class="f-e s-e"/><rect x="490" y="148" width="100" height="26" class="f-a-soft s-a"/>
+          <rect x="90" y="188" width="100" height="26" class="f-a-soft s-a"/><rect x="190" y="188" width="100" height="26" class="f-a-soft s-a"/><rect x="290" y="188" width="100" height="26" class="f-a-soft s-a"/><rect x="390" y="188" width="100" height="26" class="f-a-soft s-a"/><rect x="490" y="188" width="100" height="26" class="f-e s-e"/>
+        </g>
+        <text x="140" y="46" class="t-paper" font-size="12" text-anchor="middle">ทดสอบ</text>
+        <text x="240" y="46" class="t" font-size="12" text-anchor="middle">ฝึก</text>
+        <text x="610" y="125" class="t-m" font-size="13" text-anchor="middle" transform="rotate(90 610 125)">เฉลี่ยผล 5 รอบ</text>
+      </svg>
+      <figcaption><b>ภาพ 4.3</b> ทุกแถวได้เป็นข้อมูลทดสอบหนึ่งครั้งพอดี ผลเฉลี่ยจึงนิ่งกว่าการแบ่งครั้งเดียว แต่ต้องฝึก k ครั้ง (Weka ใช้ 10-fold เป็นค่าเริ่มต้น)</figcaption>
+    </figure>
+    <h3>เลือกวิธีแบ่งให้ตรงลักษณะข้อมูล</h3>
+    <ul>
+      <li><b>Stratified</b> รักษาสัดส่วนคลาสในทุก fold เท่าข้อมูลรวม ใช้เมื่อคลาสไม่สมดุล</li>
+      <li><b>Group split</b> ถ้ามีหลายแถวจากแหล่งเดียวกัน (คนไข้คนเดียวหลายครั้ง ภาพจากคนเดียวกัน) ต้องให้ทั้งกลุ่มอยู่ฝั่งเดียว ไม่งั้นโมเดลจำคนได้แทนที่จะเรียนรู้</li>
+      <li><b>แบ่งตามเวลา</b> อนุกรมเวลาต้องฝึกด้วยอดีตทดสอบด้วยอนาคต (เช่น TimeSeriesSplit) ห้ามสุ่ม</li>
+    </ul>
+  </section>
+
+  <section class="sec" id="ch4-5">
+    <h2><span class="sec-no">4.5</span> Data Leakage: ข้อสอบรั่ว</h2>
+    <p><dfn>Data leakage</dfn> คือข้อมูลที่ไม่ควรรู้ตอนทำนายจริงหลุดเข้าไปตอนฝึก ทำให้คะแนนทดสอบสูงเกินจริงแล้วพังตอนใช้งาน รูปแบบที่พบบ่อย:</p>
+    <ul>
+      <li><b>Feature ที่เป็นผลลัพธ์</b> เช่น ใช้ “จำนวนผู้เสียชีวิต” ทำนายว่า “เป็นเหตุร้ายแรงหรือไม่” ซึ่งก็คือคำตอบอยู่แล้ว</li>
+      <li><b>Scale หรือเติมค่าว่างก่อนแบ่ง</b> ค่าเฉลี่ยและ SD ที่ใช้ scale ต้องคำนวณจากชุดฝึกเท่านั้น แล้วนำไปใช้กับชุดทดสอบ</li>
+      <li><b>ปรับสมดุลคลาสก่อนแบ่ง</b> การ oversample หรือ SMOTE ต้องทำในชุดฝึกเท่านั้น</li>
+      <li><b>เลือก feature ด้วยข้อมูลทั้งหมด</b> แล้วค่อยทำ CV</li>
+      <li><b>ดูผล test หลายรอบแล้วปรับ</b> test จะกลายเป็น validation โดยไม่รู้ตัว</li>
+    </ul>
+    <aside class="box good"><p class="box-label">ควรรู้</p><p>ใน scikit-learn ใช้ <code>Pipeline</code> รวมขั้นเตรียมข้อมูลกับโมเดล แล้วส่งเข้า <code>cross_val_score</code> ระบบจะ fit ตัว scaler ใหม่ในแต่ละ fold เองโดยใช้เฉพาะชุดฝึกของ fold นั้น กัน leakage อัตโนมัติ</p></aside>
+    <pre><code>from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+print(cross_val_score(pipe, X, y, cv=cv, scoring="f1").mean())</code></pre>
+  </section>
+
+  <section class="summary">
+    <h2>สรุปท้ายบท</h2>
+    <ul>
+      <li>Confusion matrix: แถว = ค่าจริง คอลัมน์ = ผลทำนาย (แบบ Weka)</li>
+      <li>Precision = TP/(TP+FP) ทายบวกแล้วถูกแค่ไหน; Recall = TP/(TP+FN) จับบวกจริงได้แค่ไหน</li>
+      <li>F1 = 2PR/(P+R) ใช้เมื่อต้องการสมดุลทั้งสอง</li>
+      <li>ข้อมูลไม่สมดุล: Accuracy หลอกได้ (99% แต่ Recall 0%) ต้องเทียบ ZeroR</li>
+      <li>ลด threshold → Recall ขึ้น FPR ขึ้น; ROC = TPR vs FPR, AUC 0.5 = เดา 1 = สมบูรณ์</li>
+      <li>5-fold CV กับ 150 แถว: ฝึก 120 ทดสอบ 30 ห้ารอบ; 70/30: ฝึก 105 ทดสอบ 45</li>
+      <li>Stratified เมื่อไม่สมดุล, group split เมื่อหลายแถวมาจากแหล่งเดียว, แบ่งตามเวลากับ time series</li>
+      <li>Scale, เติมค่าว่าง, ปรับสมดุลคลาส ต้องคำนวณจากชุดฝึกเท่านั้น</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>ทบทวนตัวเอง</h2>
+    <ol>
+      <li><p>TP = 30, FP = 20, FN = 10, TN = 140 จงหา Precision และ Recall</p>
+        <details><summary>ดูเฉลย</summary><p>Precision = 30/50 = 0.6, Recall = 30/40 = 0.75</p></details></li>
+      <li><p>ระบบคัดกรองการโกงบัตรเครดิต ควรเน้น Recall หรือ Precision ถ้าการปล่อยให้โกงผ่านเสียหายมาก แต่มีทีมโทรยืนยันลูกค้าได้</p>
+        <details><summary>ดูเฉลย</summary><p>เน้น Recall เพื่อจับการโกงให้ได้มาก เตือนผิดบ้างยังรับได้เพราะทีมโทรตรวจซ้ำได้</p></details></li>
+      <li><p>ข้อมูลอุบัติเหตุ fatal ราว 10% โมเดลได้ Accuracy 90% ควรสรุปว่าดีหรือไม่</p>
+        <details><summary>ดูเฉลย</summary><p>ยังสรุปไม่ได้ ZeroR ที่ทาย nonfatal ทุกครั้งก็ได้ราว 90% ต้องดู Recall/Precision/F1 ของคลาส fatal</p></details></li>
+      <li><p>AUC = 0.52 หมายความว่าอย่างไร</p>
+        <details><summary>ดูเฉลย</summary><p>แทบเท่าการเดาสุ่ม โมเดลแยกคลาสไม่ได้</p></details></li>
+      <li><p>นักศึกษา scale ข้อมูลทั้งชุดก่อนแบ่ง Train/Test ผิดตรงไหน</p>
+        <details><summary>ดูเฉลย</summary><p>ค่าเฉลี่ยและ SD รวมข้อมูลทดสอบไว้ด้วย ข้อมูลทดสอบจึงรั่วเข้าการฝึก (leakage) ต้อง fit scaler จากชุดฝึกเท่านั้น</p></details></li>
+      <li><p>ข้อมูลภาพเอกซเรย์ 5 ภาพต่อคนไข้ 1 คน ควรแบ่งข้อมูลอย่างไร</p>
+        <details><summary>ดูเฉลย</summary><p>Group split ตามรหัสคนไข้ ให้ภาพของคนเดียวกันอยู่ฝั่งเดียว</p></details></li>
+    </ol>
+  </section>
+
+  <section class="glossary">
+    <h2>คำศัพท์สำคัญ</h2>
+    <dl>
+      <dt>Precision</dt><dd>สัดส่วนที่ถูกในบรรดาที่ทายว่าบวก</dd>
+      <dt>Recall / Sensitivity / TPR</dt><dd>สัดส่วนบวกจริงที่จับได้</dd>
+      <dt>FPR</dt><dd>สัดส่วนลบจริงที่ถูกทายเป็นบวก</dd>
+      <dt>ROC / AUC</dt><dd>เส้น TPR เทียบ FPR ทุก threshold / พื้นที่ใต้เส้น</dd>
+      <dt>ZeroR</dt><dd>baseline ใน Weka ทายคลาสที่พบบ่อยสุดเสมอ</dd>
+      <dt>Cross-validation</dt><dd>แบ่งข้อมูลหลายส่วน สลับเป็นชุดทดสอบ แล้วเฉลี่ยผล</dd>
+      <dt>Stratified</dt><dd>รักษาสัดส่วนคลาสในทุกส่วนที่แบ่ง</dd>
+      <dt>Data leakage</dt><dd>ข้อมูลที่ไม่ควรรู้ตอนทำนายจริงรั่วเข้าการฝึก</dd>
+    </dl>
+  </section>
+
+  <section class="refs">
+    <h2>แหล่งอ้างอิงและอ่านเพิ่ม</h2>
+    <ol>
+      <li>scikit-learn developers. (2026). <i>Metrics and scoring</i>. <a href="https://scikit-learn.org/stable/modules/model_evaluation.html">https://scikit-learn.org/stable/modules/model_evaluation.html</a></li>
+      <li>scikit-learn developers. (2026). <i>Cross-validation: evaluating estimator performance</i>. <a href="https://scikit-learn.org/stable/modules/cross_validation.html">https://scikit-learn.org/stable/modules/cross_validation.html</a></li>
+      <li>Saito, T., &amp; Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. <i>PLOS ONE, 10</i>(3), e0118432.</li>
+      <li>Witten, I. H., Frank, E., Hall, M. A., &amp; Pal, C. J. (2016). <i>Data mining: Practical machine learning tools and techniques</i> (4th ed.). Morgan Kaufmann.</li>
+    </ol>
+  </section>
+</article>
